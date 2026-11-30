@@ -66,9 +66,51 @@ initialize every data byte that it later reads.
 
 `check` runs the course Verilog checker against production sources only.
 
+## Project 7 cache module
+
+`rtl/cache.v` implements the 1 KiB, two-way cache: 32 sets, four 32-bit
+words per line, 23-bit tags, and NMRU replacement. Invalid ways are used
+first. The `lru` bit records the most recently used way; its inverse selects
+the victim when both ways are valid.
+
+The three states are `IDLE`, `REFILL`, and `WRITE_THROUGH`. Read hits are
+combinational. Ready write hits update the cache and memory at the next
+clock edge; a blocked write hit saves the request and stalls until memory
+accepts it. Either kind of miss asserts busy immediately, saves the request,
+and refills all four words with one outstanding read at a time. A pending
+flag prevents duplicate requests. Every valid response saves its word,
+including word 3; only then is the line marked valid.
+
+Stores use write-through and write allocation. The saved byte mask merges
+the requested bytes with the cached word, and the resulting full word is
+written to backing memory. Store completion uses request acceptance, not
+`i_mem_valid`, because the supplied memory produces valid for reads only.
+Reset invalidates all lines and cancels pending cache work. Read output
+remains available after the CPU drops read enable, while it holds the
+request address as specified by the interface.
+
+Run the cache checks from the repository root:
+
+```sh
+make -C project6-and-7 cache-compile cache-test cache-check
+```
+
+`cache-test` checks 2,252 operations under six memory timing configurations
+(13,512 operations total), including randomized ready stalls and zero-cycle
+read responses. It checks cache data, exact refill/write request counts,
+refill addresses, all byte masks, all sets and words, NMRU eviction,
+back-to-back requests, reset during refill, and final backing-memory bytes.
+It also runs the unchanged supplied cache testbench and compares all 232
+read results against a byte-addressed reference model. Testbench code is
+excluded from the course rules checker.
+
+The current hart remains the Project 6 implementation and does not yet
+instantiate this cache. The existing processor tests and the no-cache CPI
+baseline still apply; running the standalone cache tests does not measure
+cached processor CPI.
+
 ## Submission
 
-Submit the 16 Verilog files listed by `RTL` in the Makefile. Do not submit
-`rtl/tb_memory.v`, either testbench, or generated simulation binaries.
-`rtl/cache.v` is the untouched Project 7 starter and is not instantiated or
-needed by this Project 6 implementation.
+For the current Project 6 hart, use the 16 Verilog files listed by `RTL` in
+the Makefile. `rtl/cache.v` is the additional Project 7 cache component.
+Do not submit `rtl/tb_memory.v`, testbenches, or generated simulation binaries.

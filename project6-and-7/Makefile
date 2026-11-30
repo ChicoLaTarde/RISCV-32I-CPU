@@ -9,8 +9,9 @@ RTL := rtl/hart.v rtl/PC_reg.v rtl/rf.v rtl/decoder.v rtl/imm.v rtl/alu.v \
        rtl/forwarding_unit.v rtl/fetch_stage.v rtl/decode_stage.v \
        rtl/execute_stage.v rtl/memory_stage.v rtl/writeback_stage.v \
        rtl/fd_register.v rtl/dx_register.v rtl/xm_register.v rtl/mw_register.v
+CACHE_RTL := rtl/cache.v
 
-.PHONY: compile test test-official assemble check
+.PHONY: compile test test-official assemble check cache-compile cache-test cache-check
 
 compile: $(BUILD_DIR)/hart_tb
 
@@ -30,4 +31,15 @@ assemble:
 	$(PYTHON) tb/assemble_tests.py "$(RISCV_PREFIX)"
 
 check:
-	$(ECE552) validate -w $(RTL)
+	$(ECE552) validate -w $(RTL) $(CACHE_RTL)
+
+cache-compile: $(BUILD_DIR)/cache_tb
+
+$(BUILD_DIR)/cache_tb: $(CACHE_RTL) rtl/tb_memory.v tb/cache_tb.sv | $(BUILD_DIR)
+	$(IVERILOG) -g2012 -s cache_tb -o $@ $^
+
+cache-test: $(BUILD_DIR)/cache_tb
+	$(PYTHON) tb/run_cache_tests.py $(BUILD_DIR)/cache_tb
+
+cache-check:
+	$(ECE552) validate -w $(CACHE_RTL)
