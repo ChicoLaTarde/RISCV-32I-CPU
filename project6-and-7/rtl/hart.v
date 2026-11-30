@@ -161,7 +161,7 @@ module hart #(
 );
     // Fetch -> FD -> Decode -> DX -> Execute -> XM -> Memory -> MW -> Writeback
     // f/d/x/m/w mark each stage. wb_ is the write path back to the register file.
-    // valid = 0 means the stage contains a bubble.
+    // valid = 0 means the stage contains a NOP.
 
     // Fetch signals.
     wire f_valid;
