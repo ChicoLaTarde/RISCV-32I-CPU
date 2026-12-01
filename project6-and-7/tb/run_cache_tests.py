@@ -150,7 +150,7 @@ def main():
     rng = random.Random(0x552)
     initial = bytes(rng.randrange(256) for _ in range(SIZE))
     vectors, final = transactions(initial)
-    sources = [ROOT / 'rtl/cache.v', ROOT / 'rtl/tb_memory.v']
+    sources = [ROOT / 'rtl/cache.v', ROOT / 'tb/tb_memory.v']
     with tempfile.TemporaryDirectory(prefix='ece552-cache-') as temporary:
         directory = Path(temporary)
         initial_path, final_path, vector_path = [directory / name for name in ('program.mem', 'final.mem', 'vectors.mem')]

@@ -51,7 +51,8 @@ def main():
         baseline_tb = directory / 'uncached_tb.v'
         baseline_tb.write_text(text)
         uncached_binary = directory / 'uncached'
-        sources = sorted((ROOT / 'rtl').glob('*.v'))
+        sources = [ROOT / name for name in (ROOT / 'rtl/files.f').read_text().split()]
+        sources.append(ROOT / 'tb/tb_memory.v')
         run(['iverilog', '-g2012', '-s', 'hart_tb', '-o', uncached_binary, *sources, baseline_tb])
         print('| Program | Instructions | No-cache cycles | Cached cycles | No-cache CPI | Cached CPI | Speedup |')
         print('| --- | ---: | ---: | ---: | ---: | ---: | ---: |')

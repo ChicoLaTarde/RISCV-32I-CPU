@@ -42,7 +42,7 @@ module rf #(
     genvar i;
 
     // Synchronous reset and write logic for x1 through x31.
-    generate 
+    generate
         for (i = 1; i < 32; i = i + 1) begin : gen_registers //skipped 0 and reapeat 31 times
             always @(posedge i_clk) begin
                 if (i_rst)
@@ -67,7 +67,7 @@ module rf #(
             : (BYPASS_EN && i_rd_wen &&
             (i_rd_waddr == i_rs2_raddr))
                 ? i_rd_wdata
-                : registers[i_rs2_raddr]; 
+                : registers[i_rs2_raddr];
 endmodule
 
 `default_nettype wire

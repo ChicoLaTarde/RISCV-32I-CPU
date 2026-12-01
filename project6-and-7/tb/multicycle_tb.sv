@@ -32,6 +32,14 @@ module multicycle_tb #(
     wire [31:0] retire_addr, retire_wdata, retire_rdata;
     wire retire_ren, retire_wen;
     wire [3:0] retire_mask;
+    reg held_memory = 0;
+    reg [70:0] held_memory_request;
+    reg flushed_fd = 0;
+    reg flushed_dx = 0;
+    wire [70:0] core_memory_request;
+
+    assign core_memory_request = {dut.core_dmem_addr, dut.core_dmem_ren,
+        dut.core_dmem_wen, dut.core_dmem_mask, dut.core_dmem_wdata, dut.core_dmem_drain};
 
     always #5 clk = ~clk;
 
@@ -88,9 +96,25 @@ module multicycle_tb #(
     always @(posedge clk) begin
         if (rst) begin
             pending_read_mask <= 0;
+            held_memory <= 0;
+            flushed_fd <= 0;
+            flushed_dx <= 0;
             if ({imem_ren, dmem_ren, dmem_wen, valid, retire_ren, retire_wen} !== 6'b0)
                 $fatal(1, "architectural effect during reset");
         end else begin
+            // Integration contracts across the extracted module boundaries.
+            if (held_memory && core_memory_request !== held_memory_request)
+                $fatal(1, "core changed a stalled memory request");
+            if (flushed_fd && dut.core.d_valid)
+                $fatal(1, "FD flush did not clear valid");
+            if (flushed_dx && dut.core.x_valid)
+                $fatal(1, "DX flush did not clear valid");
+            if (dut.core_imem_ren && !dut.core_imem_ready)
+                $fatal(1, "core instruction request without adapter ready");
+            held_memory <= dut.core_dmem_stall;
+            held_memory_request <= core_memory_request;
+            flushed_fd <= dut.core.flush_fetch_decode;
+            flushed_dx <= dut.core.flush_decode_execute;
             if ((^{imem_ren, dmem_ren, dmem_wen, valid}) === 1'bx)
                 $fatal(1, "unknown request or retirement enable");
             if (imem_ren && !imem_ready)
@@ -99,9 +123,9 @@ module multicycle_tb #(
                 $fatal(1, "data request without ready");
             if (dmem_ren && dmem_wen)
                 $fatal(1, "simultaneous data read/write");
-            if (CACHE_EN && dut.pending_store_count > 4)
+            if (CACHE_EN && dut.data_memory.pending_store_count > 4)
                 $fatal(1, "store drain accounting overflow/underflow");
-            if (CACHE_EN && valid && (halt || trap) && dut.pending_store_count != 0)
+            if (CACHE_EN && valid && (halt || trap) && dut.data_memory.pending_store_count != 0)
                 $fatal(1, "terminal instruction retired before buffered writes drained");
             if (CACHE_EN && (dmem_ren || dmem_wen) && dmem_mask !== 4'b1111)
                 $fatal(1, "cache backing access is not a full word");
@@ -119,9 +143,9 @@ module multicycle_tb #(
                 cycle = cycle + 1;
                 if (CACHE_EN && (dmem_ren || dmem_wen))
                     $display("BACKING %h %h %h %h %h", dmem_ren, dmem_wen, dmem_addr, dmem_mask, dmem_wdata);
-                if (CACHE_EN && dut.dmem_start)
-                    $display("BUS %h %h %h %h %h", dut.m_dmem_ren, dut.m_dmem_wen,
-                             dut.m_dmem_addr, dut.m_dmem_mask, dut.m_dmem_wdata);
+                if (CACHE_EN && dut.data_memory.request_start)
+                    $display("BUS %h %h %h %h %h", dut.core_dmem_ren, dut.core_dmem_wen,
+                             dut.core_dmem_addr, dut.core_dmem_mask, dut.core_dmem_wdata);
                 if (!CACHE_EN && (dmem_ren || dmem_wen))
                     $display("BUS %h %h %h %h %h", dmem_ren, dmem_wen, dmem_addr, dmem_mask, dmem_wdata);
                 if (valid) begin

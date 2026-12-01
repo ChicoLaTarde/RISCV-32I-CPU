@@ -14,14 +14,14 @@ lower is better.
 | Program | Retired instructions | No-cache cycles | No-cache CPI | Cached cycles | Cached CPI | Speedup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | add (`01add`) | 121 | 609 | 5.033 | 466 | 3.851 | 1.307x |
-| memory (`06memory`) | 47 | 279 | 5.936 | 185 | 3.936 | 1.508x |
-| sort | 1,914 | 12,064 | 6.303 | 3,051 | 1.594 | 3.954x |
+| memory (`06memory`) | 47 | 279 | 5.936 | 184 | 3.915 | 1.516x |
+| sort | 1,914 | 12,064 | 6.303 | 3,046 | 1.591 | 3.961x |
 
 Instruction retirement traces match between the two configurations. The
 refill controller sends the first read in the miss-detection cycle when
 memory is ready and no older writes are queued. It overlaps the remaining
 word requests at memory's ready rate. A three-entry ordered write-through
-queue absorbs hit stores between ready cycles. Sort completes in 25.3% of
+queue absorbs hit stores between ready cycles. Sort completes in 25.2% of
 the baseline cycles.
 
 All 25 official programs pass accuracy checks locally. `make test-official`
@@ -32,6 +32,16 @@ results; this is not a statement of Gradescope's tolerance or scoring policy.
 Compared with the previous cached implementation, starting the first refill
 read immediately saves 31 cycles on add, 11 on memory, and 22 on sort. Cache
 geometry, NMRU replacement, and write policies are unchanged.
+
+On the `optimazation` branch, separating the core, pipeline controller,
+forwarding/operand retention, and memory adapters preserves all 25 official
+retirement traces and cycle counts when using the original cache. The additional
+store/refill change merges and queues a write miss at final line installation,
+removing one cycle per write miss: memory saves 1 cycle (185 to 184),
+factorial_5 saves 3 (308 to 305), and sort saves 5 (3,051 to 3,046).
+Add remains at 466 cycles. All 25 optimized runs preserve complete retirement
+traces and none has a cycle-count regression. These are simulation-cycle results;
+the changed merge path has not been evaluated with synthesis or timing analysis.
 
 ## Baseline testbench settings
 

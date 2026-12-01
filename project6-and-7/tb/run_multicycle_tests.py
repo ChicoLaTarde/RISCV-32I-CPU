@@ -11,11 +11,7 @@ REFERENCE = Path(os.environ.get('ECE552_REFERENCE_ROOT', ROOT.parent / 'project4
 spec = importlib.util.spec_from_file_location('rv32_reference', REFERENCE / 'tb/run_pipeline_tests.py')
 model = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(model)
-RTL_NAMES = (
-    'hart.v', 'PC_reg.v', 'rf.v', 'decoder.v', 'imm.v', 'alu.v', 'forwarding_unit.v',
-    'fetch_stage.v', 'decode_stage.v', 'execute_stage.v', 'memory_stage.v',
-    'writeback_stage.v', 'fd_register.v', 'dx_register.v', 'xm_register.v', 'mw_register.v', 'cache.v',
-)
+RTL_SOURCES = [ROOT / name for name in (ROOT / 'rtl/files.f').read_text().split()]
 CONFIGURATIONS = ((2, 1, 2, 1), (4, 2, 4, 2), (9, 5, 3, 2),
                   (2, 1, 13, 5), (0, 1, 0, 1), (0, 1, 9, 3), (5, 3, 0, 2))
 
@@ -107,7 +103,7 @@ def check_memory(traces, accesses, observed):
 
 def main():
     total = retired = 0
-    sources = [ROOT / 'rtl' / name for name in RTL_NAMES]
+    sources = RTL_SOURCES
     with tempfile.TemporaryDirectory(prefix='ece552-multicycle-') as temporary:
         directory = Path(temporary)
         for cache_enabled, configuration in itertools.product((0, 1), CONFIGURATIONS):
@@ -122,7 +118,7 @@ def main():
                     parameters['CACHE_EN'] = cache_enabled
                     run(['iverilog', '-g2012', '-s', 'multicycle_tb', '-o', binary,
                          *['-Pmulticycle_tb.%s=%d' % pair for pair in parameters.items()],
-                         *sources, ROOT / 'rtl/tb_memory.v', ROOT / 'tb/multicycle_tb.sv'])
+                         *sources, ROOT / 'tb/tb_memory.v', ROOT / 'tb/multicycle_tb.sv'])
                     binaries[reset_address] = binary
                 words = [model.NOP] * (reset_address // 4) + program
                 words += [model.NOP] * (4096 - len(words))

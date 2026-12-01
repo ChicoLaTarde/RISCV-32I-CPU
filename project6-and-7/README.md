@@ -4,8 +4,57 @@ The five-stage processor has separate 1 KiB instruction and data caches.
 They are enabled by default with the hart parameter `CACHE_EN=1`.
 `CACHE_EN=0` selects the original Project 6 memory path for regression and
 performance comparisons. The external hart interface is unchanged.
-Production modules are flat under `rtl/`; the Makefile lists all 17 files.
+Production modules are flat under `rtl/`; `rtl/files.f` lists all 22 files.
+The Makefile and CPU regression/CPI runners share that source manifest.
 Project 4 and 5 sources remain separate.
+
+## RTL ownership and interfaces
+
+```text
+hart                            stable external memory and retire ports
+├── cpu_core                     five-stage architectural datapath
+│   ├── pipeline_controller      load-use, stall, flush, redirect, stop priority
+│   ├── operand_forwarding       operand muxes and retention during memory stalls
+│   │   └── forwarding_unit      newest eligible producer selection
+│   ├── fetch/decode/execute/memory/writeback stages
+│   └── fd/dx/xm/mw pipeline registers
+├── instruction_memory_adapter   accepted fetch address and cache/bypass protocol
+│   └── cache                    instruction cache when CACHE_EN=1
+└── data_memory_adapter          data request lifetime and buffered-store drain
+    └── cache                    data cache when CACHE_EN=1
+```
+
+All registers use the rising clock edge and synchronous active-high reset.
+Sequential assignments are nonblocking; combinational assignments are complete.
+Every production source declares `default_nettype none` and restores it at EOF.
+The implementation remains Verilog compatible with the course checker, without
+requiring SystemVerilog packages, interfaces, or an include path for submission.
+
+| Boundary | Contract |
+| --- | --- |
+| Core instruction port | Request only when ready; ordered valid responses, including a response in the request cycle. Fetch retains or discards responses on stalls/redirects. |
+| Core data port | Architectural aligned address, byte mask, and positioned store data. The core holds all request fields while the adapter stalls. A low stall completes the active access. |
+| Cache request port | Busy is combinational on a miss/full write queue. After capture, drop ren/wen and hold the other request fields until busy clears. |
+| Backing memory | Issue only on ready. Read responses are ordered; writes are accepted on ready and do not produce a valid response. |
+| Terminal drain | Before halt/trap retirement, the data adapter waits for all older buffered stores to reach backing-memory acceptance. |
+| Retire port | Valid qualifies the instruction and payload; cache line refills never appear as retired loads. |
+
+Memory backpressure holds DX/XM and FD, while MW drains. A load-use dependency
+holds FD and inserts a DX bubble when Memory can advance. Redirect/stop flushes
+take priority over register holds. Execute redirects/stops are deferred while an
+older Memory instruction stalls. Forwarded operands are retained through that
+stall because Writeback continues to drain.
+
+This refactor was compared with the original hierarchy using the original cache:
+all 25 official retirement traces and cycle counts matched exactly. Enabling the
+store/refill optimization below reduces cycles without changing those traces.
+
+RV32I widths and the required two-way cache geometry remain fixed. Increasing
+associativity requires changing the way arrays, hit selection, and replacement
+state together. A target-specific RAM implementation would also require an
+explicit read-latency contract; asynchronous arrays are retained for the course's
+combinational hit interface. Simulation CPI does not establish achievable clock
+frequency, area, SRAM mapping, or physical timing closure.
 
 ## Cache integration
 
@@ -17,10 +66,11 @@ Project 4 and 5 sources remain separate.
 - A data-cache miss or blocked store freezes X/M and younger stages.
   Decode/Execute operands retain their forwarded values across the stall.
   Writeback drains normally and receives bubbles while Memory waits.
-- Cache requests are issued once. The hart drops the request enable on
+- Cache requests are issued once. Each adapter drops the request enable on
   following cycles while holding the Memory-stage address, mask, and data
   until the cache releases busy. A store-drain counter prevents a halt or
   trap from retiring before all buffered stores reach backing-memory acceptance.
+  This counter and pending-request state belong to `data_memory_adapter`.
 - Both cache backing ports use full-word transfers. `o_dmem_mask` is always
   `1111` with caches enabled. Retirement preserves the original CPU address,
   byte mask, positioned store data, and load word, so cache refills are not
@@ -43,8 +93,11 @@ no older writes are queued, word zero is requested in that same cycle rather
 than waiting for the next state. Each of the four words is requested once.
 Separate send and receive
 counters allow up to four reads for the current line to overlap. Every response
-saves its word; word 3 installs the tag and valid bit. A write miss then merges
-the saved bytes and queues the resulting full word.
+saves its word; word 3 installs the tag and valid bit. A write miss merges the
+saved bytes and queues the resulting full word at that same edge when space is
+available. A store targeting word 3 uses the arriving response rather than stale
+array data. `WRITE_THROUGH` retains the queue-full fallback and blocked-hit path.
+This removes one stall cycle per write miss in the measured official programs.
 
 The supplied memory asserts valid for reads only. Buffered stores issue only
 when ready; waiting for a write response would deadlock. Older buffered stores
@@ -59,6 +112,7 @@ From the repository root:
 
 ```sh
 make -C project6-and-7 compile test test-official cache-test check
+make -C project6-and-7 lint
 make -C project6-and-7 cpi
 ```
 
@@ -83,6 +137,7 @@ make -C project6-and-7 cpi
   in the unchanged official cache testbench with a byte model, including the
   exact read/write HIT and MISS labels.
 - `check` runs the course Verilog checker on all production sources.
+  `lint` elaborates the production top with Icarus warnings enabled.
   `cache-compile` and `cache-check` target only the standalone cache.
 - `cpi` compares the three recorded benchmarks against `CACHE_EN=0` under
   the same official testbench. It verifies matching instruction traces and
@@ -93,6 +148,9 @@ Set `ECE552_REFERENCE_ROOT` to that project's directory if testing a copied
 Project 6/7 directory outside the repository. Nonzero-latency tests use the
 supplied memory unchanged. Its documented LATENCY=1 limitation is avoided by
 using LATENCY >= 2; test-only fast paths cover zero-cycle responses.
+
+The CPU regression also asserts that stalled data requests remain stable,
+FD/DX flushes clear valid, and Fetch issues only when its adapter is ready.
 
 The independent regression initializes backing data memory to zero. The
 official hart testbench does not initialize it; programs must initialize
@@ -108,7 +166,9 @@ make -C project6-and-7 assemble RISCV_PREFIX=/path/to/riscv32-esp-elf-
 
 ## Submission
 
-The default processor requires all 17 Verilog files listed by `RTL` in the
-Makefile, including `cache.v`. Follow the assignment's filename and directory
-requirements. Do not submit `rtl/tb_memory.v`, testbenches, test runners, or
+The default processor requires all 22 Verilog files listed in `rtl/files.f`,
+including `cache.v`. Follow the assignment's filename and directory
+requirements. `cache.v` alone still compiles for standalone cache grading.
+The supplied memory model moved byte-for-byte to `tb/tb_memory.v`.
+Do not submit `tb/tb_memory.v`, testbenches, test runners, or
 generated simulation binaries.

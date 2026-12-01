@@ -1,3 +1,4 @@
+`default_nettype none
 
 /**
 * Program counter that keeps track of the memory pointer for RV32I 32-bit architecture.
@@ -22,3 +23,5 @@ module PC_reg #(
     end
 
 endmodule
+
+`default_nettype wire

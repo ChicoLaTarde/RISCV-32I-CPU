@@ -1,9 +1,11 @@
+`default_nettype none
+
 // Decode RV32I instructions into control signals.
 module decoder (
     // Raw 32-bit instruction from instruction memory. opcode, funct3,
     // funct7, and (for SYSTEM) the remaining instruction bits determine
     // which operation is legal and how the datapath should be configured.
-    input [31:0] i_inst,
+    input wire [31:0] i_inst,
 
     // ALU operation selector. For R-type and arithmetic I-type operations,
     // use funct3: 000=ADD/SUB, 001=SLL, 010=SLT, 011=SLTU,
