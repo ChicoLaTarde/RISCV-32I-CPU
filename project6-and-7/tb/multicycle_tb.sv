@@ -6,7 +6,8 @@ module multicycle_tb #(
     parameter I_LATENCY = 4,
     parameter I_INTERVAL = 2,
     parameter D_LATENCY = 4,
-    parameter D_INTERVAL = 2
+    parameter D_INTERVAL = 2,
+    parameter CACHE_EN = 1
 );
     reg clk = 0;
     reg rst = 1;
@@ -16,6 +17,7 @@ module multicycle_tb #(
     integer reset_after = 0;
     integer index, lane;
     string program_path;
+    string final_path;
     wire [31:0] imem_addr, imem_data, dmem_addr, dmem_wdata;
     wire imem_ren, imem_ready, imem_valid, dmem_ren, dmem_wen, dmem_ready, dmem_valid;
     wire [3:0] dmem_mask;
@@ -65,7 +67,7 @@ module multicycle_tb #(
         end
     end
 
-    hart #(.RESET_ADDR(RESET_ADDR)) dut (
+    hart #(.RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN)) dut (
         .i_clk(clk), .i_rst(rst),
         .i_imem_ready(imem_ready), .o_imem_raddr(imem_addr), .o_imem_ren(imem_ren),
         .i_imem_valid(imem_valid), .i_imem_rdata(imem_data),
@@ -97,6 +99,8 @@ module multicycle_tb #(
                 $fatal(1, "data request without ready");
             if (dmem_ren && dmem_wen)
                 $fatal(1, "simultaneous data read/write");
+            if (CACHE_EN && (dmem_ren || dmem_wen) && dmem_mask !== 4'b1111)
+                $fatal(1, "cache backing access is not a full word");
             if ((dmem_ren || dmem_wen) && (dmem_addr >= 4096 || dmem_addr[1:0] != 0))
                 $fatal(1, "bad data address");
             if (dmem_ren)
@@ -109,7 +113,12 @@ module multicycle_tb #(
                 $fatal(1, "retired memory effect during bubble");
             if (!warming_up) begin
                 cycle = cycle + 1;
-                if (dmem_ren || dmem_wen)
+                if (CACHE_EN && (dmem_ren || dmem_wen))
+                    $display("BACKING %h %h %h %h %h", dmem_ren, dmem_wen, dmem_addr, dmem_mask, dmem_wdata);
+                if (CACHE_EN && dut.dmem_start)
+                    $display("BUS %h %h %h %h %h", dut.m_dmem_ren, dut.m_dmem_wen,
+                             dut.m_dmem_addr, dut.m_dmem_mask, dut.m_dmem_wdata);
+                if (!CACHE_EN && (dmem_ren || dmem_wen))
                     $display("BUS %h %h %h %h %h", dmem_ren, dmem_wen, dmem_addr, dmem_mask, dmem_wdata);
                 if (valid) begin
                     if (terminal_cycle >= 0)
@@ -125,6 +134,7 @@ module multicycle_tb #(
                 if (terminal_cycle >= 0 && (dmem_ren || dmem_wen))
                     $fatal(1, "new data request after halt/trap");
                 if (terminal_cycle >= 0 && cycle == terminal_cycle + 40) begin
+                    $writememh(final_path, dmem.mem);
                     $display("DONE %d", cycle);
                     $finish;
                 end
@@ -141,6 +151,8 @@ module multicycle_tb #(
             dmem.mem[index] = 0;
         if (!$value$plusargs("PROGRAM=%s", program_path))
             $fatal(1, "missing PROGRAM");
+        if (!$value$plusargs("FINAL=%s", final_path))
+            $fatal(1, "missing FINAL");
         $readmemh(program_path, imem.mem);
         if ($value$plusargs("RESET_AFTER=%d", reset_after)) begin end
         repeat (2) @(negedge clk);

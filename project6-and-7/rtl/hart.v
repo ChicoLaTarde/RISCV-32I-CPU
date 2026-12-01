@@ -3,7 +3,9 @@
 module hart #(
     // After reset, the program counter (PC) should be initialized to this
     // address and start executing instructions from there.
-    parameter RESET_ADDR = 32'h00000000
+    parameter RESET_ADDR = 32'h00000000,
+    // Set to zero to reproduce the Project 6 memory path for comparison.
+    parameter CACHE_EN = 1
 ) (
     // Global clock.
     input  wire        i_clk,
@@ -167,6 +169,8 @@ module hart #(
     wire f_valid;
     wire [31:0] f_pc;
     wire [31:0] f_inst;
+    wire [31:0] f_imem_addr, f_imem_rdata;
+    wire f_imem_ren, f_imem_ready, f_imem_valid;
 
     // Decode signals.
     wire d_valid;
@@ -216,6 +220,9 @@ module hart #(
     wire [4:0] wb_rd_waddr;
     wire [31:0] wb_rd_wdata;
     wire m_dmem_ren, m_dmem_wen;
+    wire [31:0] m_dmem_addr, m_dmem_wdata, m_dmem_rdata;
+    wire [3:0] m_dmem_mask;
+    wire dcache_busy, raw_dmem_ren, dmem_start;
     wire stall_memory, stall_front;
     wire dmem_response, x_stop_request, x_redirect_request;
     reg dmem_pending;
@@ -230,11 +237,17 @@ module hart #(
     wire flush_decode_execute;
     reg execution_stopped;
 
-    assign o_dmem_ren = m_dmem_ren && !dmem_pending && i_dmem_ready && !i_rst;
-    assign o_dmem_wen = m_dmem_wen && i_dmem_ready && !i_rst;
-    assign dmem_response = i_dmem_valid && (dmem_pending || o_dmem_ren);
-    assign stall_memory = (m_dmem_ren && !dmem_response) ||
-                          (m_dmem_wen && !i_dmem_ready);
+    assign raw_dmem_ren = m_dmem_ren && !dmem_pending && i_dmem_ready && !i_rst;
+    assign dmem_start = CACHE_EN ?
+                        ((m_dmem_ren || m_dmem_wen) && !dmem_pending && !i_rst) :
+                        raw_dmem_ren;
+    assign dmem_response = CACHE_EN ?
+                           ((m_dmem_ren || m_dmem_wen) && !dcache_busy) :
+                           (i_dmem_valid && (dmem_pending || raw_dmem_ren));
+    assign stall_memory = CACHE_EN ?
+                          ((m_dmem_ren || m_dmem_wen) && dcache_busy) :
+                          ((m_dmem_ren && !dmem_response) ||
+                           (m_dmem_wen && !i_dmem_ready));
     assign stall_front = stall_decode || stall_memory;
     assign x_stop = x_stop_request && !stall_memory;
     assign x_redirect = x_redirect_request && !stall_memory;
@@ -248,7 +261,7 @@ module hart #(
         end else begin
             if (dmem_response)
                 dmem_pending <= 1'b0;
-            else if (o_dmem_ren)
+            else if (dmem_start)
                 dmem_pending <= 1'b1;
             x_held_operands <= stall_memory;
             if (stall_memory) begin
@@ -257,6 +270,75 @@ module hart #(
             end
         end
     end
+
+    // Separate instruction and data caches keep the external hart memory
+    // interface unchanged. The backing-memory data mask is always a full word;
+    // original CPU masks and store data are retained separately for retirement.
+    generate
+        if (CACHE_EN) begin : cached_memory
+            wire icache_busy;
+            reg icache_pending;
+            reg [31:0] icache_addr;
+            wire [31:0] icache_req_addr;
+
+            // Fetch uses ready/valid and advances its request PC on acceptance.
+            // Hold the accepted miss address until the cache finishes, while
+            // allowing read hits to return immediately at one word per cycle.
+            assign f_imem_ready = !i_rst && !icache_pending;
+            assign icache_req_addr = icache_pending ? icache_addr : f_imem_addr;
+            assign f_imem_valid = !i_rst && !icache_busy &&
+                                   (icache_pending || f_imem_ren);
+            always @(posedge i_clk) begin
+                if (i_rst) begin
+                    icache_pending <= 1'b0;
+                    icache_addr <= RESET_ADDR;
+                end else if (f_imem_ren) begin
+                    icache_pending <= icache_busy;
+                    icache_addr <= f_imem_addr;
+                end else if (icache_pending && !icache_busy) begin
+                    icache_pending <= 1'b0;
+                end
+            end
+
+            cache instruction_cache (
+                .i_clk(i_clk), .i_rst(i_rst),
+                .i_mem_ready(i_imem_ready), .o_mem_addr(o_imem_raddr),
+                .o_mem_ren(o_imem_ren), .o_mem_wen(), .o_mem_wdata(),
+                .i_mem_rdata(i_imem_rdata), .i_mem_valid(i_imem_valid),
+                .o_busy(icache_busy), .i_req_addr(icache_req_addr),
+                .i_req_ren(f_imem_ren), .i_req_wen(1'b0),
+                .i_req_mask(4'b1111), .i_req_wdata(32'b0),
+                .o_res_rdata(f_imem_rdata)
+            );
+
+            cache data_cache (
+                .i_clk(i_clk), .i_rst(i_rst),
+                .i_mem_ready(i_dmem_ready), .o_mem_addr(o_dmem_addr),
+                .o_mem_ren(o_dmem_ren), .o_mem_wen(o_dmem_wen),
+                .o_mem_wdata(o_dmem_wdata),
+                .i_mem_rdata(i_dmem_rdata), .i_mem_valid(i_dmem_valid),
+                .o_busy(dcache_busy), .i_req_addr(m_dmem_addr),
+                .i_req_ren(m_dmem_ren && !dmem_pending),
+                .i_req_wen(m_dmem_wen && !dmem_pending),
+                .i_req_mask(m_dmem_mask), .i_req_wdata(m_dmem_wdata),
+                .o_res_rdata(m_dmem_rdata)
+            );
+            assign o_dmem_mask = 4'b1111;
+        end else begin : uncached_memory
+            assign f_imem_ready = i_imem_ready;
+            assign f_imem_valid = i_imem_valid;
+            assign f_imem_rdata = i_imem_rdata;
+            assign o_imem_raddr = f_imem_addr;
+            assign o_imem_ren = f_imem_ren;
+            assign dcache_busy = 1'b0;
+            assign m_dmem_rdata = i_dmem_rdata;
+            assign o_dmem_addr = m_dmem_addr;
+            assign o_dmem_ren = raw_dmem_ren;
+            assign o_dmem_wen = m_dmem_wen && i_dmem_ready && !i_rst;
+            assign o_dmem_wdata = m_dmem_wdata;
+            assign o_dmem_mask = m_dmem_mask;
+        end
+    endgenerate
 
     // Pipeline control.
 
@@ -295,11 +377,11 @@ module hart #(
         .i_stop(stop_fetch),
         .i_redirect(x_redirect),
         .i_redirect_pc(x_next_pc),
-        .i_imem_rdata(i_imem_rdata),
-        .i_imem_ready(i_imem_ready),
-        .i_imem_valid(i_imem_valid),
-        .o_imem_ren(o_imem_ren),
-        .o_imem_raddr(o_imem_raddr),
+        .i_imem_rdata(f_imem_rdata),
+        .i_imem_ready(f_imem_ready),
+        .i_imem_valid(f_imem_valid),
+        .o_imem_ren(f_imem_ren),
+        .o_imem_raddr(f_imem_addr),
         .o_valid(f_valid),
         .o_pc(f_pc),
         .o_inst(f_inst)
@@ -512,12 +594,12 @@ module hart #(
         .i_mem_wen(m_mem_wen),
         .i_trap(m_trap),
         .i_halt(m_halt),
-        .i_dmem_rdata(i_dmem_rdata),
-        .o_dmem_addr(o_dmem_addr),
+        .i_dmem_rdata(m_dmem_rdata),
+        .o_dmem_addr(m_dmem_addr),
         .o_dmem_ren(m_dmem_ren),
         .o_dmem_wen(m_dmem_wen),
-        .o_dmem_wdata(o_dmem_wdata),
-        .o_dmem_mask(o_dmem_mask),
+        .o_dmem_wdata(m_dmem_wdata),
+        .o_dmem_mask(m_dmem_mask),
         .o_load_data(m_load_data)
     );
 
@@ -538,12 +620,12 @@ module hart #(
         .i_rs2_rdata(m_rs2_rdata),
         .i_alu_result(m_alu_result),
         .i_mem_data(m_load_data),
-        .i_dmem_addr(o_dmem_addr),
+        .i_dmem_addr(m_dmem_addr),
         .i_dmem_ren(m_dmem_ren),
         .i_dmem_wen(m_dmem_wen),
-        .i_dmem_mask(o_dmem_mask),
-        .i_dmem_wdata(o_dmem_wdata),
-        .i_dmem_rdata(m_dmem_ren ? i_dmem_rdata : 32'b0),
+        .i_dmem_mask(m_dmem_mask),
+        .i_dmem_wdata(m_dmem_wdata),
+        .i_dmem_rdata(m_dmem_ren ? m_dmem_rdata : 32'b0),
         .i_pc_plus4(m_pc_plus4),
         .i_wb_sel(m_wb_sel),
         .i_reg_wen(m_reg_wen),

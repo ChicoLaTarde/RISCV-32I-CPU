@@ -1,116 +1,102 @@
-# Project 6: multi-cycle memory
+# Project 6 and 7 processor
 
-The five-stage processor is adapted from Project 5. The Project 5 sources
-remain separate. Production modules are flat under `rtl/` and the Makefile
-lists them explicitly.
+The five-stage processor has separate 1 KiB instruction and data caches.
+They are enabled by default with the hart parameter `CACHE_EN=1`.
+`CACHE_EN=0` selects the original Project 6 memory path for regression and
+performance comparisons. The external hart interface is unchanged.
+Production modules are flat under `rtl/`; the Makefile lists all 17 files.
+Project 4 and 5 sources remain separate.
 
-## Memory protocol
+## Cache integration
 
-- A request is issued only when its corresponding `ready` input is high.
-- Fetch permits one outstanding request. If its response arrives while
-  F/D is held, a one-entry instruction buffer preserves both instruction
-  and request PC. Redirects discard buffered instructions and drain any
-  stale outstanding response before fetching the new target.
-- A load is requested once, then X/M and the younger stages hold until
-  `i_dmem_valid`. Writeback drains normally and receives bubbles while
-  Memory waits, so an older instruction cannot retire repeatedly.
-- Stores finish at request acceptance. The supplied `tb_memory.v` asserts
-  `o_valid` for reads only; its separate `o_wdone` is not a hart input.
-  Waiting for `i_dmem_valid` after a store would deadlock with that model.
-  Actual memory transactions complete in order.
-- Redirects and stop events take effect only when Execute can advance past
-  the older Memory instruction. Forwarded operands are retained across a
-  Memory stall even after their Writeback producer has drained.
-- Memory request information travels through M/W alongside the instruction.
-  Retirement reports the original aligned address, mask, positioned write
-  data, and raw read data, rather than the current Memory-stage request.
+- Instruction hits return combinationally, allowing one fetched word per
+  cycle. A small interface adapter holds the accepted miss address while
+  Fetch advances its request PC. A response buffer preserves instructions
+  if Decode is stalled. Redirects discard wrong-path buffered responses and
+  drain an outstanding fetch before requesting the target.
+- A data-cache miss or blocked store freezes X/M and younger stages.
+  Decode/Execute operands retain their forwarded values across the stall.
+  Writeback drains normally and receives bubbles while Memory waits.
+- Cache requests are issued once. The hart drops the request enable on
+  following cycles while holding the Memory-stage address, mask, and data
+  until the cache releases busy. Store misses cannot let a younger halt or
+  branch advance before the write-through request has been accepted.
+- Both cache backing ports use full-word transfers. `o_dmem_mask` is always
+  `1111` with caches enabled. Retirement preserves the original CPU address,
+  byte mask, positioned store data, and load word, so cache refills are not
+  reported as retired loads.
 
-No fixed latency is assumed. Zero-cycle read responses are also supported
-to keep the ready/valid boundary compatible with a future cache.
+## Cache module
+
+Each cache has 32 sets, two ways, four 32-bit words per line, and 23-bit tags.
+Invalid ways are used first. The starter's `lru` bit records the most
+recently used way; its inverse selects the NMRU victim when both ways are
+valid. For two ways, this is also exact LRU.
+
+The three states are `IDLE`, `REFILL`, and `WRITE_THROUGH`. Read hits are
+combinational. Ready write hits update the cache and backing memory at the
+next edge; blocked write hits save the request and wait. Misses assert busy
+immediately and refill all four words, with one outstanding read at a time.
+The pending flag prevents duplicate requests. Every response saves its word;
+word 3 installs the tag and valid bit. A write miss then merges the saved
+bytes and writes the complete word through to backing memory.
+
+The supplied memory asserts valid for reads only. Stores finish when ready
+accepts the write request; waiting for a write response would deadlock.
+Transactions commit in order. Reset invalidates the caches and clears pending
+requests. No fixed memory latency is assumed; zero-cycle read responses are
+also supported.
 
 ## Validation
 
 From the repository root:
 
 ```sh
-make -C project6-and-7 compile test test-official check
+make -C project6-and-7 compile test test-official cache-test check
+make -C project6-and-7 cpi
 ```
 
-`compile` elaborates the supplied official hart testbench. `test` uses the
-existing Project 5 instruction-level reference model and program generator
-from `project4-and-5/tb/run_pipeline_tests.py`. It checks seven independent
-instruction/data latency and initiation-interval configurations, including
-fast responses, long stalls, redirects, resets, forwarding, and all six
-memory-retirement outputs. The supplied `tb_memory.v` is used unchanged for
-nonzero latencies; zero-cycle configurations use a test-only fast-memory path.
-The official model has a documented LATENCY=1 limitation, so nonzero tests
-use LATENCY >= 2.
+- `compile` elaborates the supplied hart testbench with caches enabled.
+- `test` compares complete retirement traces and architectural accesses with
+  the independent Project 5 reference model. It runs 104 programs in seven
+  instruction/data timing configurations, with caches both off and on:
+  1,456 runs and 90,020 retired instructions. Checks include masked stores,
+  cache conflicts, load-use forwarding, redirects during refill, reset,
+  write-through bus values, and every final backing-memory byte.
+- `test-official` runs all 25 supplied assembly programs with the unchanged
+  official hart testbench and compares its complete printed traces.
+- `cache-test` checks 2,252 cache operations under six timing configurations
+  (13,512 operations), including randomized ready stalls and immediate read
+  responses. It checks exact request counts, all sets, words and byte masks,
+  replacement, resets, cache data, and final backing memory. It also compares
+  all 232 reads in the unchanged official cache testbench with a byte model.
+- `check` runs the course Verilog checker on all production sources.
+  `cache-compile` and `cache-check` target only the standalone cache.
+- `cpi` compares the three recorded benchmarks against `CACHE_EN=0` under
+  the same official testbench. It verifies matching instruction traces and
+  writes `build/cpi.json`. See `CPI_COMPARISON.md` for measured results.
 
-Tests automatically include any assembled `tests/asm/*.hex` programs.
-The 25 supplied basic and advanced assembly programs are included as assembled
-binary `.hex` fixtures. With these present, `test` runs 99 programs across
-seven timing configurations (693 simulations). `test-official` runs all 25
-with the unchanged official testbench and compares the complete printed traces.
+`test` uses `project4-and-5/tb/run_pipeline_tests.py` for the reference model.
+Set `ECE552_REFERENCE_ROOT` to that project's directory if testing a copied
+Project 6/7 directory outside the repository. Nonzero-latency tests use the
+supplied memory unchanged. Its documented LATENCY=1 limitation is avoided by
+using LATENCY >= 2; test-only fast paths cover zero-cycle responses.
 
-To regenerate the binary fixtures from the original source archives, use an
-installed GNU RISC-V assembler and objcopy:
+The independent regression initializes backing data memory to zero. The
+official hart testbench does not initialize it; programs must initialize
+every byte they later read.
+
+The 25 assembly binaries are included in `tests/asm/*.hex`. To regenerate
+them from the original source archives with GNU RISC-V tools:
 
 ```sh
 make -C project6-and-7 assemble
 make -C project6-and-7 assemble RISCV_PREFIX=/path/to/riscv32-esp-elf-
 ```
 
-The independent regression test initializes data memory to zero. The official
-testbench does not initialize data memory; a standalone assembly program must
-initialize every data byte that it later reads.
-
-`check` runs the course Verilog checker against production sources only.
-
-## Project 7 cache module
-
-`rtl/cache.v` implements the 1 KiB, two-way cache: 32 sets, four 32-bit
-words per line, 23-bit tags, and NMRU replacement. Invalid ways are used
-first. The `lru` bit records the most recently used way; its inverse selects
-the victim when both ways are valid.
-
-The three states are `IDLE`, `REFILL`, and `WRITE_THROUGH`. Read hits are
-combinational. Ready write hits update the cache and memory at the next
-clock edge; a blocked write hit saves the request and stalls until memory
-accepts it. Either kind of miss asserts busy immediately, saves the request,
-and refills all four words with one outstanding read at a time. A pending
-flag prevents duplicate requests. Every valid response saves its word,
-including word 3; only then is the line marked valid.
-
-Stores use write-through and write allocation. The saved byte mask merges
-the requested bytes with the cached word, and the resulting full word is
-written to backing memory. Store completion uses request acceptance, not
-`i_mem_valid`, because the supplied memory produces valid for reads only.
-Reset invalidates all lines and cancels pending cache work. Read output
-remains available after the CPU drops read enable, while it holds the
-request address as specified by the interface.
-
-Run the cache checks from the repository root:
-
-```sh
-make -C project6-and-7 cache-compile cache-test cache-check
-```
-
-`cache-test` checks 2,252 operations under six memory timing configurations
-(13,512 operations total), including randomized ready stalls and zero-cycle
-read responses. It checks cache data, exact refill/write request counts,
-refill addresses, all byte masks, all sets and words, NMRU eviction,
-back-to-back requests, reset during refill, and final backing-memory bytes.
-It also runs the unchanged supplied cache testbench and compares all 232
-read results against a byte-addressed reference model. Testbench code is
-excluded from the course rules checker.
-
-The current hart remains the Project 6 implementation and does not yet
-instantiate this cache. The existing processor tests and the no-cache CPI
-baseline still apply; running the standalone cache tests does not measure
-cached processor CPI.
-
 ## Submission
 
-For the current Project 6 hart, use the 16 Verilog files listed by `RTL` in
-the Makefile. `rtl/cache.v` is the additional Project 7 cache component.
-Do not submit `rtl/tb_memory.v`, testbenches, or generated simulation binaries.
+The default processor requires all 17 Verilog files listed by `RTL` in the
+Makefile, including `cache.v`. Follow the assignment's filename and directory
+requirements. Do not submit `rtl/tb_memory.v`, testbenches, test runners, or
+generated simulation binaries.

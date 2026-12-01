@@ -1,5 +1,6 @@
 from pathlib import Path
 import importlib.util
+import itertools
 import os
 import subprocess
 import tempfile
@@ -13,7 +14,7 @@ spec.loader.exec_module(model)
 RTL_NAMES = (
     'hart.v', 'PC_reg.v', 'rf.v', 'decoder.v', 'imm.v', 'alu.v', 'forwarding_unit.v',
     'fetch_stage.v', 'decode_stage.v', 'execute_stage.v', 'memory_stage.v',
-    'writeback_stage.v', 'fd_register.v', 'dx_register.v', 'xm_register.v', 'mw_register.v',
+    'writeback_stage.v', 'fd_register.v', 'dx_register.v', 'xm_register.v', 'mw_register.v', 'cache.v',
 )
 CONFIGURATIONS = ((2, 1, 2, 1), (4, 2, 4, 2), (9, 5, 3, 2),
                   (2, 1, 13, 5), (0, 1, 0, 1), (0, 1, 9, 3), (5, 3, 0, 2))
@@ -40,6 +41,32 @@ def cases():
     for reset_after in (3, 7, 19):
         yield 'reset-request-%d' % reset_after, [model.ri(1, 0, 0, 2, 3),
                                                model.rr(2, 1, 1), model.HALT], 0, reset_after
+    yield 'cache-store-before-halt', [model.ri(1, 0, 93), model.store(1, 0), model.HALT], 0, 0
+    yield 'cache-warm-load-forwarding', [model.ri(1, 0, 93), model.store(1, 0),
+            model.ri(2, 0, 0, 2, 3), model.rr(3, 2, 2), model.store(3, 0, 4),
+            model.ri(4, 0, 4, 2, 3), model.rr(5, 4, 3), model.HALT], 0, 0
+    redirect = [model.ri(1, 0, 1), model.NOP, model.ri(2, 0, 0, 2, 3),
+                model.branch(1, 1, 52), model.store(1, 0), 0xFFFFFFFF]
+    redirect += [model.NOP] * (16-len(redirect))
+    redirect += [model.ri(3, 0, 77), model.HALT]
+    yield 'cache-redirect-during-refill', redirect, 0, 0
+    conflicts = [model.upper(2, 0x12345), model.ri(2, 2, 0x678)]
+    for address in (0, 512, 1024, 1536, 0, 512):
+        conflicts += [model.ri(1, 0, address), model.store(2, 1),
+                      model.ri(3, 0, 0xAB), model.store(3, 1, 1, 0),
+                      model.ri(4, 1, 0, 2, 3), model.rr(5, 4, 2)]
+    for address in (1536, 1024, 512, 0):
+        conflicts += [model.ri(1, 0, address), model.ri(6, 1, 0, 2, 3)]
+    yield 'cache-data-conflicts-and-masks', conflicts + [model.HALT], 0, 0
+    instructions = [model.NOP] * 259
+    instructions[0] = model.ri(1, 0, 3)
+    instructions[1] = model.jump(0, 512-4)
+    instructions[128] = model.ri(2, 2, 1)
+    instructions[129] = model.jump(0, 1024-516)
+    instructions[256] = model.ri(1, 1, -1)
+    instructions[257] = model.branch(1, 0, 4-1028, 1)
+    instructions[258] = model.HALT
+    yield 'cache-instruction-conflicts', instructions, 0, 0
     for path in sorted((ROOT / 'tests/asm').glob('*.hex')):
         data = path.read_bytes()
         yield 'official-' + path.stem, [int.from_bytes(data[index:index + 4], 'little')
@@ -79,15 +106,16 @@ def main():
     sources = [ROOT / 'rtl' / name for name in RTL_NAMES]
     with tempfile.TemporaryDirectory(prefix='ece552-multicycle-') as temporary:
         directory = Path(temporary)
-        for configuration in CONFIGURATIONS:
+        for cache_enabled, configuration in itertools.product((0, 1), CONFIGURATIONS):
             binaries = {}
             count = 0
             for name, program, reset_address, reset_after in cases():
-                context = '%s %s' % (configuration, name)
+                context = 'cache=%d %s %s' % (cache_enabled, configuration, name)
                 if reset_address not in binaries:
-                    binary = directory / ('simulation-%s-%d' % ('-'.join(map(str, configuration)), reset_address))
+                    binary = directory / ('simulation-%d-%s-%d' % (cache_enabled, '-'.join(map(str, configuration)), reset_address))
                     parameters = dict(zip(('I_LATENCY', 'I_INTERVAL', 'D_LATENCY', 'D_INTERVAL'), configuration))
                     parameters['RESET_ADDR'] = reset_address
+                    parameters['CACHE_EN'] = cache_enabled
                     run(['iverilog', '-g2012', '-s', 'multicycle_tb', '-o', binary,
                          *['-Pmulticycle_tb.%s=%d' % pair for pair in parameters.items()],
                          *sources, ROOT / 'rtl/tb_memory.v', ROOT / 'tb/multicycle_tb.sv'])
@@ -96,11 +124,12 @@ def main():
                 words += [model.NOP] * (4096 - len(words))
                 expected, expected_bus, registers = model.reference(words, reset_address)
                 program_path = directory / 'program.mem'
+                final_path = directory / 'final.mem'
                 data = b''.join(word.to_bytes(4, 'little') for word in words)
                 program_path.write_text('\n'.join('%02x' % byte for byte in data) + '\n')
                 output = run(['vvp', binaries[reset_address], '+PROGRAM=' + str(program_path),
-                              '+RESET_AFTER=%d' % reset_after])
-                actual, bus, memory_records = [], [], []
+                              '+RESET_AFTER=%d' % reset_after, '+FINAL=' + str(final_path)])
+                actual, bus, memory_records, backing = [], [], [], []
                 for line in output.splitlines():
                     fields = line.split()
                     if not fields:
@@ -111,6 +140,8 @@ def main():
                         bus.append(tuple(model.parse_word(value) for value in fields[1:]))
                     elif fields[0] == 'RET_MEM':
                         memory_records.append(fields[1:])
+                    elif fields[0] == 'BACKING':
+                        backing.append(tuple(model.parse_word(value) for value in fields[1:]))
                 assert 'DONE ' in output, context + ': did not drain'
                 assert len(actual) == len(expected), (context, len(actual), len(expected))
                 for index, (observed, wanted) in enumerate(zip(actual, expected)):
@@ -126,6 +157,20 @@ def main():
                     check_memory(expected, expected_bus, memory_records)
                 except (AssertionError, ValueError) as error:
                     raise AssertionError(context + ': memory retirement mismatch') from error
+                memory = bytearray(4096)
+                expected_writes = []
+                for ren, wen, address, mask, data in expected_bus:
+                    if wen:
+                        for lane in range(4):
+                            if mask & (1 << lane):
+                                memory[address+lane] = (data >> (8*lane)) & 255
+                        expected_writes.append((address, int.from_bytes(memory[address:address+4], 'little')))
+                dumped = bytes(int(line, 16) for line in final_path.read_text().splitlines()
+                               if line.strip() and not line.startswith('//'))
+                assert dumped == memory, context + ': backing memory differs from committed stores'
+                if cache_enabled:
+                    observed_writes = [(entry[2], entry[4]) for entry in backing if entry[1]]
+                    assert observed_writes == expected_writes, context + ': write-through store mismatch'
                 if name.startswith('assembly-') or name.startswith('official-') and name[9:11].isdigit():
                     assert registers[10] == 1, context + ': assembly fail path'
                 if name == 'official-factorial_2':
@@ -135,7 +180,8 @@ def main():
                 total += 1
                 count += 1
                 retired += len(actual)
-            print('PASS: latencies/intervals %s: %d programs' % (configuration, count), flush=True)
+            print('PASS: cache=%d latencies/intervals %s: %d programs' %
+                  (cache_enabled, configuration, count), flush=True)
     print('PASS: %d runs, %d retired instructions; requests and retirement matched the reference' % (total, retired))
 
 
