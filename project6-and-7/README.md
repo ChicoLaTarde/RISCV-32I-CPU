@@ -19,8 +19,8 @@ Project 4 and 5 sources remain separate.
   Writeback drains normally and receives bubbles while Memory waits.
 - Cache requests are issued once. The hart drops the request enable on
   following cycles while holding the Memory-stage address, mask, and data
-  until the cache releases busy. Store misses cannot let a younger halt or
-  branch advance before the write-through request has been accepted.
+  until the cache releases busy. A store-drain counter prevents a halt or
+  trap from retiring before all buffered stores reach backing-memory acceptance.
 - Both cache backing ports use full-word transfers. `o_dmem_mask` is always
   `1111` with caches enabled. Retirement preserves the original CPU address,
   byte mask, positioned store data, and load word, so cache refills are not
@@ -29,23 +29,29 @@ Project 4 and 5 sources remain separate.
 ## Cache module
 
 Each cache has 32 sets, two ways, four 32-bit words per line, and 23-bit tags.
-Invalid ways are used first. The starter's `lru` bit records the most
-recently used way; its inverse selects the NMRU victim when both ways are
-valid. For two ways, this is also exact LRU.
+Invalid ways are used first. One `mru` bit per set records the most recently
+used way; `nmru_way = !mru[set]` selects the victim when both ways are valid.
+For two ways, this is also exact LRU. Combinational `next_state` logic is
+separate from the clocked state, cache data, and write-buffer registers.
 
 The three states are `IDLE`, `REFILL`, and `WRITE_THROUGH`. Read hits are
-combinational. Ready write hits update the cache and backing memory at the
-next edge; blocked write hits save the request and wait. Misses assert busy
-immediately and refill all four words, with one outstanding read at a time.
-The pending flag prevents duplicate requests. Every response saves its word;
-word 3 installs the tag and valid bit. A write miss then merges the saved
-bytes and writes the complete word through to backing memory.
+combinational. Write hits update the cached word and enqueue its full-word
+write at the next edge. A three-entry ordered queue absorbs back-to-back
+hit stores while backing memory is between ready cycles. A full queue stalls
+and saves the request. Misses assert busy immediately. If memory is ready and
+no older writes are queued, word zero is requested in that same cycle rather
+than waiting for the next state. Each of the four words is requested once.
+Separate send and receive
+counters allow up to four reads for the current line to overlap. Every response
+saves its word; word 3 installs the tag and valid bit. A write miss then merges
+the saved bytes and queues the resulting full word.
 
-The supplied memory asserts valid for reads only. Stores finish when ready
-accepts the write request; waiting for a write response would deadlock.
-Transactions commit in order. Reset invalidates the caches and clears pending
-requests. No fixed memory latency is assumed; zero-cycle read responses are
-also supported.
+The supplied memory asserts valid for reads only. Buffered stores issue only
+when ready; waiting for a write response would deadlock. Older buffered stores
+are issued before a new miss starts reading backing memory. Transactions
+commit in order. Reset invalidates the caches and clears pending requests and
+buffered writes. No fixed memory latency is assumed; zero-cycle read responses
+are also supported.
 
 ## Validation
 
@@ -58,18 +64,24 @@ make -C project6-and-7 cpi
 
 - `compile` elaborates the supplied hart testbench with caches enabled.
 - `test` compares complete retirement traces and architectural accesses with
-  the independent Project 5 reference model. It runs 104 programs in seven
+  the independent Project 5 reference model. It runs 105 programs in seven
   instruction/data timing configurations, with caches both off and on:
-  1,456 runs and 90,020 retired instructions. Checks include masked stores,
+  1,470 runs and 90,482 retired instructions. Checks include masked stores,
   cache conflicts, load-use forwarding, redirects during refill, reset,
-  write-through bus values, and every final backing-memory byte.
+  write-through bus values, buffered-store draining before halt, and every
+  final backing-memory byte.
 - `test-official` runs all 25 supplied assembly programs with the unchanged
-  official hart testbench and compares its complete printed traces.
+  official hart testbench and compares its complete printed traces. It also
+  checks the 23 rounded CPI targets supplied in the Gradescope report. A local
+  guard rejects slowdowns over 2% and allows faster results; it does not define
+  Gradescope's tolerance or scoring policy.
 - `cache-test` checks 2,252 cache operations under six timing configurations
   (13,512 operations), including randomized ready stalls and immediate read
   responses. It checks exact request counts, all sets, words and byte masks,
-  replacement, resets, cache data, and final backing memory. It also compares
-  all 232 reads in the unchanged official cache testbench with a byte model.
+  replacement, resets, pipelined refill responses, ordered buffered writes,
+  cache data, and final backing memory. It also compares all 400 operations
+  in the unchanged official cache testbench with a byte model, including the
+  exact read/write HIT and MISS labels.
 - `check` runs the course Verilog checker on all production sources.
   `cache-compile` and `cache-check` target only the standalone cache.
 - `cpi` compares the three recorded benchmarks against `CACHE_EN=0` under

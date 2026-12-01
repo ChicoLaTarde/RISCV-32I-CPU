@@ -63,6 +63,9 @@ module cache_regression_tb #(
     reg [31:0] control, expected_word;
     integer command, expected_reads, read_count = 0, write_count = 0;
     integer first_read, first_write, outstanding = 0, active = 0;
+    reg [31:0] expected_write_addr [0:8191];
+    reg [31:0] expected_write_data [0:8191];
+    integer expected_write_count = 0;
     integer cycles = 0, index, count, waits, byte_index;
     integer delayed_writes = 0, immediate_writes = 0;
     reg [4095:0] input_path, final_path, vector_path;
@@ -90,24 +93,43 @@ module cache_regression_tb #(
                     $fatal(1, "incorrect refill word/address at vector %0d", index);
                 read_count = read_count + 1;
                 outstanding = outstanding + 1;
-                if (outstanding > 1)
-                    $fatal(1, "multiple outstanding reads");
+                if (outstanding > 4)
+                    $fatal(1, "more than four outstanding refill reads");
             end
             if (mem_valid) begin
-                if (outstanding != 1)
+                if (outstanding < 1)
                     $fatal(1, "unexpected read response");
                 outstanding = outstanding - 1;
             end
             if (mem_wen) begin
-                if (!active || command != 1 || write_count != first_write)
+                if (write_count >= expected_write_count)
                     $fatal(1, "unexpected or repeated write at vector %0d", index);
-                if (mem_addr !== req_addr || mem_wdata !== expected_word)
+                if (mem_addr !== expected_write_addr[write_count] ||
+                    mem_wdata !== expected_write_data[write_count])
                     $fatal(1, "bad full-word write at vector %0d: %h got %h expected %h",
-                           index, mem_addr, mem_wdata, expected_word);
+                           index, mem_addr, mem_wdata, expected_write_data[write_count]);
                 write_count = write_count + 1;
             end
         end
     end
+
+    task automatic drain_writes;
+        integer drain_cycles;
+        begin
+            req_ren = 0;
+            req_wen = 0;
+            active = 0;
+            drain_cycles = 0;
+            while (write_count < expected_write_count) begin
+                @(negedge clk);
+                #1;
+                drain_cycles = drain_cycles + 1;
+                if (drain_cycles > 2000)
+                    $fatal(1, "buffered stores did not drain");
+            end
+            repeat (LATENCY + INTERVAL + 4) @(negedge clk);
+        end
+    endtask
 
     task automatic reset_cache;
         begin
@@ -144,8 +166,7 @@ module cache_regression_tb #(
             command = control[1:0];
             // Drain committed writes before resetting the memory's pipeline.
             if (command >= 2) begin
-                active = 0;
-                repeat (LATENCY + INTERVAL + 4) @(negedge clk);
+                drain_writes();
             end
             req_addr = vectors[index][127:96];
             req_mask = control[7:4];
@@ -155,6 +176,11 @@ module cache_regression_tb #(
             first_read = read_count;
             first_write = write_count;
             active = command != 2;
+            if (command == 1) begin
+                expected_write_addr[expected_write_count] = req_addr;
+                expected_write_data[expected_write_count] = expected_word;
+                expected_write_count = expected_write_count + 1;
+            end
 
             if (command == 2) begin
                 reset_cache();
@@ -191,8 +217,7 @@ module cache_regression_tb #(
                     if (res_rdata !== expected_word)
                         $fatal(1, "read/cache update mismatch at vector %0d addr=%h got=%h expected=%h",
                                index, req_addr, res_rdata, expected_word);
-                    if (read_count - first_read != expected_reads ||
-                        write_count - first_write != (command == 1))
+                    if (read_count - first_read != expected_reads)
                         $fatal(1, "wrong request count at vector %0d: reads %0d expected %0d, writes %0d",
                                index, read_count-first_read, expected_reads, write_count-first_write);
                     if (outstanding != 0)
@@ -202,7 +227,9 @@ module cache_regression_tb #(
             active = 0;
         end
 
-        repeat (LATENCY + INTERVAL + 4) @(negedge clk);
+        drain_writes();
+        if (write_count != expected_write_count)
+            $fatal(1, "missing write-through stores");
         for (byte_index = 0; byte_index < SIZE; byte_index = byte_index + 1) begin
             if ((LATENCY == 0 ? fast_mem[byte_index] : backend.mem[byte_index]) !== expected_mem[byte_index])
                 $fatal(1, "backing memory mismatch at byte %0d", byte_index);

@@ -13,14 +13,25 @@ lower is better.
 
 | Program | Retired instructions | No-cache cycles | No-cache CPI | Cached cycles | Cached CPI | Speedup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| add (`01add`) | 121 | 609 | 5.033 | 776 | 6.413 | 0.785x |
-| memory (`06memory`) | 47 | 279 | 5.936 | 295 | 6.277 | 0.946x |
-| sort | 1,914 | 12,064 | 6.303 | 3,465 | 1.810 | 3.482x |
+| add (`01add`) | 121 | 609 | 5.033 | 466 | 3.851 | 1.307x |
+| memory (`06memory`) | 47 | 279 | 5.936 | 185 | 3.936 | 1.508x |
+| sort | 1,914 | 12,064 | 6.303 | 3,051 | 1.594 | 3.954x |
 
-Instruction retirement traces match between the two configurations.
-Speedup below 1 means a slowdown: cold four-word refills and write allocation
-cost more on these short runs than the cache saves. Sort reuses instructions
-and data and completes in 28.7% of the baseline cycles.
+Instruction retirement traces match between the two configurations. The
+refill controller sends the first read in the miss-detection cycle when
+memory is ready and no older writes are queued. It overlaps the remaining
+word requests at memory's ready rate. A three-entry ordered write-through
+queue absorbs hit stores between ready cycles. Sort completes in 25.3% of
+the baseline cycles.
+
+All 25 official programs pass accuracy checks locally. `make test-official`
+compares 23 rounded CPI references supplied in the Gradescope report. Its
+local regression guard rejects a slowdown over 2% while allowing faster
+results; this is not a statement of Gradescope's tolerance or scoring policy.
+
+Compared with the previous cached implementation, starting the first refill
+read immediately saves 31 cycles on add, 11 on memory, and 22 on sort. Cache
+geometry, NMRU replacement, and write policies are unchanged.
 
 ## Baseline testbench settings
 

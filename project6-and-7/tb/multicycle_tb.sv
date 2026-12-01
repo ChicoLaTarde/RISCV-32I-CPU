@@ -99,6 +99,10 @@ module multicycle_tb #(
                 $fatal(1, "data request without ready");
             if (dmem_ren && dmem_wen)
                 $fatal(1, "simultaneous data read/write");
+            if (CACHE_EN && dut.pending_store_count > 4)
+                $fatal(1, "store drain accounting overflow/underflow");
+            if (CACHE_EN && valid && (halt || trap) && dut.pending_store_count != 0)
+                $fatal(1, "terminal instruction retired before buffered writes drained");
             if (CACHE_EN && (dmem_ren || dmem_wen) && dmem_mask !== 4'b1111)
                 $fatal(1, "cache backing access is not a full word");
             if ((dmem_ren || dmem_wen) && (dmem_addr >= 4096 || dmem_addr[1:0] != 0))

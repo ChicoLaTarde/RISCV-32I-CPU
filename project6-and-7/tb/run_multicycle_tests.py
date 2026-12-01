@@ -42,6 +42,10 @@ def cases():
         yield 'reset-request-%d' % reset_after, [model.ri(1, 0, 0, 2, 3),
                                                model.rr(2, 1, 1), model.HALT], 0, reset_after
     yield 'cache-store-before-halt', [model.ri(1, 0, 93), model.store(1, 0), model.HALT], 0, 0
+    stores = [model.ri(1, 0, 93), model.ri(2, 0, 3)]
+    stores += [model.store(1, 0, offset) for offset in (0, 4, 8, 12, 0, 4, 8, 12)]
+    stores += [model.ri(2, 2, -1), model.branch(2, 0, -36, 1), model.HALT]
+    yield 'cache-buffered-stores-before-halt', stores, 0, 0
     yield 'cache-warm-load-forwarding', [model.ri(1, 0, 93), model.store(1, 0),
             model.ri(2, 0, 0, 2, 3), model.rr(3, 2, 2), model.store(3, 0, 4),
             model.ri(4, 0, 4, 2, 3), model.rr(5, 4, 3), model.HALT], 0, 0

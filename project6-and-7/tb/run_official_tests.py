@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 import tempfile
 import run_multicycle_tests as suite
@@ -7,6 +8,19 @@ import run_multicycle_tests as suite
 ROOT = Path(__file__).resolve().parents[1]
 binary = Path(sys.argv[1]).resolve()
 model = suite.model
+# Rounded performance references from the user's Gradescope report. Reject
+# slowdowns over 2%, but allow faster implementations. This local guard does
+# not assert what tolerance or scoring policy Gradescope uses.
+EXPECTED_CPI = {
+    '03and': 4.18, '04andi': 4.19, '05lui': 4.56, '06memory': 4.17,
+    '07or': 4.11, '08ori': 4.43, '09sll': 4.11, '10slli': 4.12,
+    '11slt': 4.06, '12slti': 4.14, '13sltiu': 4.14, '14sltu': 4.06,
+    '15sra': 4.04, '16srai': 4.12, '17srl': 4.07, '18srli': 4.11,
+    '19sub': 4.11, '20xor': 4.16, '21xori': 4.32,
+    'exhaustive_nobranch': 4.74, 'factorial_2': 3.46,
+    'factorial_5': 2.30, 'sort': 1.60,
+}
+performance_slowdowns = []
 programs = sorted((ROOT / 'tests/asm').glob('*.hex'))
 if not programs:
     raise SystemExit('Run make assemble first')
@@ -52,5 +66,19 @@ for path in programs:
             if trap:
                 wanted += ' TRAP'
             assert line == wanted, (path.name, line, wanted)
-    print('PASS: official testbench %s (%d retired)' % (path.stem, len(traces)), flush=True)
+    cycles = int(re.search(r'Program halted after\s+(\d+) cycles', output).group(1))
+    cpi = cycles / len(traces)
+    performance = ''
+    if path.stem in EXPECTED_CPI:
+        reference = EXPECTED_CPI[path.stem]
+        change = cpi / reference - 1
+        slowdown = max(0, change)
+        assert slowdown <= .02, (path.name, 'CPI slowdown', cpi, reference, slowdown)
+        performance_slowdowns.append(slowdown)
+        performance = ', reference %.2f, change %+.2f%%' % (reference, 100*change)
+    print('PASS: official testbench %s (%d retired, %d cycles, CPI %.3f%s)' %
+          (path.stem, len(traces), cycles, cpi, performance), flush=True)
 print('PASS: all %d official programs matched complete reference traces' % len(programs))
+if performance_slowdowns:
+    print('PASS: %d reported CPI targets checked; maximum slowdown %.2f%%' %
+          (len(performance_slowdowns), 100*max(performance_slowdowns)))

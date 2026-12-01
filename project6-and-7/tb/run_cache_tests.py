@@ -95,11 +95,32 @@ def transactions(initial):
 
 def official_expected(initial):
     memory = bytearray(initial)
-    reads = []
+    operations = []
+    resident = [[] for _ in range(32)]
+    expanded_mask = 0xFFFFFFFF
+
+    def touch(address):
+        ways = resident[(address >> 4) & 31]
+        tag = address >> 9
+        classification = 'HIT' if tag in ways else 'MISS'
+        if tag in ways:
+            ways.remove(tag)
+        elif len(ways) == 2:
+            ways.pop(0)
+        ways.append(tag)
+        return classification
 
     def load(address, mask=15):
-        expanded = sum(255 << (8*lane) for lane in range(4) if mask & (1 << lane))
-        reads.append((address, word(memory, address) & expanded, mask))
+        nonlocal expanded_mask
+        expanded_mask = sum(255 << (8*lane) for lane in range(4) if mask & (1 << lane))
+        operations.append(('Read', touch(address), address, word(memory, address) & expanded_mask, mask))
+
+    def store(address, mask, data):
+        classification = touch(address)
+        write(memory, address, mask, data)
+        # The supplied testbench's write display uses the mask expansion
+        # left by its last read. Match the unchanged display as well as data.
+        operations.append(('Write', classification, address, data & expanded_mask, mask))
 
     for index in range(32):
         first, second, third = index << 4, (1 << 9) | (index << 4), (2 << 9) | (index << 4)
@@ -107,21 +128,22 @@ def official_expected(initial):
         load(first)
         load(first, 3)
         load(first + 8)
-        write(memory, second, 15, 0xDEADBEEF)
-        write(memory, second, 15, 0xBEEFCAFE)
+        store(second, 15, 0xDEADBEEF)
+        store(second, 15, 0xBEEFCAFE)
         load(second)
-        write(memory, third, 15, 0xCAFEBEEF)
-        write(memory, second, 12, 0xBEEF0000)
+        store(third, 15, 0xCAFEBEEF)
+        store(second, 12, 0xBEEF0000)
         load(second)
-        write(memory, second, 3, 0x0000CAFE)
+        store(second, 3, 0x0000CAFE)
         load(second)
+    resident = [[] for _ in range(32)]
     for tag in (1, 2):
         for offset in range(4):
-            write(memory, (tag << 9) + 4*offset, 15, (4*(tag-1) + offset) * 0x11111111)
+            store((tag << 9) + 4*offset, 15, (4*(tag-1) + offset) * 0x11111111)
     for tag in (1, 2):
         for offset in range(4):
             load((tag << 9) + 4*offset)
-    return reads
+    return operations
 
 
 def main():
@@ -156,14 +178,15 @@ def main():
             run(['iverilog', '-g2012', '-s', 'cache_tb', '-o', official_binary,
                  *sources, ROOT / 'tb/cache_tb.sv'])
         output = run(['vvp', official_binary], cwd=directory)
-        observed = [(int(address, 16), int(data, 16), int(mask, 2)) for address, data, mask in
-                    re.findall(r'Read (?:HIT|MISS):\s+addr=([0-9a-f]+) data=([0-9a-f]+) mask=([01]+)', output)]
+        observed = [(operation, classification, int(address, 16), int(data, 16), int(mask, 2))
+                    for operation, classification, address, data, mask in re.findall(
+                        r'(Read|Write) (HIT|MISS):\s+addr=([0-9a-f]+) data=([0-9a-f]+) mask=([01]+)', output)]
         expected = official_expected(initial)
-        assert observed == expected, ('official read trace mismatch', next(
+        assert observed == expected, ('official operation/HIT-MISS trace mismatch', next(
             ((index, got, want) for index, (got, want) in enumerate(zip(observed, expected)) if got != want),
             (len(observed), len(expected))))
         assert 'x' not in ''.join(line for line in output.splitlines() if line.startswith('Read ')), output
-        print('PASS: unchanged official cache testbench: all %d reads matched the byte model' % len(expected))
+        print('PASS: unchanged official cache testbench: all %d operations and HIT/MISS labels matched' % len(expected))
     print('PASS: %d checked cache operations across %d timing configurations' %
           (len(vectors) * len(CONFIGURATIONS), len(CONFIGURATIONS)))
 

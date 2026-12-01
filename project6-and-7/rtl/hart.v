@@ -226,6 +226,8 @@ module hart #(
     wire stall_memory, stall_front;
     wire dmem_response, x_stop_request, x_redirect_request;
     reg dmem_pending;
+    reg [2:0] pending_store_count;
+    wire cache_store_start, cache_store_accept, drain_stores;
     reg x_held_operands;
     reg [31:0] x_held_rs1, x_held_rs2;
 
@@ -244,8 +246,14 @@ module hart #(
     assign dmem_response = CACHE_EN ?
                            ((m_dmem_ren || m_dmem_wen) && !dcache_busy) :
                            (i_dmem_valid && (dmem_pending || raw_dmem_ren));
+    // Buffered hit stores may finish in the cache before backing memory is
+    // ready. Drain those accepted stores before retiring a halt or trap.
+    assign cache_store_start = CACHE_EN && dmem_start && m_dmem_wen;
+    assign cache_store_accept = CACHE_EN && o_dmem_wen;
+    assign drain_stores = CACHE_EN && m_valid && (m_trap || m_halt) &&
+                          (pending_store_count != 3'b0);
     assign stall_memory = CACHE_EN ?
-                          ((m_dmem_ren || m_dmem_wen) && dcache_busy) :
+                          (((m_dmem_ren || m_dmem_wen) && dcache_busy) || drain_stores) :
                           ((m_dmem_ren && !dmem_response) ||
                            (m_dmem_wen && !i_dmem_ready));
     assign stall_front = stall_decode || stall_memory;
@@ -255,10 +263,16 @@ module hart #(
     always @(posedge i_clk) begin
         if (i_rst) begin
             dmem_pending <= 1'b0;
+            pending_store_count <= 3'b0;
             x_held_operands <= 1'b0;
             x_held_rs1 <= 32'b0;
             x_held_rs2 <= 32'b0;
         end else begin
+            case ({cache_store_start, cache_store_accept})
+                2'b10: pending_store_count <= pending_store_count + 1'b1;
+                2'b01: pending_store_count <= pending_store_count - 1'b1;
+                default: begin end
+            endcase
             if (dmem_response)
                 dmem_pending <= 1'b0;
             else if (dmem_start)
