@@ -23,7 +23,7 @@ module imm (
     output wire [31:0] o_immediate
 );
     // The immediate generation logic below has at least one bug. Fix the
-    // provided implementation below to generate the correct immediate values
+    // provided implementation below to build the correct immediate values
     // for all instruction formats. You are encouraged to make a testbench and
     // look through waveforms as you do this.
     wire [31:0] imm_r = {{32{1'bx}}}; // this one is chill

@@ -1,4 +1,117 @@
-# Project 8 starting CPI comparison
+# Project 8 optimization progress and CPI comparison
+
+## Optimization log
+
+Dates below are implementation/measurement dates; separate Git commit dates
+are noted where they differ. Change notes are deliberately brief. Historical
+local runs use latency 4 / interval 2 and cold caches; CPI is workload-specific.
+
+| Date | Stage / record | Change | Add CPI | Memory CPI | Sort CPI |
+| --- | --- | --- | ---: | ---: | ---: |
+| 2026-11-19 | P6 baseline | No caches | 5.0331 | 5.9362 | 6.3030 |
+| 2026-11-30 | `05e840f` | Separate I/D caches | 6.4132 | 6.2766 | 1.8103 |
+| 2026-11-30 | Intermediate local run | Overlapped refills; write FIFO | 4.1074 | 4.1702 | 1.6055 |
+| 2026-11-30 | `8aadd95` | Immediate refill start | 3.8512 | 3.9362 | 1.5940 |
+| 2026-11-30 | `1cb1bec` | Refactor; merge stores early | 3.8512 | 3.9149 | 1.5914 |
+| 2026-12-01 | `baseline_cpi.json` | Copy P8 baseline | 3.8512 | 3.9149 | 1.5914 |
+| 2026-12-06 | `optimization_results.json` | Gshare/BTB; eight-line victim | 3.8512 | 3.9149 | 1.3271 |
+| 2026-12-06 | `four_feature_results.json` | Hybrid/RAS; prefetch; four-way; LRU | **3.3719** | **3.4468** | **1.2753** |
+| 2026-12-06 | `area_results.json` | Bank RAM; compact predictor; share ALU | **3.3719** | **3.4468** | **1.2753** |
+| 2026-12-06 | `cache_simplification_results.json` | Split cache; simplify writes/PLRU | **3.3719** | **3.4468** | **1.2753** |
+| 2026-12-06 | `no_generate_results.json` | Explicit wiring; bit-plane counters | **3.3719** | **3.4468** | **1.2753** |
+
+The Project 8 copy was measured December 1 and committed December 3 as
+`513a40f`. Both December 6 optimization stages are captured in commit `9f50501`;
+their separate measurements are retained in the named JSON snapshots. The
+intermediate refill/FIFO values are also retained in the local
+`architecture_trace/before_first_request/summary.json` measurement artifact
+outside this repository. Earlier committed values come from their saved CPI
+reports. No exact time within an optimization date was recorded.
+
+### Individual P8 optimizations — December 6, 2026
+
+Each row compares the feature alone with its stated starting configuration.
+These rows are ablations, not a cumulative sequence; gains must not be added.
+
+| Stage | Change | Local workload | Before CPI | After CPI |
+| --- | --- | --- | ---: | ---: |
+| Initial P8 | Gshare + BTB | sort | 1.5914 | 1.3271 |
+| Initial P8 | Eight-line victim | conflicting-lines | 6.0184 | 1.7270 |
+| Follow-up | Hybrid + RAS | sort | 1.3271 | 1.3030 |
+| Follow-up | Next-line prefetch | stream-4KiB | 1.6570 | 1.1166 |
+| Follow-up | Four-way tree-PLRU | eleven-conflicts | 4.7376 | 1.5206 |
+| Follow-up | Eleven-line LRU victim | eleven-conflicts | 4.7376 | 1.5206 |
+| Combined follow-up | All four enabled | sort | 1.3271 | 1.2753 |
+| Combined follow-up | All four enabled | stream-4KiB | 1.6570 | 1.1137 |
+| Combined follow-up | All four enabled | eleven-conflicts | 4.7376 | 1.4735 |
+| Combined follow-up | All four enabled | matrix-4x4-rv32i | 2.9051 | 2.0935 |
+
+### Gradescope results
+
+User-reported results; kept separate from local workloads. A dash means the
+metric was not supplied. The result is linked to the uploaded submission;
+local follow-up RTL changes require another submission for hardware metrics.
+
+| Recorded | Result | Change | Hidden CPI | Fmax (MHz) | Area (mm^2) |
+| --- | --- | --- | ---: | ---: | ---: |
+| Earlier report | Prior benchmark result | Baseline | 1.7686 | — | 1.0217 |
+| 2026-12-06 | [Submission 454246224](https://www.gradescope.com/courses/1354597/assignments/8407771/submissions/454246224) | Benchmark; capacity; Fmax | **1.0935** | **21.23** | Timed out |
+
+Fmax runs (MHz): **24.26, 21.23, 22.83, 21.03, 21.01**; median **21.23 MHz**.
+Platform: **Lattice ECP5-85k**, **nextpnr**, five fixed seeds. The values above
+are the run results, not seed IDs. The hidden CPI target remains **<=1.62**;
+the confirmed benchmark CPI **1.0935** against reference **1.7998** meets the
+<=1.62 target. Gradescope also reports **cache capacity within limit** and
+**area synthesis timed out**. There is no numeric area for this submission.
+These results are for the pre-area-optimization revision, not the new RTL.
+
+### Area pass — December 6, 2026
+
+Short changes: [change_log.md](change_log.md). Full measurements and source hashes:
+[area_results.json](area_results.json). Same Yosys 0.71 generic flow for all rows:
+`synth -top hart -noabc; stat -json`.
+
+| Revision | Generic cells | Mux cells | Observed synthesis seconds |
+| --- | ---: | ---: | ---: |
+| Before | 120,520 | 68,527 | 14.651 |
+| Cache banking and store/tag changes | 101,260 | 47,745 | 8.539 |
+| All area changes | **95,821** | **41,215** | 9.646 |
+
+Total generic cells fell **20.5%**; mux cells fell **39.9%**. These are local
+pre-library counts, not Sky130 mm² or ECP5 Fmax. Local Sky130 mapping attempts
+did not reach final statistics; no physical area result is available. Another
+Gradescope submission must measure the new RTL's area, Fmax, and hidden CPI.
+The shared shifter adds selection logic, so the timing effect remains unknown.
+
+All 1,470 CPU timing runs, 25 official programs, 180,684 advanced-cache operations,
+27,024 compatibility-cache operations, 400 official cache labels, predictor
+directed tests, 37,952 independent ALU vectors, lint and course checks passed.
+All **150 official and 126 stress ablation runs** exactly matched the earlier
+cycle counts; the saved pre-area snapshots remain unchanged. Cache capacities,
+all four optimization features, single issue/in-order RV32I, and `i_clk` are preserved.
+
+### Cache simplification — December 6, 2026
+
+The subsequent cache cleanup separates the array, victim buffer, prefetcher,
+and write queue from the three-state controller. `cache_advanced.v` shrank from
+420 to 216 lines; the helpers retain the same cache features and interfaces.
+The same generic synthesis flow reports **95,821 → 92,810 cells (−3.1%)**.
+Local cycle counts are unchanged. This is not a new Gradescope CPI/Fmax/area
+measurement. See [cache_simplification_results.json](cache_simplification_results.json).
+The current source manifest contains **28 files**, including the four helpers.
+
+### Explicit RTL — December 6, 2026
+
+All 28 production files now avoid generation constructs and procedural loops.
+Explicit cache-way/rank instances and reset assignments preserve the same policies;
+parallel predictor bit planes retain independent two-bit saturation. Constant
+adapter selection removes unused cache hardware during synthesis. Local cycles
+are unchanged; generic cells are **95,085**, up **2.5%** from 92,810 and still
+**21.1%** below the original 120,520. These counts are not physical area or Fmax.
+The new controller is 221 lines. Measurements and hashes are in
+[no_generate_results.json](no_generate_results.json).
+
+## Historical measurements and detailed reports
 
 Copied from Project 6/7 on December 1, 2026. These are the starting results
 for Project 8; use `baseline_cpi.json` as the fixed comparison point.
@@ -95,8 +208,8 @@ Use simulated cycles and CPI for this comparison.
 The implementation remains single-issue, in-order RV32I with only `i_clk`.
 The reported Gradescope baseline was CPI **1.7686**, area **1.0217 mm^2**,
 Fmax **unavailable**. The hidden-benchmark target is **1.62 or lower**.
-No new Gradescope result is available yet; the measurements below are local
-and cannot be substituted for the unreleased benchmark score.
+At this stage no new Gradescope result had been supplied. The measurements
+below are local; the later Fmax report is recorded in the log above.
 
 ### Implementation and capacity
 
@@ -221,9 +334,11 @@ eleven-conflict cycles from 5,633 to 1,752 (68.9%), matrix cycles from 2,051 to
 1,478 (27.9%), and official sort cycles from 2,540 to 2,441 (3.9%). Independent
 feature gains overlap and must not be added. Hybrid/RAS alone regresses the
 constructed matrix workload from 2,051 to 2,069 cycles; that negative result is
-retained rather than hidden. The hidden benchmark remains unreleased and its
-new CPI has not been measured. The last user-supplied score was 1.7686, with
-Fmax unavailable and area 1.0217 mm^2; the target remains <=1.62.
+retained rather than hidden. The hidden benchmark remains unreleased. At the
+time of these local runs the new CPI had not been supplied. Submission
+454246224 was subsequently confirmed at CPI 1.0935 and Fmax 21.23 MHz, with a
+capacity pass and area synthesis timeout; see the log above. The earlier area
+1.0217 mm^2 remains a separate measurement.
 
 ### Capacity, constraints, and validation
 
@@ -260,6 +375,6 @@ make -C project8 advanced-cache-test four-feature-test
 The current measured snapshot is `four_feature_results.json`. Staff can toggle
 one category at a time, compare traces/CPI, observe the reduced backing reads,
 and force victim/main eviction to demonstrate that stores really reached memory.
-Submit all 24 RTL files in `rtl/files.f`, including `cache_advanced.v` and the
-legacy compatibility `cache.v`, without simulation files. Add the actual new
-Gradescope CPI/Fmax/area to this report after submitting the RTL there.
+Submit all 28 RTL files in `rtl/files.f`, including the four cache helpers, `cache_advanced.v` and the
+legacy compatibility `cache.v`, without simulation files. Fmax is recorded in
+the log above, including CPI 1.0935 and the area synthesis timeout.

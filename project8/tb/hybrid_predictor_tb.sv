@@ -21,10 +21,10 @@ module hybrid_predictor_tb;
         // Captured predictions disagree: reward whichever predicted the outcome.
         @(negedge clk);update=1;branch=1;pc=0;index={2'b01,8'h7a};taken=1;
         @(negedge clk);update=0;
-        if (dut.chooser[1:0]!==2'b10) $fatal(1,"chooser did not reward gshare");
+        if ({dut.chooser_hi[0],dut.chooser_lo[0]}!==2'b10) $fatal(1,"chooser did not reward gshare");
         @(negedge clk);update=1;taken=0;
         @(negedge clk);update=0;branch=0;
-        if (dut.chooser[1:0]!==2'b01) $fatal(1,"chooser did not reward bimodal");
+        if ({dut.chooser_hi[0],dut.chooser_lo[0]}!==2'b01) $fatal(1,"chooser did not reward bimodal");
         train(32'h100,1,0);train(32'h204,1,0);train(32'h308,0,1);
         lookup=32'h308;#1;
         if (prediction!==32'h104 || dut.stack_count!==1) $fatal(1,"nested return prediction");

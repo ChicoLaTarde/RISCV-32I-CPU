@@ -4,7 +4,33 @@ The default design enables all four optimization categories. It remains a
 single-issue, in-order RV32I core with one `i_clk`. No multiply/ISA extension,
 extra issue lane, VLIW, out-of-order scheduler, or derived clock is used.
 Project 6/7 remains unchanged. The external `hart` memory and retirement ports
-are unchanged; submit every production source listed in `rtl/files.f` (24 files).
+are unchanged; submit every production source listed in `rtl/files.f` (28 files).
+
+## Optimization progress
+
+| Date | Change | Local sort CPI |
+| --- | --- | ---: |
+| 2026-11-19 | Uncached baseline | 6.3030 |
+| 2026-11-30 | Separate I/D caches | 1.8103 |
+| 2026-11-30 | Overlapped refills; write FIFO | 1.6055 |
+| 2026-11-30 | Immediate refill start | 1.5940 |
+| 2026-11-30 | Refactor; merge stores early | 1.5914 |
+| 2026-12-01 | Project 8 baseline | 1.5914 |
+| 2026-12-06 | Gshare/BTB; eight-line victim | 1.3271 |
+| 2026-12-06 | Hybrid/RAS; prefetch; four-way; LRU | **1.2753** |
+| 2026-12-06 | Bank RAM; compact predictor; share ALU | **1.2753** |
+| 2026-12-06 | Split cache controller into small modules | **1.2753** |
+| 2026-12-06 | Explicit RTL; parallel counter updates | **1.2753** |
+
+Latest reported Gradescope Fmax: **21.23 MHz**, median of five ECP5-85k/nextpnr
+runs, from [submission 454246224](https://www.gradescope.com/courses/1354597/assignments/8407771/submissions/454246224).
+That submission reports benchmark CPI **1.0935** (reference **1.7998**) and a
+capacity pass. **Area synthesis timed out**; no area value was produced. The
+earlier area **1.0217 mm^2** belongs to a separate result. Local sort CPI is a
+different benchmark. This confirmed result predates the area-focused RTL changes.
+See [change_log.md](change_log.md) for short optimization/change notes.
+See [the dated log](CPI_COMPARISON.md#optimization-log) for all measurements,
+individual feature comparisons, Git references, and the five Fmax run values.
 
 ## Current design
 
@@ -53,6 +79,37 @@ This is a blocking CPU demand interface with hit-under-background-prefetch
 support, not a general multiple-demand-MSHR non-blocking cache. Instruction
 issue and retirement remain in order and one instruction wide.
 
+The area pass banks main-cache RAM by way and word, removes redundant tag bits,
+and reuses the captured merged store word. Predictor counters update independently;
+BTB/return-stack addresses omit the two aligned low bits. Only nonfaulting,
+word-aligned RV32I control transfers train these structures. The ALU shares its
+barrel shifter and add/subtract datapath. Policies, capacities, and local cycle
+counts are unchanged. [change_log.md](change_log.md) summarizes the changes.
+
+`cache_advanced.v` now owns a three-state demand controller: `LOOKUP`, `REFILL`,
+and `WAIT_STORE`. Its storage and background work live in four small modules:
+
+| Module | Responsibility |
+| --- | --- |
+| `cache_array.v` | Banked main RAM, tags, valid bits, tree PLRU |
+| `cache_victim.v` | Victim lookup, swaps, and LRU/round-robin replacement |
+| `cache_prefetch.v` | Sequential prediction, buffered lines, cancellation/drain |
+| `cache_write_queue.v` | Three ordered write-through words |
+
+This preserves immediate hits, overlapping refill requests, all feature switches,
+and the same capacities. The current controller is 221 lines, down from 420; helpers add
+explicit interfaces instead of mixing independent state in one large module.
+Local generic cells fell from 95,821 to 92,810. Measurements and source hashes
+are in [cache_simplification_results.json](cache_simplification_results.json).
+
+All production RTL uses explicit module instances and wiring, with no generation
+constructs or procedural loops. Predictor tables use two packed bit planes with
+one-hot masked Boolean updates; cache ways and victim-rank cells are instantiated
+explicitly. Register-file and PLRU resets are explicit. The directed predictor
+assertions inspect the same counter states in their new bit-plane layout.
+The follow-up generic count is **95,085 cells**, versus 92,810 before this style
+change and 120,520 before the area work. See [no_generate_results.json](no_generate_results.json).
+
 ## Capacity and memory protocol
 
 | D-cache payload storage | Bytes |
@@ -68,9 +125,10 @@ issue and retirement remain in order and one instruction wide.
 The 240-B extra payload is below the 256-B allowance. The instruction cache
 uses no victim lines; its enabled extra payload is smaller. Tags, valid bits,
 replacement state, and predicted addresses are metadata, not cached payload.
-`cache.v` remains the unchanged two-way compatibility implementation; only one
-cache implementation is instantiated per memory adapter, selected at elaboration.
-The legacy and optimized data arrays do not coexist in an active cache path.
+`cache.v` remains the two-way compatibility implementation with explicit tag
+comparisons. Constant parameter gates select the memory-adapter outputs and disable
+requests to the unused variant. Synthesis removes the unused cache instances and
+inactive ways; only one cache implementation remains per active memory path.
 
 Backing requests issue only when ready, with full-word masks. Valid acknowledges
 reads only. Stores enter an ordered write-through queue; no write response is
@@ -86,7 +144,19 @@ From the repository root:
 ```sh
 make -C project8 compile lint test test-official cache-test predictor-test check cpi
 make -C project8 advanced-cache-test four-feature-test
+make -C project8 alu-test
 ```
+
+For a local generic-cell synthesis comparison, install Yosys or YoWASP-Yosys:
+
+```sh
+make -C project8 area-stat YOSYS=yowasp-yosys
+```
+
+This writes `build/area_synthesis.json` and its synthesis log. It is not the
+Gradescope Sky130 area or ECP5 timing flow. An optional Liberty mapping can be
+run with `tb/run_area_synthesis.py --liberty /path/to/library.lib` from `project8`;
+incomplete mapping is reported as a failure even if the tool exits with code zero.
 
 The canonical production list is `rtl/files.f`; the supplied simulation memory
 is `tb/tb_memory.v` and must not be submitted. All source paths are relative to
@@ -143,8 +213,10 @@ Gradescope benchmark. CPI changes are relative to the previous optimized P8.
 
 Features need not help every workload. For example, hybrid/RAS alone slightly
 regresses the constructed matrix case; the combined design improves it strongly.
-No new hidden-benchmark score, Fmax, or area is available. The user-reported
-Gradescope baseline is CPI 1.7686 and area 1.0217 mm^2 with Fmax unavailable;
-passing the <=1.62 target must be established by a new Gradescope run. Local
-Yosys/nextpnr tools were unavailable, so no clock-frequency/area improvement is
-claimed. Submit the report and demonstrate the optimizations as required.
+The confirmed pre-area submission achieved hidden CPI **1.0935**, reference
+**1.7998**, capacity within limit, and Fmax **21.23 MHz**. Area synthesis timed
+out. This clears the <=1.62 CPI target for that submission; new RTL still needs
+its own Gradescope run. Earlier area 1.0217 mm^2 is a different submission.
+Local synthesis comparisons are recorded in `area_results.json`; they are not
+Gradescope measurements. Submit the report and demonstrate the optimizations
+as required.

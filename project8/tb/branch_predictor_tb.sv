@@ -41,15 +41,15 @@ module branch_predictor_tb;
         if (next_pc!==32'h104) $fatal(1,"BTB tag alias");
         train(32'h100,8'd9,1,1,32'h200);
         // Update the captured table index rather than the current gshare lookup.
-        if (dut.counters[19:18]!==2'b10) $fatal(1,"saved index update");
+        if ({dut.global_hi[9],dut.global_lo[9]}!==2'b10) $fatal(1,"saved index update");
         train(32'h100,8'd9,1,1,32'h200);
         train(32'h100,8'd9,1,1,32'h200);
-        if (dut.counters[19:18]!==2'b11) $fatal(1,"taken saturation");
+        if ({dut.global_hi[9],dut.global_lo[9]}!==2'b11) $fatal(1,"taken saturation");
         train(32'h100,8'd9,1,0,32'h200);
         train(32'h100,8'd9,1,0,32'h200);
         train(32'h100,8'd9,1,0,32'h200);
         train(32'h100,8'd9,1,0,32'h200);
-        if (dut.counters[19:18]!==2'b00) $fatal(1,"not-taken saturation");
+        if ({dut.global_hi[9],dut.global_lo[9]}!==2'b00) $fatal(1,"not-taken saturation");
         // Recover a stale target when a non-control instruction resolves at its PC.
         train(0,0,0,1,32'h80);
         @(negedge clk); update=1; update_pc=0; control=0;
@@ -60,7 +60,7 @@ module branch_predictor_tb;
         rst=1;
         @(negedge clk); rst=0;
         #1;
-        if (dut.history!==0 || dut.valid!==0 || dut.counters!=={256{2'b01}})
+        if (dut.history!==0 || dut.valid!==0 || (dut.global_hi!==256'b0 || dut.global_lo!=={256{1'b1}}))
             $fatal(1,"reset metadata");
         $display("PASS: BTB tags, counter saturation, saved-index training, invalidation, disable/reset");
         $finish;

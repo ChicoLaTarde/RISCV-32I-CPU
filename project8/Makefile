@@ -2,6 +2,7 @@ IVERILOG ?= iverilog
 VVP ?= vvp
 PYTHON ?= python3
 ECE552 ?= ece552
+YOSYS ?= yosys
 BUILD_DIR ?= build
 RISCV_PREFIX ?= riscv64-unknown-elf-
 
@@ -9,7 +10,7 @@ RISCV_PREFIX ?= riscv64-unknown-elf-
 RTL := $(shell cat rtl/files.f)
 CACHE_RTL := rtl/cache.v
 
-.PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi predictor-test optimization-test advanced-cache-test four-feature-test
+.PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi predictor-test optimization-test advanced-cache-test four-feature-test alu-test area-stat
 
 compile: $(BUILD_DIR)/hart_tb
 
@@ -62,3 +63,9 @@ advanced-cache-test:
 
 four-feature-test:
 	P8_FOUR_REPORT=$(BUILD_DIR)/four_feature_results.json $(PYTHON) tb/run_four_feature_tests.py
+
+alu-test:
+	$(PYTHON) tb/run_alu_tests.py
+
+area-stat:
+	$(PYTHON) tb/run_area_synthesis.py --yosys "$(YOSYS)" --output $(BUILD_DIR)/area_synthesis.json

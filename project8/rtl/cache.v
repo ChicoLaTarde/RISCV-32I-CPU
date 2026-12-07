@@ -78,14 +78,22 @@ module cache #(parameter VICTIM_EN = 0) (
     wire [127:0] evicted_line, promoted_line;
     wire [27:0] evicted_tag;
     wire [31:0] victim_word;
-    genvar victim_entry;
-
-    generate
-        for (victim_entry = 0; victim_entry < 8; victim_entry = victim_entry + 1) begin : victim_lookup
-            assign victim_matches[victim_entry] = VICTIM_EN && victim_valid[victim_entry] &&
-                (victim_tags[victim_entry] == i_req_addr[31:4]);
-        end
-    endgenerate
+    assign victim_matches[0] = VICTIM_EN && victim_valid[0] &&
+        (victim_tags[0] == i_req_addr[31:4]);
+    assign victim_matches[1] = VICTIM_EN && victim_valid[1] &&
+        (victim_tags[1] == i_req_addr[31:4]);
+    assign victim_matches[2] = VICTIM_EN && victim_valid[2] &&
+        (victim_tags[2] == i_req_addr[31:4]);
+    assign victim_matches[3] = VICTIM_EN && victim_valid[3] &&
+        (victim_tags[3] == i_req_addr[31:4]);
+    assign victim_matches[4] = VICTIM_EN && victim_valid[4] &&
+        (victim_tags[4] == i_req_addr[31:4]);
+    assign victim_matches[5] = VICTIM_EN && victim_valid[5] &&
+        (victim_tags[5] == i_req_addr[31:4]);
+    assign victim_matches[6] = VICTIM_EN && victim_valid[6] &&
+        (victim_tags[6] == i_req_addr[31:4]);
+    assign victim_matches[7] = VICTIM_EN && victim_valid[7] &&
+        (victim_tags[7] == i_req_addr[31:4]);
     assign main_hit = hit0 || hit1;
     assign victim_hit = !main_hit && (|victim_matches) && (state == IDLE);
     assign victim_index = victim_matches[0] ? 3'd0 : victim_matches[1] ? 3'd1 :

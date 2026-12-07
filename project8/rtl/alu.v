@@ -51,33 +51,44 @@ module alu (
     localparam [2:0] ALU_AND = 3'b111;
 
     reg [31:0] result;
-    wire [31:0] left_1, left_2, left_4, left_8, left_16;
+    wire [31:0] shift_input, shift_right, shift_result;
     wire [31:0] right_1, right_2, right_4, right_8, right_16;
-    wire right_fill;
+    wire [31:0] add_operand, add_result;
+    wire shift_left, right_fill;
 
-    // Each mux optionally shifts by a fixed amount, for a total of 0-31 bits.
-    assign left_1  = i_op2[0] ? {i_op1[30:0], 1'b0} : i_op1;
-    assign left_2  = i_op2[1] ? {left_1[29:0], 2'b0} : left_1;
-    assign left_4  = i_op2[2] ? {left_2[27:0], 4'b0} : left_2;
-    assign left_8  = i_op2[3] ? {left_4[23:0], 8'b0} : left_4;
-    assign left_16 = i_op2[4] ? {left_8[15:0], 16'b0} : left_8;
-
-    // Arithmetic shifts copy the original sign bit; logical shifts insert zero.
-    assign right_fill = i_arith & i_op1[31];
-    assign right_1  = i_op2[0] ? {right_fill, i_op1[31:1]} : i_op1;
+    // Left shifts reverse the input/output wires around the same right barrel.
+    assign shift_left = i_opsel == ALU_SLL;
+    assign shift_input = shift_left ? {
+        i_op1[0], i_op1[1], i_op1[2], i_op1[3], i_op1[4], i_op1[5], i_op1[6], i_op1[7],
+        i_op1[8], i_op1[9], i_op1[10], i_op1[11], i_op1[12], i_op1[13], i_op1[14], i_op1[15],
+        i_op1[16], i_op1[17], i_op1[18], i_op1[19], i_op1[20], i_op1[21], i_op1[22], i_op1[23],
+        i_op1[24], i_op1[25], i_op1[26], i_op1[27], i_op1[28], i_op1[29], i_op1[30], i_op1[31]
+    } : i_op1;
+    assign shift_result = shift_left ? {
+        shift_right[0], shift_right[1], shift_right[2], shift_right[3], shift_right[4], shift_right[5], shift_right[6], shift_right[7],
+        shift_right[8], shift_right[9], shift_right[10], shift_right[11], shift_right[12], shift_right[13], shift_right[14], shift_right[15],
+        shift_right[16], shift_right[17], shift_right[18], shift_right[19], shift_right[20], shift_right[21], shift_right[22], shift_right[23],
+        shift_right[24], shift_right[25], shift_right[26], shift_right[27], shift_right[28], shift_right[29], shift_right[30], shift_right[31]
+    } : shift_right;
+    assign right_fill = i_arith && !shift_left && i_op1[31];
+    assign right_1  = i_op2[0] ? {right_fill, shift_input[31:1]} : shift_input;
     assign right_2  = i_op2[1] ? {{2{right_fill}}, right_1[31:2]} : right_1;
     assign right_4  = i_op2[2] ? {{4{right_fill}}, right_2[31:4]} : right_2;
     assign right_8  = i_op2[3] ? {{8{right_fill}}, right_4[31:8]} : right_4;
     assign right_16 = i_op2[4] ? {{16{right_fill}}, right_8[31:16]} : right_8;
+    assign shift_right = right_16;
+    // One add/subtract datapath with an explicit two's-complement carry-in.
+    assign add_operand = i_op2 ^ {32{i_sub}};
+    assign add_result = i_op1 + add_operand + {31'b0,i_sub};
 
     always @(*) begin
         case (i_opsel)
-            ALU_ADD_SUB: result = i_sub ? (i_op1 - i_op2) : (i_op1 + i_op2);
-            ALU_SLL:     result = left_16;
+            ALU_ADD_SUB: result = add_result;
+            ALU_SLL:     result = shift_result;
             ALU_SLT,
             ALU_SLTU:    result = {31'b0, o_slt};
             ALU_XOR:     result = i_op1 ^ i_op2;
-            ALU_SRL_SRA: result = right_16;
+            ALU_SRL_SRA: result = shift_result;
             ALU_OR:      result = i_op1 | i_op2;
             ALU_AND:     result = i_op1 & i_op2;
             default:     result = 32'b0;

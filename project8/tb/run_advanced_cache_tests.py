@@ -52,7 +52,7 @@ def main():
                             VICTIM_LRU_EN=lru,LATENCY=latency,INTERVAL=interval,RANDOM_READY=randomized)
                 base.run(['iverilog','-g2012','-s','cache_regression_tb','-o',binary,
                     *['-Pcache_regression_tb.%s=%d'%p for p in params.items()],
-                    ROOT/'rtl/cache.v',ROOT/'rtl/cache_advanced.v',ROOT/'tb/tb_memory.v',
+                    *[ROOT/name for name in (ROOT/'rtl/files.f').read_text().split()],ROOT/'tb/tb_memory.v',
                     ROOT/'tb/cache_regression_tb.sv'])
                 output=base.run(['vvp',binary,'+INITIAL='+str(directory/'initial'),
                     '+FINAL='+str(directory/'final'),'+VECTORS='+str(directory/'vectors'),'+COUNT=%d'%len(records)])

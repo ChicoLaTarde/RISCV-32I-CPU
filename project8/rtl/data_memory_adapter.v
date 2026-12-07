@@ -70,46 +70,45 @@ module data_memory_adapter #(
         end
     end
 
-    generate
-        if (CACHE_EN) begin : cached
-            if (CACHE_UPGRADE) begin : optimized
-                cache_advanced #(.WAYS(ASSOC_EN ? 4 : 2), .PREFETCH_EN(PREFETCH_EN),
-                                  .VICTIM_EN(VICTIM_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN)) data_cache (
-                .i_quiesce(i_drain), .o_idle(cache_idle),
-                .i_clk(i_clk), .i_rst(i_rst),
-                .i_mem_ready(i_mem_ready), .i_mem_valid(i_mem_valid),
-                .i_mem_rdata(i_mem_rdata), .o_mem_addr(o_mem_addr),
-                .o_mem_ren(o_mem_ren), .o_mem_wen(o_mem_wen),
-                .o_mem_wdata(o_mem_wdata), .o_busy(cache_busy),
-                .i_req_addr(i_req_addr), .i_req_ren(i_req_ren && !pending),
-                .i_req_wen(i_req_wen && !pending), .i_req_mask(i_req_mask),
-                .i_req_wdata(i_req_wdata), .o_res_rdata(o_res_rdata)
-            );
-            end else begin : legacy
-                assign cache_idle = 1'b1;
-            cache #(.VICTIM_EN(VICTIM_EN)) data_cache (
-                .i_clk(i_clk), .i_rst(i_rst),
-                .i_mem_ready(i_mem_ready), .i_mem_valid(i_mem_valid),
-                .i_mem_rdata(i_mem_rdata), .o_mem_addr(o_mem_addr),
-                .o_mem_ren(o_mem_ren), .o_mem_wen(o_mem_wen),
-                .o_mem_wdata(o_mem_wdata), .o_busy(cache_busy),
-                .i_req_addr(i_req_addr), .i_req_ren(i_req_ren && !pending),
-                .i_req_wen(i_req_wen && !pending), .i_req_mask(i_req_mask),
-                .i_req_wdata(i_req_wdata), .o_res_rdata(o_res_rdata)
-            );
-            end
-            assign o_mem_mask = 4'b1111;
-        end else begin : uncached
-            assign cache_busy = 1'b0;
-            assign cache_idle = 1'b1;
-            assign o_res_rdata = i_mem_rdata;
-            assign o_mem_addr = i_req_addr;
-            assign o_mem_ren = raw_read;
-            assign o_mem_wen = i_req_wen && i_mem_ready && !i_rst;
-            assign o_mem_wdata = i_req_wdata;
-            assign o_mem_mask = i_req_mask;
-        end
-    endgenerate
+    localparam USE_ADVANCED = CACHE_EN && CACHE_UPGRADE;
+    localparam USE_LEGACY = CACHE_EN && !CACHE_UPGRADE;
+    wire advanced_busy, advanced_idle, legacy_busy;
+    wire advanced_ren, advanced_wen, legacy_ren, legacy_wen;
+    wire [31:0] advanced_addr, advanced_wdata, advanced_rdata;
+    wire [31:0] legacy_addr, legacy_wdata, legacy_rdata;
+
+    assign cache_busy = CACHE_EN && (CACHE_UPGRADE ? advanced_busy : legacy_busy);
+    assign cache_idle = !USE_ADVANCED || advanced_idle;
+    assign o_res_rdata = !CACHE_EN ? i_mem_rdata : CACHE_UPGRADE ? advanced_rdata : legacy_rdata;
+    assign o_mem_addr = !CACHE_EN ? i_req_addr : CACHE_UPGRADE ? advanced_addr : legacy_addr;
+    assign o_mem_ren = !CACHE_EN ? raw_read : CACHE_UPGRADE ? advanced_ren : legacy_ren;
+    assign o_mem_wen = !CACHE_EN ? (i_req_wen && i_mem_ready && !i_rst) :
+                      CACHE_UPGRADE ? advanced_wen : legacy_wen;
+    assign o_mem_wdata = !CACHE_EN ? i_req_wdata : CACHE_UPGRADE ? advanced_wdata : legacy_wdata;
+    assign o_mem_mask = CACHE_EN ? 4'b1111 : i_req_mask;
+
+    // Select outputs with constants; unused cache hardware is removed by synthesis.
+    cache_advanced #(.WAYS(ASSOC_EN ? 4 : 2), .PREFETCH_EN(PREFETCH_EN),
+                     .VICTIM_EN(VICTIM_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN)) data_cache (
+        .i_clk(i_clk), .i_rst(i_rst), .i_quiesce(USE_ADVANCED && i_drain), .o_idle(advanced_idle),
+        .i_mem_ready(USE_ADVANCED && i_mem_ready), .i_mem_valid(USE_ADVANCED && i_mem_valid),
+        .i_mem_rdata(i_mem_rdata), .o_mem_addr(advanced_addr),
+        .o_mem_ren(advanced_ren), .o_mem_wen(advanced_wen), .o_mem_wdata(advanced_wdata),
+        .o_busy(advanced_busy), .o_res_rdata(advanced_rdata), .i_req_addr(i_req_addr),
+        .i_req_ren(USE_ADVANCED && i_req_ren && !pending),
+        .i_req_wen(USE_ADVANCED && i_req_wen && !pending),
+        .i_req_mask(i_req_mask), .i_req_wdata(i_req_wdata)
+    );
+    cache #(.VICTIM_EN(VICTIM_EN)) legacy_cache (
+        .i_clk(i_clk), .i_rst(i_rst),
+        .i_mem_ready(USE_LEGACY && i_mem_ready), .i_mem_valid(USE_LEGACY && i_mem_valid),
+        .i_mem_rdata(i_mem_rdata), .o_mem_addr(legacy_addr),
+        .o_mem_ren(legacy_ren), .o_mem_wen(legacy_wen), .o_mem_wdata(legacy_wdata),
+        .o_busy(legacy_busy), .o_res_rdata(legacy_rdata), .i_req_addr(i_req_addr),
+        .i_req_ren(USE_LEGACY && i_req_ren && !pending),
+        .i_req_wen(USE_LEGACY && i_req_wen && !pending),
+        .i_req_mask(i_req_mask), .i_req_wdata(i_req_wdata)
+    );
 endmodule
 
 `default_nettype wire

@@ -22,3 +22,7 @@ rtl/mw_register.v
 rtl/cache.v
 rtl/branch_predictor.v
 rtl/cache_advanced.v
+rtl/cache_array.v
+rtl/cache_victim.v
+rtl/cache_prefetch.v
+rtl/cache_write_queue.v
