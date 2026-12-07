@@ -7,7 +7,15 @@ module multicycle_tb #(
     parameter I_INTERVAL = 2,
     parameter D_LATENCY = 4,
     parameter D_INTERVAL = 2,
-    parameter CACHE_EN = 1
+    parameter CACHE_EN = 1,
+    parameter PREDICT_EN = 1,
+    parameter VICTIM_EN = 1,
+    parameter D_SIZE = 4096,
+    parameter HYBRID_EN = 1,
+    parameter CACHE_UPGRADE = 1,
+    parameter PREFETCH_EN = 1,
+    parameter ASSOC_EN = 1,
+    parameter VICTIM_LRU_EN = 1
 );
     reg clk = 0;
     reg rst = 1;
@@ -49,7 +57,7 @@ module multicycle_tb #(
         .i_mask(4'b1111), .i_wdata(32'b0), .o_valid(i_model_valid),
         .o_rdata(i_model_data), .o_addr(), .o_wdone()
     );
-    memory #(.SIZE(4096), .LATENCY(D_LATENCY == 0 ? 2 : D_LATENCY), .INTERVAL(D_INTERVAL)) dmem (
+    memory #(.SIZE(D_SIZE), .LATENCY(D_LATENCY == 0 ? 2 : D_LATENCY), .INTERVAL(D_INTERVAL)) dmem (
         .i_clk(clk), .i_rst(rst), .o_ready(d_model_ready), .i_addr(dmem_addr),
         .i_ren(D_LATENCY == 0 ? 1'b0 : dmem_ren),
         .i_wen(D_LATENCY == 0 ? 1'b0 : dmem_wen),
@@ -75,7 +83,9 @@ module multicycle_tb #(
         end
     end
 
-    hart #(.RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN)) dut (
+    hart #(.RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN), .PREDICT_EN(PREDICT_EN), .VICTIM_EN(VICTIM_EN),
+        .HYBRID_EN(HYBRID_EN), .CACHE_UPGRADE(CACHE_UPGRADE), .PREFETCH_EN(PREFETCH_EN),
+        .ASSOC_EN(ASSOC_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN)) dut (
         .i_clk(clk), .i_rst(rst),
         .i_imem_ready(imem_ready), .o_imem_raddr(imem_addr), .o_imem_ren(imem_ren),
         .i_imem_valid(imem_valid), .i_imem_rdata(imem_data),
@@ -129,7 +139,7 @@ module multicycle_tb #(
                 $fatal(1, "terminal instruction retired before buffered writes drained");
             if (CACHE_EN && (dmem_ren || dmem_wen) && dmem_mask !== 4'b1111)
                 $fatal(1, "cache backing access is not a full word");
-            if ((dmem_ren || dmem_wen) && (dmem_addr >= 4096 || dmem_addr[1:0] != 0))
+            if ((dmem_ren || dmem_wen) && (dmem_addr >= D_SIZE || dmem_addr[1:0] != 0))
                 $fatal(1, "bad data address");
             if (dmem_ren)
                 pending_read_mask <= dmem_mask;
@@ -175,7 +185,7 @@ module multicycle_tb #(
     initial begin
         for (index = 0; index < 16384; index = index + 1)
             imem.mem[index] = index % 4 == 0 ? 8'h13 : 8'h00;
-        for (index = 0; index < 4096; index = index + 1)
+        for (index = 0; index < D_SIZE; index = index + 1)
             dmem.mem[index] = 0;
         if (!$value$plusargs("PROGRAM=%s", program_path))
             $fatal(1, "missing PROGRAM");

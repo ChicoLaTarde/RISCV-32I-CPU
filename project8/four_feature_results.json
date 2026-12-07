@@ -1,0 +1,2238 @@
+{
+  "description": "Local four-category ablation, not the hidden benchmark",
+  "official": [
+    {
+      "config": "previous",
+      "program": "01add",
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "config": "previous",
+      "program": "02addi",
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "config": "previous",
+      "program": "03and",
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "config": "previous",
+      "program": "04andi",
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "config": "previous",
+      "program": "05lui",
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "config": "previous",
+      "program": "06memory",
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "config": "previous",
+      "program": "07or",
+      "cycles": 244,
+      "retired": 64,
+      "cpi": 3.8125
+    },
+    {
+      "config": "previous",
+      "program": "08ori",
+      "cycles": 151,
+      "retired": 37,
+      "cpi": 4.081081081081081
+    },
+    {
+      "config": "previous",
+      "program": "09sll",
+      "cycles": 571,
+      "retired": 149,
+      "cpi": 3.8322147651006713
+    },
+    {
+      "config": "previous",
+      "program": "10slli",
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "config": "previous",
+      "program": "11slt",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "previous",
+      "program": "12slti",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "previous",
+      "program": "13sltiu",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "previous",
+      "program": "14sltu",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "previous",
+      "program": "15sra",
+      "cycles": 634,
+      "retired": 168,
+      "cpi": 3.7738095238095237
+    },
+    {
+      "config": "previous",
+      "program": "16srai",
+      "cycles": 392,
+      "retired": 102,
+      "cpi": 3.843137254901961
+    },
+    {
+      "config": "previous",
+      "program": "17srl",
+      "cycles": 617,
+      "retired": 162,
+      "cpi": 3.808641975308642
+    },
+    {
+      "config": "previous",
+      "program": "18srli",
+      "cycles": 348,
+      "retired": 91,
+      "cpi": 3.8241758241758244
+    },
+    {
+      "config": "previous",
+      "program": "19sub",
+      "cycles": 437,
+      "retired": 114,
+      "cpi": 3.8333333333333335
+    },
+    {
+      "config": "previous",
+      "program": "20xor",
+      "cycles": 243,
+      "retired": 63,
+      "cpi": 3.857142857142857
+    },
+    {
+      "config": "previous",
+      "program": "21xori",
+      "cycles": 152,
+      "retired": 38,
+      "cpi": 4.0
+    },
+    {
+      "config": "previous",
+      "program": "exhaustive_nobranch",
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "config": "previous",
+      "program": "factorial_2",
+      "cycles": 159,
+      "retired": 50,
+      "cpi": 3.18
+    },
+    {
+      "config": "previous",
+      "program": "factorial_5",
+      "cycles": 265,
+      "retired": 137,
+      "cpi": 1.9343065693430657
+    },
+    {
+      "config": "previous",
+      "program": "sort",
+      "cycles": 2540,
+      "retired": 1914,
+      "cpi": 1.3270637408568442
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "01add",
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "02addi",
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "03and",
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "04andi",
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "05lui",
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "06memory",
+      "cycles": 180,
+      "retired": 47,
+      "cpi": 3.8297872340425534
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "07or",
+      "cycles": 244,
+      "retired": 64,
+      "cpi": 3.8125
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "08ori",
+      "cycles": 151,
+      "retired": 37,
+      "cpi": 4.081081081081081
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "09sll",
+      "cycles": 571,
+      "retired": 149,
+      "cpi": 3.8322147651006713
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "10slli",
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "11slt",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "12slti",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "13sltiu",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "14sltu",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "15sra",
+      "cycles": 634,
+      "retired": 168,
+      "cpi": 3.7738095238095237
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "16srai",
+      "cycles": 392,
+      "retired": 102,
+      "cpi": 3.843137254901961
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "17srl",
+      "cycles": 617,
+      "retired": 162,
+      "cpi": 3.808641975308642
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "18srli",
+      "cycles": 348,
+      "retired": 91,
+      "cpi": 3.8241758241758244
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "19sub",
+      "cycles": 437,
+      "retired": 114,
+      "cpi": 3.8333333333333335
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "20xor",
+      "cycles": 243,
+      "retired": 63,
+      "cpi": 3.857142857142857
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "21xori",
+      "cycles": 152,
+      "retired": 38,
+      "cpi": 4.0
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "exhaustive_nobranch",
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "factorial_2",
+      "cycles": 157,
+      "retired": 50,
+      "cpi": 3.14
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "factorial_5",
+      "cycles": 261,
+      "retired": 137,
+      "cpi": 1.905109489051095
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "sort",
+      "cycles": 2494,
+      "retired": 1914,
+      "cpi": 1.303030303030303
+    },
+    {
+      "config": "prefetch",
+      "program": "01add",
+      "cycles": 408,
+      "retired": 121,
+      "cpi": 3.371900826446281
+    },
+    {
+      "config": "prefetch",
+      "program": "02addi",
+      "cycles": 333,
+      "retired": 100,
+      "cpi": 3.33
+    },
+    {
+      "config": "prefetch",
+      "program": "03and",
+      "cycles": 214,
+      "retired": 62,
+      "cpi": 3.4516129032258065
+    },
+    {
+      "config": "prefetch",
+      "program": "04andi",
+      "cycles": 150,
+      "retired": 43,
+      "cpi": 3.488372093023256
+    },
+    {
+      "config": "prefetch",
+      "program": "05lui",
+      "cycles": 96,
+      "retired": 25,
+      "cpi": 3.84
+    },
+    {
+      "config": "prefetch",
+      "program": "06memory",
+      "cycles": 166,
+      "retired": 47,
+      "cpi": 3.5319148936170213
+    },
+    {
+      "config": "prefetch",
+      "program": "07or",
+      "cycles": 216,
+      "retired": 64,
+      "cpi": 3.375
+    },
+    {
+      "config": "prefetch",
+      "program": "08ori",
+      "cycles": 135,
+      "retired": 37,
+      "cpi": 3.6486486486486487
+    },
+    {
+      "config": "prefetch",
+      "program": "09sll",
+      "cycles": 499,
+      "retired": 149,
+      "cpi": 3.348993288590604
+    },
+    {
+      "config": "prefetch",
+      "program": "10slli",
+      "cycles": 305,
+      "retired": 90,
+      "cpi": 3.388888888888889
+    },
+    {
+      "config": "prefetch",
+      "program": "11slt",
+      "cycles": 385,
+      "retired": 116,
+      "cpi": 3.3189655172413794
+    },
+    {
+      "config": "prefetch",
+      "program": "12slti",
+      "cycles": 292,
+      "retired": 86,
+      "cpi": 3.395348837209302
+    },
+    {
+      "config": "prefetch",
+      "program": "13sltiu",
+      "cycles": 292,
+      "retired": 86,
+      "cpi": 3.395348837209302
+    },
+    {
+      "config": "prefetch",
+      "program": "14sltu",
+      "cycles": 385,
+      "retired": 116,
+      "cpi": 3.3189655172413794
+    },
+    {
+      "config": "prefetch",
+      "program": "15sra",
+      "cycles": 554,
+      "retired": 168,
+      "cpi": 3.2976190476190474
+    },
+    {
+      "config": "prefetch",
+      "program": "16srai",
+      "cycles": 344,
+      "retired": 102,
+      "cpi": 3.372549019607843
+    },
+    {
+      "config": "prefetch",
+      "program": "17srl",
+      "cycles": 539,
+      "retired": 162,
+      "cpi": 3.3271604938271606
+    },
+    {
+      "config": "prefetch",
+      "program": "18srli",
+      "cycles": 306,
+      "retired": 91,
+      "cpi": 3.3626373626373627
+    },
+    {
+      "config": "prefetch",
+      "program": "19sub",
+      "cycles": 383,
+      "retired": 114,
+      "cpi": 3.3596491228070176
+    },
+    {
+      "config": "prefetch",
+      "program": "20xor",
+      "cycles": 215,
+      "retired": 63,
+      "cpi": 3.4126984126984126
+    },
+    {
+      "config": "prefetch",
+      "program": "21xori",
+      "cycles": 136,
+      "retired": 38,
+      "cpi": 3.5789473684210527
+    },
+    {
+      "config": "prefetch",
+      "program": "exhaustive_nobranch",
+      "cycles": 158,
+      "retired": 43,
+      "cpi": 3.6744186046511627
+    },
+    {
+      "config": "prefetch",
+      "program": "factorial_2",
+      "cycles": 151,
+      "retired": 50,
+      "cpi": 3.02
+    },
+    {
+      "config": "prefetch",
+      "program": "factorial_5",
+      "cycles": 257,
+      "retired": 137,
+      "cpi": 1.8759124087591241
+    },
+    {
+      "config": "prefetch",
+      "program": "sort",
+      "cycles": 2487,
+      "retired": 1914,
+      "cpi": 1.2993730407523512
+    },
+    {
+      "config": "four-way",
+      "program": "01add",
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "config": "four-way",
+      "program": "02addi",
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "config": "four-way",
+      "program": "03and",
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "config": "four-way",
+      "program": "04andi",
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "config": "four-way",
+      "program": "05lui",
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "config": "four-way",
+      "program": "06memory",
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "config": "four-way",
+      "program": "07or",
+      "cycles": 244,
+      "retired": 64,
+      "cpi": 3.8125
+    },
+    {
+      "config": "four-way",
+      "program": "08ori",
+      "cycles": 151,
+      "retired": 37,
+      "cpi": 4.081081081081081
+    },
+    {
+      "config": "four-way",
+      "program": "09sll",
+      "cycles": 571,
+      "retired": 149,
+      "cpi": 3.8322147651006713
+    },
+    {
+      "config": "four-way",
+      "program": "10slli",
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "config": "four-way",
+      "program": "11slt",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "four-way",
+      "program": "12slti",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "four-way",
+      "program": "13sltiu",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "four-way",
+      "program": "14sltu",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "four-way",
+      "program": "15sra",
+      "cycles": 634,
+      "retired": 168,
+      "cpi": 3.7738095238095237
+    },
+    {
+      "config": "four-way",
+      "program": "16srai",
+      "cycles": 392,
+      "retired": 102,
+      "cpi": 3.843137254901961
+    },
+    {
+      "config": "four-way",
+      "program": "17srl",
+      "cycles": 617,
+      "retired": 162,
+      "cpi": 3.808641975308642
+    },
+    {
+      "config": "four-way",
+      "program": "18srli",
+      "cycles": 348,
+      "retired": 91,
+      "cpi": 3.8241758241758244
+    },
+    {
+      "config": "four-way",
+      "program": "19sub",
+      "cycles": 437,
+      "retired": 114,
+      "cpi": 3.8333333333333335
+    },
+    {
+      "config": "four-way",
+      "program": "20xor",
+      "cycles": 243,
+      "retired": 63,
+      "cpi": 3.857142857142857
+    },
+    {
+      "config": "four-way",
+      "program": "21xori",
+      "cycles": 152,
+      "retired": 38,
+      "cpi": 4.0
+    },
+    {
+      "config": "four-way",
+      "program": "exhaustive_nobranch",
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "config": "four-way",
+      "program": "factorial_2",
+      "cycles": 159,
+      "retired": 50,
+      "cpi": 3.18
+    },
+    {
+      "config": "four-way",
+      "program": "factorial_5",
+      "cycles": 265,
+      "retired": 137,
+      "cpi": 1.9343065693430657
+    },
+    {
+      "config": "four-way",
+      "program": "sort",
+      "cycles": 2540,
+      "retired": 1914,
+      "cpi": 1.3270637408568442
+    },
+    {
+      "config": "victim-lru",
+      "program": "01add",
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "config": "victim-lru",
+      "program": "02addi",
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "config": "victim-lru",
+      "program": "03and",
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "config": "victim-lru",
+      "program": "04andi",
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "config": "victim-lru",
+      "program": "05lui",
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "config": "victim-lru",
+      "program": "06memory",
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "config": "victim-lru",
+      "program": "07or",
+      "cycles": 244,
+      "retired": 64,
+      "cpi": 3.8125
+    },
+    {
+      "config": "victim-lru",
+      "program": "08ori",
+      "cycles": 151,
+      "retired": 37,
+      "cpi": 4.081081081081081
+    },
+    {
+      "config": "victim-lru",
+      "program": "09sll",
+      "cycles": 571,
+      "retired": 149,
+      "cpi": 3.8322147651006713
+    },
+    {
+      "config": "victim-lru",
+      "program": "10slli",
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "config": "victim-lru",
+      "program": "11slt",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "victim-lru",
+      "program": "12slti",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "victim-lru",
+      "program": "13sltiu",
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "config": "victim-lru",
+      "program": "14sltu",
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "config": "victim-lru",
+      "program": "15sra",
+      "cycles": 634,
+      "retired": 168,
+      "cpi": 3.7738095238095237
+    },
+    {
+      "config": "victim-lru",
+      "program": "16srai",
+      "cycles": 392,
+      "retired": 102,
+      "cpi": 3.843137254901961
+    },
+    {
+      "config": "victim-lru",
+      "program": "17srl",
+      "cycles": 617,
+      "retired": 162,
+      "cpi": 3.808641975308642
+    },
+    {
+      "config": "victim-lru",
+      "program": "18srli",
+      "cycles": 348,
+      "retired": 91,
+      "cpi": 3.8241758241758244
+    },
+    {
+      "config": "victim-lru",
+      "program": "19sub",
+      "cycles": 437,
+      "retired": 114,
+      "cpi": 3.8333333333333335
+    },
+    {
+      "config": "victim-lru",
+      "program": "20xor",
+      "cycles": 243,
+      "retired": 63,
+      "cpi": 3.857142857142857
+    },
+    {
+      "config": "victim-lru",
+      "program": "21xori",
+      "cycles": 152,
+      "retired": 38,
+      "cpi": 4.0
+    },
+    {
+      "config": "victim-lru",
+      "program": "exhaustive_nobranch",
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "config": "victim-lru",
+      "program": "factorial_2",
+      "cycles": 159,
+      "retired": 50,
+      "cpi": 3.18
+    },
+    {
+      "config": "victim-lru",
+      "program": "factorial_5",
+      "cycles": 265,
+      "retired": 137,
+      "cpi": 1.9343065693430657
+    },
+    {
+      "config": "victim-lru",
+      "program": "sort",
+      "cycles": 2540,
+      "retired": 1914,
+      "cpi": 1.3270637408568442
+    },
+    {
+      "config": "all-four",
+      "program": "01add",
+      "cycles": 408,
+      "retired": 121,
+      "cpi": 3.371900826446281
+    },
+    {
+      "config": "all-four",
+      "program": "02addi",
+      "cycles": 333,
+      "retired": 100,
+      "cpi": 3.33
+    },
+    {
+      "config": "all-four",
+      "program": "03and",
+      "cycles": 214,
+      "retired": 62,
+      "cpi": 3.4516129032258065
+    },
+    {
+      "config": "all-four",
+      "program": "04andi",
+      "cycles": 150,
+      "retired": 43,
+      "cpi": 3.488372093023256
+    },
+    {
+      "config": "all-four",
+      "program": "05lui",
+      "cycles": 96,
+      "retired": 25,
+      "cpi": 3.84
+    },
+    {
+      "config": "all-four",
+      "program": "06memory",
+      "cycles": 162,
+      "retired": 47,
+      "cpi": 3.4468085106382977
+    },
+    {
+      "config": "all-four",
+      "program": "07or",
+      "cycles": 216,
+      "retired": 64,
+      "cpi": 3.375
+    },
+    {
+      "config": "all-four",
+      "program": "08ori",
+      "cycles": 135,
+      "retired": 37,
+      "cpi": 3.6486486486486487
+    },
+    {
+      "config": "all-four",
+      "program": "09sll",
+      "cycles": 499,
+      "retired": 149,
+      "cpi": 3.348993288590604
+    },
+    {
+      "config": "all-four",
+      "program": "10slli",
+      "cycles": 305,
+      "retired": 90,
+      "cpi": 3.388888888888889
+    },
+    {
+      "config": "all-four",
+      "program": "11slt",
+      "cycles": 385,
+      "retired": 116,
+      "cpi": 3.3189655172413794
+    },
+    {
+      "config": "all-four",
+      "program": "12slti",
+      "cycles": 292,
+      "retired": 86,
+      "cpi": 3.395348837209302
+    },
+    {
+      "config": "all-four",
+      "program": "13sltiu",
+      "cycles": 292,
+      "retired": 86,
+      "cpi": 3.395348837209302
+    },
+    {
+      "config": "all-four",
+      "program": "14sltu",
+      "cycles": 385,
+      "retired": 116,
+      "cpi": 3.3189655172413794
+    },
+    {
+      "config": "all-four",
+      "program": "15sra",
+      "cycles": 554,
+      "retired": 168,
+      "cpi": 3.2976190476190474
+    },
+    {
+      "config": "all-four",
+      "program": "16srai",
+      "cycles": 344,
+      "retired": 102,
+      "cpi": 3.372549019607843
+    },
+    {
+      "config": "all-four",
+      "program": "17srl",
+      "cycles": 539,
+      "retired": 162,
+      "cpi": 3.3271604938271606
+    },
+    {
+      "config": "all-four",
+      "program": "18srli",
+      "cycles": 306,
+      "retired": 91,
+      "cpi": 3.3626373626373627
+    },
+    {
+      "config": "all-four",
+      "program": "19sub",
+      "cycles": 383,
+      "retired": 114,
+      "cpi": 3.3596491228070176
+    },
+    {
+      "config": "all-four",
+      "program": "20xor",
+      "cycles": 215,
+      "retired": 63,
+      "cpi": 3.4126984126984126
+    },
+    {
+      "config": "all-four",
+      "program": "21xori",
+      "cycles": 136,
+      "retired": 38,
+      "cpi": 3.5789473684210527
+    },
+    {
+      "config": "all-four",
+      "program": "exhaustive_nobranch",
+      "cycles": 158,
+      "retired": 43,
+      "cpi": 3.6744186046511627
+    },
+    {
+      "config": "all-four",
+      "program": "factorial_2",
+      "cycles": 149,
+      "retired": 50,
+      "cpi": 2.98
+    },
+    {
+      "config": "all-four",
+      "program": "factorial_5",
+      "cycles": 253,
+      "retired": 137,
+      "cpi": 1.8467153284671534
+    },
+    {
+      "config": "all-four",
+      "program": "sort",
+      "cycles": 2441,
+      "retired": 1914,
+      "cpi": 1.2753396029258097
+    }
+  ],
+  "stress": [
+    {
+      "config": "previous",
+      "program": "stream-4KiB",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 16979,
+      "retired": 10247,
+      "cpi": 1.656972772518786
+    },
+    {
+      "config": "previous",
+      "program": "conflicting-lines",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1020,
+      "retired": 652,
+      "cpi": 1.5644171779141105
+    },
+    {
+      "config": "previous",
+      "program": "eviction-and-high-address",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "config": "previous",
+      "program": "data-dependent-branches",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3068,
+      "retired": 2692,
+      "cpi": 1.1396731054977711
+    },
+    {
+      "config": "previous",
+      "program": "matrix-4x4-rv32i",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2051,
+      "retired": 706,
+      "cpi": 2.905099150141643
+    },
+    {
+      "config": "previous",
+      "program": "eleven-conflicts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 5633,
+      "retired": 1189,
+      "cpi": 4.737594617325484
+    },
+    {
+      "config": "previous",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1654,
+      "retired": 630,
+      "cpi": 2.6253968253968254
+    },
+    {
+      "config": "previous",
+      "program": "stream-4KiB",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 21099,
+      "retired": 10247,
+      "cpi": 2.0590416707328973
+    },
+    {
+      "config": "previous",
+      "program": "conflicting-lines",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1085,
+      "retired": 652,
+      "cpi": 1.6641104294478528
+    },
+    {
+      "config": "previous",
+      "program": "eviction-and-high-address",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "config": "previous",
+      "program": "data-dependent-branches",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3100,
+      "retired": 2692,
+      "cpi": 1.151560178306092
+    },
+    {
+      "config": "previous",
+      "program": "matrix-4x4-rv32i",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2898,
+      "retired": 706,
+      "cpi": 4.104815864022663
+    },
+    {
+      "config": "previous",
+      "program": "eleven-conflicts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 8585,
+      "retired": 1189,
+      "cpi": 7.2203532380151385
+    },
+    {
+      "config": "previous",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2246,
+      "retired": 630,
+      "cpi": 3.5650793650793653
+    },
+    {
+      "config": "previous",
+      "program": "stream-4KiB",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 13374,
+      "retired": 10247,
+      "cpi": 1.3051624865814384
+    },
+    {
+      "config": "previous",
+      "program": "conflicting-lines",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 964,
+      "retired": 652,
+      "cpi": 1.478527607361963
+    },
+    {
+      "config": "previous",
+      "program": "eviction-and-high-address",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "config": "previous",
+      "program": "data-dependent-branches",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3040,
+      "retired": 2692,
+      "cpi": 1.1292719167904903
+    },
+    {
+      "config": "previous",
+      "program": "matrix-4x4-rv32i",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1309,
+      "retired": 706,
+      "cpi": 1.8541076487252124
+    },
+    {
+      "config": "previous",
+      "program": "eleven-conflicts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3050,
+      "retired": 1189,
+      "cpi": 2.5651808242220353
+    },
+    {
+      "config": "previous",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1136,
+      "retired": 630,
+      "cpi": 1.8031746031746032
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "stream-4KiB",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 16949,
+      "retired": 10247,
+      "cpi": 1.6540450863667415
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "conflicting-lines",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1004,
+      "retired": 652,
+      "cpi": 1.539877300613497
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "eviction-and-high-address",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "data-dependent-branches",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2992,
+      "retired": 2692,
+      "cpi": 1.111441307578009
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "matrix-4x4-rv32i",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2069,
+      "retired": 706,
+      "cpi": 2.9305949008498584
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "eleven-conflicts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 5617,
+      "retired": 1189,
+      "cpi": 4.724137931034483
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1638,
+      "retired": 630,
+      "cpi": 2.6
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "stream-4KiB",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 21069,
+      "retired": 10247,
+      "cpi": 2.056113984580853
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "conflicting-lines",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1069,
+      "retired": 652,
+      "cpi": 1.6395705521472392
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "eviction-and-high-address",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "data-dependent-branches",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3024,
+      "retired": 2692,
+      "cpi": 1.1233283803863299
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "matrix-4x4-rv32i",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2916,
+      "retired": 706,
+      "cpi": 4.1303116147308785
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "eleven-conflicts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 8569,
+      "retired": 1189,
+      "cpi": 7.206896551724138
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2230,
+      "retired": 630,
+      "cpi": 3.5396825396825395
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "stream-4KiB",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 13344,
+      "retired": 10247,
+      "cpi": 1.302234800429394
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "conflicting-lines",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 948,
+      "retired": 652,
+      "cpi": 1.4539877300613497
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "eviction-and-high-address",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "data-dependent-branches",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 2964,
+      "retired": 2692,
+      "cpi": 1.1010401188707282
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "matrix-4x4-rv32i",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1327,
+      "retired": 706,
+      "cpi": 1.8796033994334278
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "eleven-conflicts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3034,
+      "retired": 1189,
+      "cpi": 2.5517241379310347
+    },
+    {
+      "config": "hybrid-ras",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1120,
+      "retired": 630,
+      "cpi": 1.7777777777777777
+    },
+    {
+      "config": "prefetch",
+      "program": "stream-4KiB",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 11442,
+      "retired": 10247,
+      "cpi": 1.1166194983897726
+    },
+    {
+      "config": "prefetch",
+      "program": "conflicting-lines",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1003,
+      "retired": 652,
+      "cpi": 1.5383435582822085
+    },
+    {
+      "config": "prefetch",
+      "program": "eviction-and-high-address",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 731,
+      "retired": 152,
+      "cpi": 4.809210526315789
+    },
+    {
+      "config": "prefetch",
+      "program": "data-dependent-branches",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3064,
+      "retired": 2692,
+      "cpi": 1.138187221396731
+    },
+    {
+      "config": "prefetch",
+      "program": "matrix-4x4-rv32i",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1492,
+      "retired": 706,
+      "cpi": 2.1133144475920678
+    },
+    {
+      "config": "prefetch",
+      "program": "eleven-conflicts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 5570,
+      "retired": 1189,
+      "cpi": 4.6846089150546675
+    },
+    {
+      "config": "prefetch",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1585,
+      "retired": 630,
+      "cpi": 2.515873015873016
+    },
+    {
+      "config": "prefetch",
+      "program": "stream-4KiB",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 17537,
+      "retired": 10247,
+      "cpi": 1.7114277349468137
+    },
+    {
+      "config": "prefetch",
+      "program": "conflicting-lines",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1061,
+      "retired": 652,
+      "cpi": 1.6273006134969326
+    },
+    {
+      "config": "prefetch",
+      "program": "eviction-and-high-address",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1131,
+      "retired": 152,
+      "cpi": 7.440789473684211
+    },
+    {
+      "config": "prefetch",
+      "program": "data-dependent-branches",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3096,
+      "retired": 2692,
+      "cpi": 1.150074294205052
+    },
+    {
+      "config": "prefetch",
+      "program": "matrix-4x4-rv32i",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2230,
+      "retired": 706,
+      "cpi": 3.1586402266288953
+    },
+    {
+      "config": "prefetch",
+      "program": "eleven-conflicts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 8482,
+      "retired": 1189,
+      "cpi": 7.133725820016821
+    },
+    {
+      "config": "prefetch",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2145,
+      "retired": 630,
+      "cpi": 3.4047619047619047
+    },
+    {
+      "config": "prefetch",
+      "program": "stream-4KiB",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 11359,
+      "retired": 10247,
+      "cpi": 1.1085195667024494
+    },
+    {
+      "config": "prefetch",
+      "program": "conflicting-lines",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 953,
+      "retired": 652,
+      "cpi": 1.4616564417177915
+    },
+    {
+      "config": "prefetch",
+      "program": "eviction-and-high-address",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 381,
+      "retired": 152,
+      "cpi": 2.5065789473684212
+    },
+    {
+      "config": "prefetch",
+      "program": "data-dependent-branches",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3036,
+      "retired": 2692,
+      "cpi": 1.1277860326894502
+    },
+    {
+      "config": "prefetch",
+      "program": "matrix-4x4-rv32i",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1021,
+      "retired": 706,
+      "cpi": 1.4461756373937678
+    },
+    {
+      "config": "prefetch",
+      "program": "eleven-conflicts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3022,
+      "retired": 1189,
+      "cpi": 2.541631623212784
+    },
+    {
+      "config": "prefetch",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1095,
+      "retired": 630,
+      "cpi": 1.7380952380952381
+    },
+    {
+      "config": "four-way",
+      "program": "stream-4KiB",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 16979,
+      "retired": 10247,
+      "cpi": 1.656972772518786
+    },
+    {
+      "config": "four-way",
+      "program": "conflicting-lines",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1020,
+      "retired": 652,
+      "cpi": 1.5644171779141105
+    },
+    {
+      "config": "four-way",
+      "program": "eviction-and-high-address",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "config": "four-way",
+      "program": "data-dependent-branches",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3068,
+      "retired": 2692,
+      "cpi": 1.1396731054977711
+    },
+    {
+      "config": "four-way",
+      "program": "matrix-4x4-rv32i",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2051,
+      "retired": 706,
+      "cpi": 2.905099150141643
+    },
+    {
+      "config": "four-way",
+      "program": "eleven-conflicts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1808,
+      "retired": 1189,
+      "cpi": 1.5206055508830951
+    },
+    {
+      "config": "four-way",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1588,
+      "retired": 630,
+      "cpi": 2.5206349206349206
+    },
+    {
+      "config": "four-way",
+      "program": "stream-4KiB",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 21099,
+      "retired": 10247,
+      "cpi": 2.0590416707328973
+    },
+    {
+      "config": "four-way",
+      "program": "conflicting-lines",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1085,
+      "retired": 652,
+      "cpi": 1.6641104294478528
+    },
+    {
+      "config": "four-way",
+      "program": "eviction-and-high-address",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "config": "four-way",
+      "program": "data-dependent-branches",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3100,
+      "retired": 2692,
+      "cpi": 1.151560178306092
+    },
+    {
+      "config": "four-way",
+      "program": "matrix-4x4-rv32i",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2898,
+      "retired": 706,
+      "cpi": 4.104815864022663
+    },
+    {
+      "config": "four-way",
+      "program": "eleven-conflicts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1984,
+      "retired": 1189,
+      "cpi": 1.6686291000841043
+    },
+    {
+      "config": "four-way",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2132,
+      "retired": 630,
+      "cpi": 3.384126984126984
+    },
+    {
+      "config": "four-way",
+      "program": "stream-4KiB",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 13374,
+      "retired": 10247,
+      "cpi": 1.3051624865814384
+    },
+    {
+      "config": "four-way",
+      "program": "conflicting-lines",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 964,
+      "retired": 652,
+      "cpi": 1.478527607361963
+    },
+    {
+      "config": "four-way",
+      "program": "eviction-and-high-address",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "config": "four-way",
+      "program": "data-dependent-branches",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3040,
+      "retired": 2692,
+      "cpi": 1.1292719167904903
+    },
+    {
+      "config": "four-way",
+      "program": "matrix-4x4-rv32i",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1309,
+      "retired": 706,
+      "cpi": 1.8541076487252124
+    },
+    {
+      "config": "four-way",
+      "program": "eleven-conflicts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1654,
+      "retired": 1189,
+      "cpi": 1.391084945332212
+    },
+    {
+      "config": "four-way",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1112,
+      "retired": 630,
+      "cpi": 1.765079365079365
+    },
+    {
+      "config": "victim-lru",
+      "program": "stream-4KiB",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 16979,
+      "retired": 10247,
+      "cpi": 1.656972772518786
+    },
+    {
+      "config": "victim-lru",
+      "program": "conflicting-lines",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1020,
+      "retired": 652,
+      "cpi": 1.5644171779141105
+    },
+    {
+      "config": "victim-lru",
+      "program": "eviction-and-high-address",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "config": "victim-lru",
+      "program": "data-dependent-branches",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3068,
+      "retired": 2692,
+      "cpi": 1.1396731054977711
+    },
+    {
+      "config": "victim-lru",
+      "program": "matrix-4x4-rv32i",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2051,
+      "retired": 706,
+      "cpi": 2.905099150141643
+    },
+    {
+      "config": "victim-lru",
+      "program": "eleven-conflicts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1808,
+      "retired": 1189,
+      "cpi": 1.5206055508830951
+    },
+    {
+      "config": "victim-lru",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1522,
+      "retired": 630,
+      "cpi": 2.4158730158730157
+    },
+    {
+      "config": "victim-lru",
+      "program": "stream-4KiB",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 21099,
+      "retired": 10247,
+      "cpi": 2.0590416707328973
+    },
+    {
+      "config": "victim-lru",
+      "program": "conflicting-lines",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1085,
+      "retired": 652,
+      "cpi": 1.6641104294478528
+    },
+    {
+      "config": "victim-lru",
+      "program": "eviction-and-high-address",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "config": "victim-lru",
+      "program": "data-dependent-branches",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3100,
+      "retired": 2692,
+      "cpi": 1.151560178306092
+    },
+    {
+      "config": "victim-lru",
+      "program": "matrix-4x4-rv32i",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2898,
+      "retired": 706,
+      "cpi": 4.104815864022663
+    },
+    {
+      "config": "victim-lru",
+      "program": "eleven-conflicts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1984,
+      "retired": 1189,
+      "cpi": 1.6686291000841043
+    },
+    {
+      "config": "victim-lru",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2018,
+      "retired": 630,
+      "cpi": 3.2031746031746033
+    },
+    {
+      "config": "victim-lru",
+      "program": "stream-4KiB",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 13374,
+      "retired": 10247,
+      "cpi": 1.3051624865814384
+    },
+    {
+      "config": "victim-lru",
+      "program": "conflicting-lines",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 964,
+      "retired": 652,
+      "cpi": 1.478527607361963
+    },
+    {
+      "config": "victim-lru",
+      "program": "eviction-and-high-address",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "config": "victim-lru",
+      "program": "data-dependent-branches",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3040,
+      "retired": 2692,
+      "cpi": 1.1292719167904903
+    },
+    {
+      "config": "victim-lru",
+      "program": "matrix-4x4-rv32i",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1309,
+      "retired": 706,
+      "cpi": 1.8541076487252124
+    },
+    {
+      "config": "victim-lru",
+      "program": "eleven-conflicts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1654,
+      "retired": 1189,
+      "cpi": 1.391084945332212
+    },
+    {
+      "config": "victim-lru",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1088,
+      "retired": 630,
+      "cpi": 1.726984126984127
+    },
+    {
+      "config": "all-four",
+      "program": "stream-4KiB",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 11412,
+      "retired": 10247,
+      "cpi": 1.1136918122377282
+    },
+    {
+      "config": "all-four",
+      "program": "conflicting-lines",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 987,
+      "retired": 652,
+      "cpi": 1.5138036809815951
+    },
+    {
+      "config": "all-four",
+      "program": "eviction-and-high-address",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 731,
+      "retired": 152,
+      "cpi": 4.809210526315789
+    },
+    {
+      "config": "all-four",
+      "program": "data-dependent-branches",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2988,
+      "retired": 2692,
+      "cpi": 1.1099554234769688
+    },
+    {
+      "config": "all-four",
+      "program": "matrix-4x4-rv32i",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1478,
+      "retired": 706,
+      "cpi": 2.093484419263456
+    },
+    {
+      "config": "all-four",
+      "program": "eleven-conflicts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1752,
+      "retired": 1189,
+      "cpi": 1.473507148864592
+    },
+    {
+      "config": "all-four",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1437,
+      "retired": 630,
+      "cpi": 2.280952380952381
+    },
+    {
+      "config": "all-four",
+      "program": "stream-4KiB",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 17532,
+      "retired": 10247,
+      "cpi": 1.7109397872548062
+    },
+    {
+      "config": "all-four",
+      "program": "conflicting-lines",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1045,
+      "retired": 652,
+      "cpi": 1.602760736196319
+    },
+    {
+      "config": "all-four",
+      "program": "eviction-and-high-address",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1131,
+      "retired": 152,
+      "cpi": 7.440789473684211
+    },
+    {
+      "config": "all-four",
+      "program": "data-dependent-branches",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3020,
+      "retired": 2692,
+      "cpi": 1.1218424962852898
+    },
+    {
+      "config": "all-four",
+      "program": "matrix-4x4-rv32i",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2228,
+      "retired": 706,
+      "cpi": 3.1558073654390935
+    },
+    {
+      "config": "all-four",
+      "program": "eleven-conflicts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1920,
+      "retired": 1189,
+      "cpi": 1.614802354920101
+    },
+    {
+      "config": "all-four",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1901,
+      "retired": 630,
+      "cpi": 3.0174603174603174
+    },
+    {
+      "config": "all-four",
+      "program": "stream-4KiB",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 11329,
+      "retired": 10247,
+      "cpi": 1.105591880550405
+    },
+    {
+      "config": "all-four",
+      "program": "conflicting-lines",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 937,
+      "retired": 652,
+      "cpi": 1.437116564417178
+    },
+    {
+      "config": "all-four",
+      "program": "eviction-and-high-address",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 381,
+      "retired": 152,
+      "cpi": 2.5065789473684212
+    },
+    {
+      "config": "all-four",
+      "program": "data-dependent-branches",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 2960,
+      "retired": 2692,
+      "cpi": 1.099554234769688
+    },
+    {
+      "config": "all-four",
+      "program": "matrix-4x4-rv32i",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1039,
+      "retired": 706,
+      "cpi": 1.471671388101983
+    },
+    {
+      "config": "all-four",
+      "program": "eleven-conflicts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1605,
+      "retired": 1189,
+      "cpi": 1.3498738435660218
+    },
+    {
+      "config": "all-four",
+      "program": "hot-lines-with-cold-inserts",
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1031,
+      "retired": 630,
+      "cpi": 1.6365079365079365
+    }
+  ],
+  "measurement_date": "2026-12-06",
+  "rtl_sha256": {
+    "rtl/hart.v": "7d72025b4d7fe99bce3c1cb5df6d2f65800a01b30b293bd2658b872de683ce61",
+    "rtl/cpu_core.v": "a39a5b7c5f7f7c904489cabe9278cd2044f0a0018b0653e9be3d147640b6f987",
+    "rtl/pipeline_controller.v": "872c07adebf0a3eae252c0fe004e5efa2ffb1861a38f7e60bd1011ba532fa2f4",
+    "rtl/instruction_memory_adapter.v": "f9b5385234985de5d80bf7fee7794f38f236d3e3a9dba4c584e6b3b3167a3e38",
+    "rtl/data_memory_adapter.v": "1967636fb08412a454f89e3c1021aa0cc120be3ec25a1892c90d21cb135e1c2a",
+    "rtl/operand_forwarding.v": "2553f8f6f3fa9ca6548f9bb8af78e9343515ec45d0eb7c8dd2044b37ddee7b88",
+    "rtl/PC_reg.v": "c7045b1d01b1be367a5f26a7a5ea7fcea635ce3c4a83eaae2e4831aada45878a",
+    "rtl/rf.v": "e5faae99c6d64548e0fc5c87a7549691218fa3369872de23d8fdc6b3c225ad8c",
+    "rtl/decoder.v": "b5e5197b32911a776e44e318cdc02c9dc71a00b560c31f9108ab2daf238534fd",
+    "rtl/imm.v": "23a37d345cd2137da819c53b1d60280dc1cacbf2ce456c29a89f09ebe5538efb",
+    "rtl/alu.v": "7919db5be1383aad245645407978de36ed2a66a8778c5cc24a4c5284180e57d8",
+    "rtl/forwarding_unit.v": "8d985cd43600cd4db4e28dbc7308be08934861441cc2ee36206397e2eb6830ec",
+    "rtl/fetch_stage.v": "ed7c709b5a64dea2107a4a8808b866a7bb07982bc1a364ed5ecbddfad5ef3501",
+    "rtl/decode_stage.v": "8abdfd92cb2c625cc9f6e269771bc6eca41ac9acdf2a4c4b0ef63fb12ea6d837",
+    "rtl/execute_stage.v": "73dde8eaf2303a139d4ac02bccc0ee4627e2a938381a16459ded2036d6b51651",
+    "rtl/memory_stage.v": "edf0fc5151230f3ec780e8bcd0908edf13e18e4621c8e07696345ef6f2e3eba7",
+    "rtl/writeback_stage.v": "aa75da3112cde93b69d736d1597bfa4bb959ea5ba1b60a63511c22f4f6f8d28f",
+    "rtl/fd_register.v": "3d25db211908059ddc967d7ec4440f0b794a5beebae340aa42ce45f23431c251",
+    "rtl/dx_register.v": "e1755e2e1c5ea8ea260fc4d977eabd182c7d405aba367d732c651a27d9ca2ca9",
+    "rtl/xm_register.v": "e02c32d0d6e6486386bc838e5a27913fac06f7bef1d071e1ede75cb2e48d7206",
+    "rtl/mw_register.v": "de3d893aaa2509105aac49c3a41f1f611f2ad4234bd5542b1d0548dff8b7aa78",
+    "rtl/cache.v": "fba3dfce55d29c6d09faa8d0cc74df9f8bc6c8d166307a97c6bc72e2690a37d1",
+    "rtl/branch_predictor.v": "aabbf359917f2c097d687a5e15f5a7018b2f6b7315f2fe649ec5745ce8166573",
+    "rtl/cache_advanced.v": "cf0325840ff736760351398d9fa4962d18da0f9cc6faa82c4ad8bce8225046ab"
+  },
+  "data_cache_payload_bytes": {
+    "main": 1024,
+    "victim": 176,
+    "completed_prefetch": 32,
+    "inflight_prefetch": 16,
+    "write_queue": 12,
+    "saved_store": 4,
+    "total_extra": 240
+  },
+  "validation": {
+    "cpu_runs": 1470,
+    "retired_checked": 90482,
+    "advanced_cache_operations": 180684,
+    "advanced_cache_configurations": 54,
+    "legacy_cache_operations": 27024,
+    "official_ablations": 150,
+    "high_memory_ablations": 126,
+    "single_clock": "i_clk",
+    "course_check": "passed"
+  }
+}

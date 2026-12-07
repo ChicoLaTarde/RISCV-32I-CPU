@@ -46,7 +46,7 @@ def main():
         # Bind only CACHE_EN on the DUT; preserve every other testbench detail.
         text = (ROOT / 'tb/tb.v').read_text()
         text, replacements = re.subn(r"(\.RESET_ADDR\s*\(\s*32'h0\s*\))",
-                                      r'\1, .CACHE_EN(0)', text)
+                                      r'\1, .CACHE_EN(0), .PREDICT_EN(0), .VICTIM_EN(0), .CACHE_UPGRADE(0), .HYBRID_EN(0)', text)
         assert replacements == 1, 'Cannot locate official testbench DUT parameter'
         baseline_tb = directory / 'uncached_tb.v'
         baseline_tb.write_text(text)

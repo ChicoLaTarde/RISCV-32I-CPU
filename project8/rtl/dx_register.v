@@ -11,6 +11,8 @@ module dx_register (
     input wire i_valid,
     input wire [31:0] i_inst,
     input wire [31:0] i_pc,
+    input wire [31:0] i_predicted_next_pc,
+    input wire [9:0] i_prediction_index,
     input wire [4:0] i_rs1_raddr,
     input wire [4:0] i_rs2_raddr,
     input wire [4:0] i_rd_waddr,
@@ -39,6 +41,8 @@ module dx_register (
     output reg o_valid,
     output reg [31:0] o_inst,
     output reg [31:0] o_pc,
+    output reg [31:0] o_predicted_next_pc,
+    output reg [9:0] o_prediction_index,
     output reg [4:0] o_rs1_raddr,
     output reg [4:0] o_rs2_raddr,
     output reg [4:0] o_rd_waddr,
@@ -75,6 +79,8 @@ module dx_register (
             o_valid        <= 1'b0;
             o_inst         <= NOP_INST;
             o_pc           <= 32'b0;
+            o_predicted_next_pc <= 32'b0;
+            o_prediction_index <= 10'b0;
             o_rs1_raddr    <= 5'b0;
             o_rs2_raddr    <= 5'b0;
             o_rd_waddr     <= 5'b0;
@@ -102,6 +108,8 @@ module dx_register (
             o_valid        <= i_valid;
             o_inst         <= i_inst;
             o_pc           <= i_pc;
+            o_predicted_next_pc <= i_predicted_next_pc;
+            o_prediction_index <= i_prediction_index;
             o_rs1_raddr    <= i_rs1_raddr;
             o_rs2_raddr    <= i_rs2_raddr;
             o_rd_waddr     <= i_rd_waddr;

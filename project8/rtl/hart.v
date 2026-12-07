@@ -5,7 +5,14 @@
 // Retirement describes architectural instructions/accesses, never cache refills.
 module hart #(
     parameter RESET_ADDR = 32'h00000000,
-    parameter CACHE_EN = 1
+    parameter CACHE_EN = 1,
+    parameter PREDICT_EN = 1,
+    parameter VICTIM_EN = 1,
+    parameter HYBRID_EN = 1,
+    parameter CACHE_UPGRADE = 1,
+    parameter PREFETCH_EN = 1,
+    parameter ASSOC_EN = 1,
+    parameter VICTIM_LRU_EN = 1
 ) (
     input wire i_clk,
     input wire i_rst,
@@ -50,7 +57,7 @@ module hart #(
     wire [3:0] core_dmem_mask;
     wire core_dmem_ren, core_dmem_wen, core_dmem_stall, core_dmem_drain;
 
-    cpu_core #(.RESET_ADDR(RESET_ADDR)) core (
+    cpu_core #(.RESET_ADDR(RESET_ADDR), .PREDICT_EN(PREDICT_EN), .HYBRID_EN(HYBRID_EN)) core (
         .i_clk(i_clk),
         .i_rst(i_rst),
         .i_imem_ready(core_imem_ready),
@@ -87,8 +94,10 @@ module hart #(
     );
 
     instruction_memory_adapter #(
-        .RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN)
+        .RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN), .CACHE_UPGRADE(CACHE_UPGRADE),
+        .PREFETCH_EN(PREFETCH_EN), .ASSOC_EN(ASSOC_EN)
     ) instruction_memory (
+        .i_quiesce(core_dmem_drain),
         .i_clk(i_clk), .i_rst(i_rst),
         .i_req_addr(core_imem_addr), .i_req_ren(core_imem_ren),
         .o_req_ready(core_imem_ready), .o_res_valid(core_imem_valid),
@@ -97,7 +106,9 @@ module hart #(
         .o_mem_addr(o_imem_raddr), .o_mem_ren(o_imem_ren)
     );
 
-    data_memory_adapter #(.CACHE_EN(CACHE_EN)) data_memory (
+    data_memory_adapter #(.CACHE_EN(CACHE_EN), .VICTIM_EN(VICTIM_EN),
+        .CACHE_UPGRADE(CACHE_UPGRADE), .PREFETCH_EN(PREFETCH_EN), .ASSOC_EN(ASSOC_EN),
+        .VICTIM_LRU_EN(VICTIM_LRU_EN)) data_memory (
         .i_clk(i_clk), .i_rst(i_rst),
         .i_req_addr(core_dmem_addr), .i_req_ren(core_dmem_ren),
         .i_req_wen(core_dmem_wen), .i_req_mask(core_dmem_mask),

@@ -3,7 +3,9 @@
 // Five-stage RV32I datapath. Memory adapters own request completion;
 // this module owns instruction flow and architectural retirement.
 module cpu_core #(
-    parameter RESET_ADDR = 32'h00000000
+    parameter RESET_ADDR = 32'h00000000,
+    parameter PREDICT_EN = 1,
+    parameter HYBRID_EN = 1
 ) (
     input wire i_clk,
     input wire i_rst,
@@ -48,6 +50,9 @@ module cpu_core #(
     // valid = 0 means the stage contains a NOP.
 
     // Fetch signals.
+    wire [31:0] predicted_next_pc, f_predicted_next_pc, d_predicted_next_pc, x_predicted_next_pc;
+    wire [9:0] prediction_index, f_prediction_index, d_prediction_index, x_prediction_index;
+    wire x_mispredict;
     wire f_valid;
     wire [31:0] f_pc;
     wire [31:0] f_inst;
@@ -124,13 +129,31 @@ module cpu_core #(
     assign o_dmem_drain = m_valid && (m_trap || m_halt);
     assign stall_memory = i_dmem_stall;
 
+    // Compare the saved prediction with the actual successor for every instruction.
+    // This also recovers from stale BTB predictions for non-control instructions.
+    assign x_mispredict = PREDICT_EN ?
+        (x_valid && !x_trap && !x_halt && (x_predicted_next_pc != x_next_pc)) :
+        x_redirect_request;
+    branch_predictor #(.ENABLE(PREDICT_EN), .HYBRID_EN(HYBRID_EN), .RAS_EN(HYBRID_EN)) predictor (
+        .i_clk(i_clk), .i_rst(i_rst), .i_lookup_pc(f_imem_addr),
+        .o_next_pc(predicted_next_pc), .o_index(prediction_index),
+        .i_update(x_valid && !stall_memory && !x_trap && !x_halt),
+        .i_pc(x_pc), .i_index(x_prediction_index),
+        .i_control(x_is_branch || x_is_jal || x_is_jalr), .i_branch(x_is_branch),
+        .i_taken(x_redirect_request),
+        .i_call((x_is_jal || x_is_jalr) && ((x_rd_waddr == 1) || (x_rd_waddr == 5))),
+        .i_return(x_is_jalr && ((x_rs1_raddr == 1) || (x_rs1_raddr == 5)) &&
+                  (x_rs1_raddr != x_rd_waddr)),
+        .i_target(x_is_jalr ? x_next_pc : x_pc + x_imm_value)
+    );
+
     pipeline_controller control (
         .i_clk(i_clk), .i_rst(i_rst), .i_memory_stall(stall_memory),
         .i_d_valid(d_valid), .i_d_uses_rs1(d_uses_rs1), .i_d_uses_rs2(d_uses_rs2),
         .i_d_rs1_raddr(d_rs1_raddr), .i_d_rs2_raddr(d_rs2_raddr),
         .i_x_valid(x_valid), .i_x_reg_wen(x_reg_wen), .i_x_mem_ren(x_mem_ren),
         .i_x_trap(x_trap), .i_x_halt(x_halt), .i_x_rd_waddr(x_rd_waddr),
-        .i_x_stop(x_stop_request), .i_x_redirect(x_redirect_request),
+        .i_x_stop(x_stop_request), .i_x_redirect(x_mispredict),
         .o_stall_decode(stall_decode), .o_stall_front(stall_front),
         .o_stop_fetch(stop_fetch), .o_redirect(x_redirect),
         .o_flush_fd(flush_fetch_decode), .o_flush_dx(flush_decode_execute)
@@ -141,6 +164,10 @@ module cpu_core #(
     fetch_stage #(
         .RESET_ADDR(RESET_ADDR)
     ) fetch (
+        .i_predicted_next_pc(predicted_next_pc),
+        .i_prediction_index(prediction_index),
+        .o_predicted_next_pc(f_predicted_next_pc),
+        .o_prediction_index(f_prediction_index),
         .i_clk(i_clk),
         .i_rst(i_rst),
         .i_stall(stall_front),
@@ -159,6 +186,10 @@ module cpu_core #(
 
     // Save Fetch outputs for Decode.
     fd_register fd (
+        .i_predicted_next_pc(f_predicted_next_pc),
+        .i_prediction_index(f_prediction_index),
+        .o_predicted_next_pc(d_predicted_next_pc),
+        .o_prediction_index(d_prediction_index),
         .i_clk(i_clk),
         .i_rst(i_rst),
         .i_flush(flush_fetch_decode),
@@ -206,6 +237,10 @@ module cpu_core #(
 
     // Save Decode outputs. A dependency stall inserts a bubble here.
     dx_register dx (
+        .i_predicted_next_pc(d_predicted_next_pc),
+        .i_prediction_index(d_prediction_index),
+        .o_predicted_next_pc(x_predicted_next_pc),
+        .o_prediction_index(x_prediction_index),
         .i_clk(i_clk),
         .i_rst(i_rst),
         .i_flush(flush_decode_execute),

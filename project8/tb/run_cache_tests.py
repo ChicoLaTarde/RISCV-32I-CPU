@@ -1,4 +1,5 @@
 from pathlib import Path
+import itertools
 import random
 import re
 import subprocess
@@ -8,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGURATIONS = ((2, 1, 0), (4, 2, 0), (9, 3, 0), (17, 5, 1), (0, 1, 0), (0, 1, 1))
-SIZE = 16384
+SIZE = 65536
 
 
 def run(command, **kwargs):
@@ -29,20 +30,33 @@ def write(memory, address, mask, data):
             memory[address+lane] = (data >> (lane * 8)) & 255
 
 
-def transactions(initial):
+def transactions(initial, victim_enabled=False):
     memory = bytearray(initial)
     # An ordered list models true LRU independently of the RTL's way bits.
     resident = [[] for _ in range(32)]
     records = []
+    victims = [None] * 8
+    replace = 0
 
     def access(address, data=None, mask=15):
+        nonlocal replace
         index, tag = (address >> 4) & 31, address >> 9
+        key = address >> 4
         ways = resident[index]
-        miss = tag not in ways
-        if not miss:
+        main_hit = tag in ways
+        victim_slot = victims.index(key) if victim_enabled and key in victims else None
+        miss = not main_hit and victim_slot is None
+        evicted = ways[0] if len(ways) == 2 and not main_hit else None
+        if main_hit:
             ways.remove(tag)
         elif len(ways) == 2:
             ways.pop(0)
+        if victim_slot is not None:
+            victims[victim_slot] = None if evicted is None else (evicted << 5) | index
+        elif victim_enabled and evicted is not None:
+            slot = victims.index(None) if None in victims else replace
+            victims[slot] = (evicted << 5) | index
+            replace = (slot + 1) % 8
         ways.append(tag)
         command = int(data is not None)
         if data is not None:
@@ -77,7 +91,7 @@ def transactions(initial):
 
     rng = random.Random(0x552CA7E)
     for _ in range(1500):
-        tag = rng.randrange(4 if rng.random() < .7 else 32)
+        tag = rng.randrange(4 if rng.random() < .7 else 128)
         address = (tag << 9) | (rng.randrange(32) << 4) | (rng.randrange(4) << 2)
         access(address, rng.getrandbits(32) if rng.random() < .45 else None, rng.randrange(16))
 
@@ -85,9 +99,13 @@ def transactions(initial):
     for delay in (1, 2, 5, 11):
         records.append((2, 0, 0, 0, 0))
         resident = [[] for _ in range(32)]
+        victims[:] = [None] * 8
+        replace = 0
         address = 0x3F00
         records.append((3 | (15 << 4), address, delay, 0, 4))
         resident = [[] for _ in range(32)]
+        victims[:] = [None] * 8
+        replace = 0
         access(address)
         access(address + 12)
     return records, memory
@@ -149,17 +167,19 @@ def official_expected(initial):
 def main():
     rng = random.Random(0x552)
     initial = bytes(rng.randrange(256) for _ in range(SIZE))
-    vectors, final = transactions(initial)
     sources = [ROOT / 'rtl/cache.v', ROOT / 'tb/tb_memory.v']
     with tempfile.TemporaryDirectory(prefix='ece552-cache-') as temporary:
         directory = Path(temporary)
         initial_path, final_path, vector_path = [directory / name for name in ('program.mem', 'final.mem', 'vectors.mem')]
-        for path, data in ((initial_path, initial), (final_path, final)):
+        for path, data in ((initial_path, initial),):
             path.write_text('\n'.join('%02x' % byte for byte in data) + '\n')
-        vector_path.write_text('\n'.join(''.join('%08x' % value for value in record) for record in vectors) + '\n')
-        for latency, interval, randomized in CONFIGURATIONS:
+        for enabled, (latency, interval, randomized) in itertools.product((0, 1), CONFIGURATIONS):
+            vectors, final = transactions(initial, enabled)
+            final_path.write_text('\n'.join('%02x' % byte for byte in final) + '\n')
+            vector_path.write_text('\n'.join(''.join('%08x' % value for value in record) for record in vectors) + '\n')
             binary = directory / 'regression'
             run(['iverilog', '-g2012', '-s', 'cache_regression_tb', '-o', binary,
+                 '-Pcache_regression_tb.VICTIM_EN=%d' % enabled,
                  '-Pcache_regression_tb.LATENCY=%d' % latency,
                  '-Pcache_regression_tb.INTERVAL=%d' % interval,
                  '-Pcache_regression_tb.RANDOM_READY=%d' % randomized,
@@ -168,8 +188,8 @@ def main():
                           '+VECTORS=' + str(vector_path), '+COUNT=%d' % len(vectors)])
             assert 'PASS:' in output, output
             summary = next(line[6:] for line in output.splitlines() if line.startswith('PASS: '))
-            print('PASS: latency=%d interval=%d randomized-ready=%d: %s' %
-                  (latency, interval, randomized, summary), flush=True)
+            print('PASS: victim=%d latency=%d interval=%d randomized-ready=%d: %s' %
+                  (enabled, latency, interval, randomized, summary), flush=True)
 
         if len(sys.argv) > 1:
             official_binary = Path(sys.argv[1]).resolve()
@@ -188,7 +208,7 @@ def main():
         assert 'x' not in ''.join(line for line in output.splitlines() if line.startswith('Read ')), output
         print('PASS: unchanged official cache testbench: all %d operations and HIT/MISS labels matched' % len(expected))
     print('PASS: %d checked cache operations across %d timing configurations' %
-          (len(vectors) * len(CONFIGURATIONS), len(CONFIGURATIONS)))
+          (len(vectors) * len(CONFIGURATIONS) * 2, len(CONFIGURATIONS) * 2))
 
 
 if __name__ == '__main__':

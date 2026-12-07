@@ -4,9 +4,14 @@
 module cache_regression_tb #(
     parameter LATENCY = 4,
     parameter INTERVAL = 2,
-    parameter RANDOM_READY = 0
+    parameter RANDOM_READY = 0,
+    parameter VICTIM_EN = 0,
+    parameter ADVANCED_EN = 0,
+    parameter WAYS = 4,
+    parameter PREFETCH_EN = 1,
+    parameter VICTIM_LRU_EN = 1
 );
-    localparam SIZE = 16384;
+    localparam SIZE = 65536;
     reg clk = 0;
     reg rst = 1;
     always #5 clk = ~clk;
@@ -51,13 +56,31 @@ module cache_regression_tb #(
                       {fast_mem[mem_addr+3], fast_mem[mem_addr+2],
                        fast_mem[mem_addr+1], fast_mem[mem_addr]} : model_rdata;
 
-    cache dut (
+    wire background_active;
+    generate
+        if (ADVANCED_EN) begin : optimized
+            cache_advanced #(.WAYS(WAYS), .VICTIM_EN(VICTIM_EN), .PREFETCH_EN(PREFETCH_EN),
+                             .VICTIM_LRU_EN(VICTIM_LRU_EN)) dut (
+        .i_quiesce(1'b0), .o_idle(),
         .i_clk(clk), .i_rst(rst), .i_mem_ready(mem_ready),
         .o_mem_addr(mem_addr), .o_mem_ren(mem_ren), .o_mem_wen(mem_wen),
         .o_mem_wdata(mem_wdata), .i_mem_rdata(mem_rdata), .i_mem_valid(mem_valid),
         .o_busy(busy), .i_req_addr(req_addr), .i_req_ren(req_ren), .i_req_wen(req_wen),
         .i_req_mask(req_mask), .i_req_wdata(req_wdata), .o_res_rdata(res_rdata)
     );
+            assign background_active = dut.pf_active;
+        end else begin : legacy
+    cache #(.VICTIM_EN(VICTIM_EN)) dut (
+        .i_clk(clk), .i_rst(rst), .i_mem_ready(mem_ready),
+        .o_mem_addr(mem_addr), .o_mem_ren(mem_ren), .o_mem_wen(mem_wen),
+        .o_mem_wdata(mem_wdata), .i_mem_rdata(mem_rdata), .i_mem_valid(mem_valid),
+        .o_busy(busy), .i_req_addr(req_addr), .i_req_ren(req_ren), .i_req_wen(req_wen),
+        .i_req_mask(req_mask), .i_req_wdata(req_wdata), .o_res_rdata(res_rdata)
+    );
+            assign background_active = 0;
+        end
+    endgenerate
+
 
     reg [159:0] vectors [0:8191];
     reg [31:0] control, expected_word;
@@ -87,9 +110,9 @@ module cache_regression_tb #(
             if ((mem_ren || mem_wen) && (mem_addr[1:0] != 0 || mem_addr >= SIZE))
                 $fatal(1, "invalid memory address %h", mem_addr);
             if (mem_ren) begin
-                if (!active || expected_reads != 4 || read_count - first_read >= 4)
+                if (!ADVANCED_EN && (!active || expected_reads != 4 || read_count - first_read >= 4))
                     $fatal(1, "unexpected or duplicate refill at vector %0d", index);
-                if (mem_addr !== ((req_addr & 32'hfffffff0) + ((read_count-first_read) << 2)))
+                if (!ADVANCED_EN && mem_addr !== ((req_addr & 32'hfffffff0) + ((read_count-first_read) << 2)))
                     $fatal(1, "incorrect refill word/address at vector %0d", index);
                 read_count = read_count + 1;
                 outstanding = outstanding + 1;
@@ -120,7 +143,8 @@ module cache_regression_tb #(
             req_wen = 0;
             active = 0;
             drain_cycles = 0;
-            while (write_count < expected_write_count) begin
+            repeat (2) @(negedge clk);
+            while (write_count < expected_write_count || background_active || outstanding != 0) begin
                 @(negedge clk);
                 #1;
                 drain_cycles = drain_cycles + 1;
@@ -188,11 +212,11 @@ module cache_regression_tb #(
                 req_ren = command != 1;
                 req_wen = command == 1;
                 #1;
-                if (expected_reads == 4 && !busy)
+                if (!ADVANCED_EN && expected_reads == 4 && !busy)
                     $fatal(1, "miss did not assert busy immediately at vector %0d", index);
-                if (command == 0 && expected_reads == 0 && (busy || res_rdata !== expected_word))
+                if (!ADVANCED_EN && command == 0 && expected_reads == 0 && (busy || res_rdata !== expected_word))
                     $fatal(1, "read hit was not combinational at vector %0d", index);
-                if (command == 1 && expected_reads == 0) begin
+                if (!ADVANCED_EN && command == 1 && expected_reads == 0) begin
                     if (mem_ready && busy)
                         $fatal(1, "ready write hit stalled");
                     if (busy) delayed_writes = delayed_writes + 1;
@@ -217,10 +241,10 @@ module cache_regression_tb #(
                     if (res_rdata !== expected_word)
                         $fatal(1, "read/cache update mismatch at vector %0d addr=%h got=%h expected=%h",
                                index, req_addr, res_rdata, expected_word);
-                    if (read_count - first_read != expected_reads)
+                    if (!ADVANCED_EN && read_count - first_read != expected_reads)
                         $fatal(1, "wrong request count at vector %0d: reads %0d expected %0d, writes %0d",
                                index, read_count-first_read, expected_reads, write_count-first_write);
-                    if (outstanding != 0)
+                    if (!ADVANCED_EN && outstanding != 0)
                         $fatal(1, "busy released with a read still outstanding");
                 end
             end

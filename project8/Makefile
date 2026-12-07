@@ -9,7 +9,7 @@ RISCV_PREFIX ?= riscv64-unknown-elf-
 RTL := $(shell cat rtl/files.f)
 CACHE_RTL := rtl/cache.v
 
-.PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi
+.PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi predictor-test optimization-test advanced-cache-test four-feature-test
 
 compile: $(BUILD_DIR)/hart_tb
 
@@ -47,3 +47,18 @@ cache-check:
 
 cpi: $(BUILD_DIR)/hart_tb
 	$(PYTHON) tb/compare_cpi.py $(BUILD_DIR)/hart_tb --output $(BUILD_DIR)/cpi.json
+
+predictor-test: | $(BUILD_DIR)
+	$(IVERILOG) -g2012 -s branch_predictor_tb -o $(BUILD_DIR)/branch_predictor_tb rtl/branch_predictor.v tb/branch_predictor_tb.sv
+	$(VVP) $(BUILD_DIR)/branch_predictor_tb
+	$(IVERILOG) -g2012 -s hybrid_predictor_tb -o $(BUILD_DIR)/hybrid_predictor_tb rtl/branch_predictor.v tb/hybrid_predictor_tb.sv
+	$(VVP) $(BUILD_DIR)/hybrid_predictor_tb
+
+optimization-test:
+	P8_OPTIMIZATION_REPORT=$(BUILD_DIR)/optimization_results.json $(PYTHON) tb/run_optimization_tests.py
+
+advanced-cache-test:
+	$(PYTHON) tb/run_advanced_cache_tests.py
+
+four-feature-test:
+	P8_FOUR_REPORT=$(BUILD_DIR)/four_feature_results.json $(PYTHON) tb/run_four_feature_tests.py

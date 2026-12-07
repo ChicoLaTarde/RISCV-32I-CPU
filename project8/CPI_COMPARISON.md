@@ -16,9 +16,9 @@ lower is better.
 
 | Program | Retired instructions | No-cache cycles | No-cache CPI | Cached cycles | Cached CPI | Speedup |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| add (`01add`) | 121 | 609 | 5.033 | 466 | 3.851 | 1.307x |
-| memory (`06memory`) | 47 | 279 | 5.936 | 184 | 3.915 | 1.516x |
-| sort | 1,914 | 12,064 | 6.303 | 3,046 | 1.591 | 3.961x |
+| add (`01add`)         | 121   | 609    | 5.033 | 466   | 3.851  | 1.307x |
+| memory (`06memory`)   | 47    | 279    | 5.936 | 184   | 3.915  | 1.516x |
+| sort                  | 1,914 | 12,064 | 6.303 | 3,046 | 1.591  | 3.961x |
 
 Instruction retirement traces match between the two configurations. The
 refill controller sends the first read in the miss-detection cycle when
@@ -88,3 +88,178 @@ achievable hardware frequency requires synthesis and timing analysis.
 
 The terminal's elapsed time measures how long the simulator runs on the Mac.
 Use simulated cycles and CPI for this comparison.
+
+
+## December 6: branch prediction and victim-cache report
+
+The implementation remains single-issue, in-order RV32I with only `i_clk`.
+The reported Gradescope baseline was CPI **1.7686**, area **1.0217 mm^2**,
+Fmax **unavailable**. The hidden-benchmark target is **1.62 or lower**.
+No new Gradescope result is available yet; the measurements below are local
+and cannot be substituted for the unreleased benchmark score.
+
+### Implementation and capacity
+
+`branch_predictor.v` supplies a 64-entry full-tag BTB and 256 saturating two-bit
+counters indexed by PC XOR eight-bit resolved global history (gshare). Fetch
+saves the chosen successor and counter index through response buffering and
+FD/DX. Execute trains once on advancement and redirects only when the actual
+successor differs; traps and halt retain priority. Unconditional jumps use the
+learned BTB target. Direction-history state is nonspeculative.
+
+The D-cache keeps the required 1,024 B main data array and adds eight exclusive
+16-B victim lines (128 B). A victim hit swaps the requested line back into the
+main cache without a refill. Victim replacement uses an invalid slot first,
+then round-robin insertion; main-cache replacement remains two-way NMRU/LRU.
+Masked stores preserve other bytes and always enqueue the full-word
+write-through result. Including the three queued words (12 B) and saved store
+word (4 B), extra D-cache payload storage is 144 B, below 256 B. The I-cache
+remains separate and its victim buffer is disabled. There is no ISA extension,
+extra issue lane, out-of-order scheduling, gated clock, or divided clock.
+
+### Before/after measurements
+
+All measurements use memory latency 4 and request interval 2, cold caches,
+unchanged instruction binaries, and the same retirement endpoint. Enable bits
+are `PREDICT_EN` and `VICTIM_EN`. Each optimization is measured independently.
+
+| Workload | Both off CPI | Predictor only | Victim only | Both on |
+| --- | ---: | ---: | ---: | ---: |
+| sort | 1.5914 | 1.3271 | 1.5914 | 1.3271 |
+| factorial_5 | 2.2263 | 1.9343 | 2.2263 | 1.9343 |
+| 06memory | 3.9149 | 3.9149 | 3.9149 | 3.9149 |
+| stream-4KiB | 2.0526 | 1.6570 | 2.0526 | 1.6570 |
+| conflicting-lines | 6.0184 | 5.8558 | 1.7270 | 1.5644 |
+| data-dependent-branches | 1.3031 | 1.1397 | 1.3031 | 1.1397 |
+| matrix-4x4-rv32i | 2.9249 | 2.9051 | 2.9249 | 2.9051 |
+| eviction-and-high-address | 5.4671 | 5.4671 | 5.4671 | 5.4671 |
+
+The predictor reduces official sort cycles from 3,046 to 2,540 (16.6% fewer
+cycles), with identical architectural traces. On the constructed conflict
+workload, victim buffering alone reduces cycles from 3,924 to 1,126 (71.3%
+fewer cycles); both features reduce them to 1,020. That workload deliberately
+exercises conflict retention and is not the hidden benchmark. Unchanged cells
+in the table are retained to show where a feature did not improve performance.
+
+### Evidence and reproduction
+
+- All 25 official programs pass complete ISA-model retirement comparisons.
+- The full CPU regression passes 1,470 runs and 90,482 retired instructions,
+  across seven instruction/data timing configurations with caches off/on.
+- Cache checks pass 27,024 operations across 12 victim/timing configurations,
+  including randomized ready, immediate responses, all byte masks, reset,
+  ordered writes, and final 64-KiB backing-memory contents.
+- The unchanged official standalone cache test passes all 400 operation labels
+  with the cache's default `VICTIM_EN=0` compatibility mode.
+- Four-way feature ablation passes 100 official-program runs and 80 64-KiB
+  stress runs, including high addresses, streaming, conflict, forced eviction,
+  data-dependent branches, and RV32I repeated-addition matrix multiply.
+- Predictor directed tests, Icarus warning-enabled elaboration, and the course
+  Verilog checker pass. Every production clocked process uses `posedge i_clk`.
+- `optimization_results.json` preserves full measured local results. The fixed
+  `baseline_cpi.json` remains unchanged.
+
+```sh
+make -C project8 compile lint test test-official cache-test predictor-test check cpi
+make -C project8 optimization-test
+```
+
+For the staff demonstration, toggle `PREDICT_EN` and `VICTIM_EN` separately,
+show the resulting traces/CPI and victim-hit memory traffic, then show that
+forced evictions preserve all backing-memory bytes. Submit all 23 Verilog
+sources in `rtl/files.f`, including `branch_predictor.v`. Exclude simulation
+models/testbenches. Run the new design on Gradescope and add the actual hidden
+CPI, Fmax, and area here before submission of the final report. Local synthesis
+and place-and-route were unavailable, so no Fmax/area improvement is claimed.
+
+
+## Four-category follow-up: incremental improvements over the prior P8
+
+These measurements use the immediately preceding gshare/BTB + eight-line victim
+revision as the starting point, rather than the original uncached processor.
+The implementation remains single-issue, in-order RV32I and uses only `i_clk`.
+
+The four changes are (1) a bimodal/gshare tournament chooser plus a 16-entry
+resolved return-address stack, (2) sequential next-line prefetching in separate
+buffers with hits allowed during a background fill, (3) four-way tree-PLRU main
+caches at the same 1-KiB capacity, and (4) an eleven-line true-LRU exclusive victim
+buffer replacing the eight-line round-robin variant. Category (4) changes both
+victim capacity and replacement; these results do not isolate LRU alone from
+the extra three lines. The 64-entry BTB remains tagged and Execute recovers from
+all incorrect successor predictions. Direction snapshots are carried alongside
+the predicted successor and gshare index so delayed training remains correct.
+
+Prefetching starts only after consecutive demand lines, stays inside the current
+1-KiB region, and yields to stores/demand misses. In-flight matching data is
+canceled on stores; completed matching predictions are invalidated. Terminal
+instructions quiesce the prefetcher and drain accepted traffic before retirement.
+This avoids post-halt requests and preserves write-through eviction correctness.
+
+### Separate feature measurements
+
+Latency 4 / interval 2, cold caches. 'Previous' uses `HYBRID_EN=0` and
+`CACHE_UPGRADE=0`. Each other individual column changes one category relative
+to that revision. 'All four' enables the full default design. Correctness is
+verified independently; no throughput comparison substitutes for an ISA trace.
+
+| Workload | Previous | Hybrid/RAS | Prefetch | Four-way | Expanded LRU victim | All four |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| sort | 1.3271 | 1.3030 | 1.2994 | 1.3271 | 1.3271 | 1.2753 |
+| factorial_5 | 1.9343 | 1.9051 | 1.8759 | 1.9343 | 1.9343 | 1.8467 |
+| 01add | 3.8512 | 3.8512 | 3.3719 | 3.8512 | 3.8512 | 3.3719 |
+| 06memory | 3.9149 | 3.8298 | 3.5319 | 3.9149 | 3.9149 | 3.4468 |
+| stream-4KiB | 1.6570 | 1.6540 | 1.1166 | 1.6570 | 1.6570 | 1.1137 |
+| conflicting-lines | 1.5644 | 1.5399 | 1.5383 | 1.5644 | 1.5644 | 1.5138 |
+| eleven-conflicts | 4.7376 | 4.7241 | 4.6846 | 1.5206 | 1.5206 | 1.4735 |
+| hot-lines-with-cold-inserts | 2.6254 | 2.6000 | 2.5159 | 2.5206 | 2.4159 | 2.2810 |
+| data-dependent-branches | 1.1397 | 1.1114 | 1.1382 | 1.1397 | 1.1397 | 1.1100 |
+| matrix-4x4-rv32i | 2.9051 | 2.9306 | 2.1133 | 2.9051 | 2.9051 | 2.0935 |
+| eviction-and-high-address | 5.4671 | 5.4671 | 4.8092 | 5.4671 | 5.4671 | 4.8092 |
+
+The combined design reduces local stream cycles from 16,979 to 11,412 (32.8%),
+eleven-conflict cycles from 5,633 to 1,752 (68.9%), matrix cycles from 2,051 to
+1,478 (27.9%), and official sort cycles from 2,540 to 2,441 (3.9%). Independent
+feature gains overlap and must not be added. Hybrid/RAS alone regresses the
+constructed matrix workload from 2,051 to 2,069 cycles; that negative result is
+retained rather than hidden. The hidden benchmark remains unreleased and its
+new CPI has not been measured. The last user-supplied score was 1.7686, with
+Fmax unavailable and area 1.0217 mm^2; the target remains <=1.62.
+
+### Capacity, constraints, and validation
+
+Each active main cache holds 64 x 16 B = 1,024 B. Extra D-cache payload is eleven
+victim lines (176 B), two completed prefetch lines (32 B), one partial line (16 B),
+three queued store words (12 B), and one saved store word (4 B): **240 B**, below
+256 B. Tags, replacement state, and predicted addresses are metadata. The I-cache
+has no enabled victim storage. No ISA extensions, wider issue, out-of-order
+execution, additional clocks, or gated clocks were introduced. All sequential
+production processes are clocked with `posedge i_clk`. Synthesis/Fmax/area have
+not been evaluated locally and may trade off against the CPI gains.
+
+- Full CPU regression: 1,470 runs / 90,482 checked retired instructions, with
+  caches off/on and seven independent instruction/data timing combinations.
+- Four-category ablation: 150 official runs plus 126 64-KiB workload runs,
+  complete architectural traces, all final backing-memory bytes, and every
+  write-through value/order verified. Prior-mode official cycles exactly match
+  the pre-change executable for all 25 programs.
+- Advanced cache: 180,684 operations / 54 feature/timing combinations; tests
+  cover both associativities, prefetch off/on, victim off/on, both victim variants,
+  all byte masks, sequential coherence, conflicts/evictions, resets, randomized
+  ready, zero-cycle and pipelined read responses, and full 64-KiB memory contents.
+- Legacy cache: 27,024 operations and all 400 unchanged official operation labels.
+- Predictor tests: chooser training from captured outcomes, tagged BTB behavior,
+  saved-index updates, dynamic/nested return targets, coroutine pop/push, stack
+  overflow/underflow, counter saturation, reset and disabled behavior.
+- Warning-enabled elaboration and the course Verilog checker pass.
+
+```sh
+make -C project8 compile lint test test-official cache-test predictor-test check cpi
+make -C project8 advanced-cache-test four-feature-test
+```
+
+The current measured snapshot is `four_feature_results.json`. Staff can toggle
+one category at a time, compare traces/CPI, observe the reduced backing reads,
+and force victim/main eviction to demonstrate that stores really reached memory.
+Submit all 24 RTL files in `rtl/files.f`, including `cache_advanced.v` and the
+legacy compatibility `cache.v`, without simulation files. Add the actual new
+Gradescope CPI/Fmax/area to this report after submitting the RTL there.

@@ -6,7 +6,7 @@
 // capture and holds address/mask/data until busy clears. Read hits are
 // combinational; hit stores complete when accepted into the write queue.
 // Memory requests issue only on ready; valid acknowledges reads only.
-module cache (
+module cache #(parameter VICTIM_EN = 0) (
     input wire i_clk,
     input wire i_rst,
     input wire i_mem_ready,
@@ -66,6 +66,43 @@ module cache (
     wire [TAG_BITS-1:0] req_tag, saved_tag;
     wire [OFFSET_BITS-3:0] req_word, saved_word;
     wire hit0, hit1, hit, hit_way, nmru_way, victim_way;
+    // Exclusive victim buffer: eight complete 16-byte lines (128 B).
+    // Full block tags include the main-cache index. All stores write through.
+    reg [127:0] victim_data [0:7];
+    reg [27:0] victim_tags [0:7];
+    reg [7:0] victim_valid;
+    reg [2:0] victim_replace;
+    wire [7:0] victim_matches;
+    wire [2:0] victim_index, victim_insert;
+    wire victim_hit, main_hit, evicted_valid;
+    wire [127:0] evicted_line, promoted_line;
+    wire [27:0] evicted_tag;
+    wire [31:0] victim_word;
+    genvar victim_entry;
+
+    generate
+        for (victim_entry = 0; victim_entry < 8; victim_entry = victim_entry + 1) begin : victim_lookup
+            assign victim_matches[victim_entry] = VICTIM_EN && victim_valid[victim_entry] &&
+                (victim_tags[victim_entry] == i_req_addr[31:4]);
+        end
+    endgenerate
+    assign main_hit = hit0 || hit1;
+    assign victim_hit = !main_hit && (|victim_matches) && (state == IDLE);
+    assign victim_index = victim_matches[0] ? 3'd0 : victim_matches[1] ? 3'd1 :
+                          victim_matches[2] ? 3'd2 : victim_matches[3] ? 3'd3 :
+                          victim_matches[4] ? 3'd4 : victim_matches[5] ? 3'd5 :
+                          victim_matches[6] ? 3'd6 : 3'd7;
+    assign victim_insert = !victim_valid[0] ? 3'd0 : !victim_valid[1] ? 3'd1 :
+                           !victim_valid[2] ? 3'd2 : !victim_valid[3] ? 3'd3 :
+                           !victim_valid[4] ? 3'd4 : !victim_valid[5] ? 3'd5 :
+                           !victim_valid[6] ? 3'd6 : !victim_valid[7] ? 3'd7 : victim_replace;
+    assign evicted_valid = valid[{req_set, victim_way}];
+    assign evicted_tag = {victim_way ? tags1[req_set] : tags0[req_set], req_set};
+    assign evicted_line = victim_way ?
+        {datas1[req_set][3], datas1[req_set][2], datas1[req_set][1], datas1[req_set][0]} :
+        {datas0[req_set][3], datas0[req_set][2], datas0[req_set][1], datas0[req_set][0]};
+    assign promoted_line = victim_data[victim_index];
+    assign victim_word = promoted_line[{req_word, 5'b0} +: 32];
     wire request, refill_request, refill_response, first_refill_request;
     wire write_pop, write_push, write_space, push_saved, refill_store;
     wire [31:0] req_old_word, saved_old_word;
@@ -83,8 +120,8 @@ module cache (
 
     assign hit0 = valid[{req_set, 1'b0}] && (tags0[req_set] == req_tag);
     assign hit1 = valid[{req_set, 1'b1}] && (tags1[req_set] == req_tag);
-    assign hit = hit0 || hit1;
-    assign hit_way = !hit0;
+    assign hit = main_hit || victim_hit;
+    assign hit_way = main_hit ? !hit0 : victim_way;
 
     // NMRU: one bit per set records the most recently used way.
     // Prefer an invalid way; otherwise replace the other way.
@@ -93,7 +130,7 @@ module cache (
     assign victim_way = !valid[{req_set, 1'b0}] ? 1'b0 :
                         !valid[{req_set, 1'b1}] ? 1'b1 : nmru_way;
     assign req_old_word = hit0 ? datas0[req_set][req_word] :
-                                datas1[req_set][req_word];
+                                hit1 ? datas1[req_set][req_word] : victim_word;
     assign saved_old_word = selected_way ? datas1[saved_set][saved_word] :
                                            datas0[saved_set][saved_word];
     assign req_byte_mask = {{8{i_req_mask[3]}}, {8{i_req_mask[2]}},
@@ -113,7 +150,7 @@ module cache (
     // the CPU has already dropped ren but still holds the request address.
     assign o_res_rdata = i_rst ? 32'b0 :
                          hit0 ? datas0[req_set][req_word] :
-                         hit1 ? datas1[req_set][req_word] : 32'b0;
+                         hit1 ? datas1[req_set][req_word] : victim_hit ? victim_word : 32'b0;
     assign o_busy = !i_rst && ((state != IDLE) ||
                               (request && !hit) ||
                               (i_req_wen && hit && !write_space));
@@ -205,11 +242,40 @@ module cache (
             // Invalid lines do not require their tags or data to be reset.
             valid <= {(SET_COUNT << 1){1'b0}};
             mru <= {SET_COUNT{1'b0}};
+            victim_valid <= 8'b0;
+            victim_replace <= 3'b0;
         end else begin
             case (state)
                 IDLE: begin
                     if (request) begin
+                        if (victim_hit) begin
+                            // Swap entire lines. A hit-store assignment below
+                            // overrides its selected word at the same edge.
+                            victim_data[victim_index] <= evicted_line;
+                            victim_tags[victim_index] <= evicted_tag;
+                            victim_valid[victim_index] <= evicted_valid;
+                            valid[{req_set, victim_way}] <= 1'b1;
+                            if (victim_way) begin
+                                tags1[req_set] <= req_tag;
+                                datas1[req_set][0] <= promoted_line[31:0];
+                                datas1[req_set][1] <= promoted_line[63:32];
+                                datas1[req_set][2] <= promoted_line[95:64];
+                                datas1[req_set][3] <= promoted_line[127:96];
+                            end else begin
+                                tags0[req_set] <= req_tag;
+                                datas0[req_set][0] <= promoted_line[31:0];
+                                datas0[req_set][1] <= promoted_line[63:32];
+                                datas0[req_set][2] <= promoted_line[95:64];
+                                datas0[req_set][3] <= promoted_line[127:96];
+                            end
+                        end
                         if (!hit) begin
+                            if (VICTIM_EN && evicted_valid) begin
+                                victim_data[victim_insert] <= evicted_line;
+                                victim_tags[victim_insert] <= evicted_tag;
+                                victim_valid[victim_insert] <= 1'b1;
+                                victim_replace <= victim_insert + 1'b1;
+                            end
                             saved_addr <= i_req_addr;
                             saved_wdata <= i_req_wdata;
                             saved_mask <= i_req_mask;

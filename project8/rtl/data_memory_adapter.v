@@ -4,7 +4,12 @@
 // The core holds address/mask/data and request enables while o_stall is high.
 // Backing memory accepts stores on ready; valid acknowledges reads only.
 module data_memory_adapter #(
-    parameter CACHE_EN = 1
+    parameter CACHE_EN = 1,
+    parameter VICTIM_EN = 1,
+    parameter CACHE_UPGRADE = 1,
+    parameter PREFETCH_EN = 1,
+    parameter ASSOC_EN = 1,
+    parameter VICTIM_LRU_EN = 1
 ) (
     input wire i_clk,
     input wire i_rst,
@@ -29,7 +34,7 @@ module data_memory_adapter #(
     reg pending;
     // Three queued stores plus one cache-owned blocked/missing store.
     reg [2:0] pending_store_count;
-    wire cache_busy;
+    wire cache_busy, cache_idle;
     wire raw_read;
     wire request_start, request_complete;
     wire store_start, store_accept;
@@ -45,7 +50,7 @@ module data_memory_adapter #(
     assign store_accept = CACHE_EN && o_mem_wen;
     assign drain_stores = CACHE_EN && i_drain && (pending_store_count != 3'b0);
     assign o_stall = CACHE_EN ?
-                     (((i_req_ren || i_req_wen) && cache_busy) || drain_stores) :
+                     (((i_req_ren || i_req_wen) && cache_busy) || drain_stores || (i_drain && !cache_idle)) :
                      ((i_req_ren && !request_complete) || (i_req_wen && !i_mem_ready));
 
     always @(posedge i_clk) begin
@@ -67,7 +72,10 @@ module data_memory_adapter #(
 
     generate
         if (CACHE_EN) begin : cached
-            cache data_cache (
+            if (CACHE_UPGRADE) begin : optimized
+                cache_advanced #(.WAYS(ASSOC_EN ? 4 : 2), .PREFETCH_EN(PREFETCH_EN),
+                                  .VICTIM_EN(VICTIM_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN)) data_cache (
+                .i_quiesce(i_drain), .o_idle(cache_idle),
                 .i_clk(i_clk), .i_rst(i_rst),
                 .i_mem_ready(i_mem_ready), .i_mem_valid(i_mem_valid),
                 .i_mem_rdata(i_mem_rdata), .o_mem_addr(o_mem_addr),
@@ -77,9 +85,23 @@ module data_memory_adapter #(
                 .i_req_wen(i_req_wen && !pending), .i_req_mask(i_req_mask),
                 .i_req_wdata(i_req_wdata), .o_res_rdata(o_res_rdata)
             );
+            end else begin : legacy
+                assign cache_idle = 1'b1;
+            cache #(.VICTIM_EN(VICTIM_EN)) data_cache (
+                .i_clk(i_clk), .i_rst(i_rst),
+                .i_mem_ready(i_mem_ready), .i_mem_valid(i_mem_valid),
+                .i_mem_rdata(i_mem_rdata), .o_mem_addr(o_mem_addr),
+                .o_mem_ren(o_mem_ren), .o_mem_wen(o_mem_wen),
+                .o_mem_wdata(o_mem_wdata), .o_busy(cache_busy),
+                .i_req_addr(i_req_addr), .i_req_ren(i_req_ren && !pending),
+                .i_req_wen(i_req_wen && !pending), .i_req_mask(i_req_mask),
+                .i_req_wdata(i_req_wdata), .o_res_rdata(o_res_rdata)
+            );
+            end
             assign o_mem_mask = 4'b1111;
         end else begin : uncached
             assign cache_busy = 1'b0;
+            assign cache_idle = 1'b1;
             assign o_res_rdata = i_mem_rdata;
             assign o_mem_addr = i_req_addr;
             assign o_mem_ren = raw_read;

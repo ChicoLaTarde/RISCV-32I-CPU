@@ -20,3 +20,5 @@ rtl/dx_register.v
 rtl/xm_register.v
 rtl/mw_register.v
 rtl/cache.v
+rtl/branch_predictor.v
+rtl/cache_advanced.v
