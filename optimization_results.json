@@ -1,0 +1,1640 @@
+{
+  "description": "Local ablations; not the unreleased Gradescope benchmark",
+  "official": [
+    {
+      "program": "01add",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "program": "02addi",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "program": "03and",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "program": "04andi",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "program": "05lui",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "program": "06memory",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "program": "07or",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 246,
+      "retired": 64,
+      "cpi": 3.84375
+    },
+    {
+      "program": "08ori",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 153,
+      "retired": 37,
+      "cpi": 4.135135135135135
+    },
+    {
+      "program": "09sll",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 573,
+      "retired": 149,
+      "cpi": 3.8456375838926173
+    },
+    {
+      "program": "10slli",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "program": "11slt",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 441,
+      "retired": 116,
+      "cpi": 3.8017241379310347
+    },
+    {
+      "program": "12slti",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 333,
+      "retired": 86,
+      "cpi": 3.872093023255814
+    },
+    {
+      "program": "13sltiu",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 333,
+      "retired": 86,
+      "cpi": 3.872093023255814
+    },
+    {
+      "program": "14sltu",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 441,
+      "retired": 116,
+      "cpi": 3.8017241379310347
+    },
+    {
+      "program": "15sra",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 636,
+      "retired": 168,
+      "cpi": 3.7857142857142856
+    },
+    {
+      "program": "16srai",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 393,
+      "retired": 102,
+      "cpi": 3.8529411764705883
+    },
+    {
+      "program": "17srl",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 618,
+      "retired": 162,
+      "cpi": 3.814814814814815
+    },
+    {
+      "program": "18srli",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 350,
+      "retired": 91,
+      "cpi": 3.8461538461538463
+    },
+    {
+      "program": "19sub",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 438,
+      "retired": 114,
+      "cpi": 3.8421052631578947
+    },
+    {
+      "program": "20xor",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 245,
+      "retired": 63,
+      "cpi": 3.888888888888889
+    },
+    {
+      "program": "21xori",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 153,
+      "retired": 38,
+      "cpi": 4.026315789473684
+    },
+    {
+      "program": "exhaustive_nobranch",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "program": "factorial_2",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 165,
+      "retired": 50,
+      "cpi": 3.3
+    },
+    {
+      "program": "factorial_5",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 305,
+      "retired": 137,
+      "cpi": 2.2262773722627736
+    },
+    {
+      "program": "sort",
+      "predict": 0,
+      "victim": 0,
+      "cycles": 3046,
+      "retired": 1914,
+      "cpi": 1.5914315569487982
+    },
+    {
+      "program": "01add",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "program": "02addi",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "program": "03and",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "program": "04andi",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "program": "05lui",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "program": "06memory",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "program": "07or",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 244,
+      "retired": 64,
+      "cpi": 3.8125
+    },
+    {
+      "program": "08ori",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 151,
+      "retired": 37,
+      "cpi": 4.081081081081081
+    },
+    {
+      "program": "09sll",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 571,
+      "retired": 149,
+      "cpi": 3.8322147651006713
+    },
+    {
+      "program": "10slli",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "program": "11slt",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "program": "12slti",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "program": "13sltiu",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "program": "14sltu",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "program": "15sra",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 634,
+      "retired": 168,
+      "cpi": 3.7738095238095237
+    },
+    {
+      "program": "16srai",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 392,
+      "retired": 102,
+      "cpi": 3.843137254901961
+    },
+    {
+      "program": "17srl",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 617,
+      "retired": 162,
+      "cpi": 3.808641975308642
+    },
+    {
+      "program": "18srli",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 348,
+      "retired": 91,
+      "cpi": 3.8241758241758244
+    },
+    {
+      "program": "19sub",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 437,
+      "retired": 114,
+      "cpi": 3.8333333333333335
+    },
+    {
+      "program": "20xor",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 243,
+      "retired": 63,
+      "cpi": 3.857142857142857
+    },
+    {
+      "program": "21xori",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 152,
+      "retired": 38,
+      "cpi": 4.0
+    },
+    {
+      "program": "exhaustive_nobranch",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "program": "factorial_2",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 159,
+      "retired": 50,
+      "cpi": 3.18
+    },
+    {
+      "program": "factorial_5",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 265,
+      "retired": 137,
+      "cpi": 1.9343065693430657
+    },
+    {
+      "program": "sort",
+      "predict": 1,
+      "victim": 0,
+      "cycles": 2540,
+      "retired": 1914,
+      "cpi": 1.3270637408568442
+    },
+    {
+      "program": "01add",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "program": "02addi",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "program": "03and",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "program": "04andi",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "program": "05lui",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "program": "06memory",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "program": "07or",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 246,
+      "retired": 64,
+      "cpi": 3.84375
+    },
+    {
+      "program": "08ori",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 153,
+      "retired": 37,
+      "cpi": 4.135135135135135
+    },
+    {
+      "program": "09sll",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 573,
+      "retired": 149,
+      "cpi": 3.8456375838926173
+    },
+    {
+      "program": "10slli",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "program": "11slt",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 441,
+      "retired": 116,
+      "cpi": 3.8017241379310347
+    },
+    {
+      "program": "12slti",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 333,
+      "retired": 86,
+      "cpi": 3.872093023255814
+    },
+    {
+      "program": "13sltiu",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 333,
+      "retired": 86,
+      "cpi": 3.872093023255814
+    },
+    {
+      "program": "14sltu",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 441,
+      "retired": 116,
+      "cpi": 3.8017241379310347
+    },
+    {
+      "program": "15sra",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 636,
+      "retired": 168,
+      "cpi": 3.7857142857142856
+    },
+    {
+      "program": "16srai",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 393,
+      "retired": 102,
+      "cpi": 3.8529411764705883
+    },
+    {
+      "program": "17srl",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 618,
+      "retired": 162,
+      "cpi": 3.814814814814815
+    },
+    {
+      "program": "18srli",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 350,
+      "retired": 91,
+      "cpi": 3.8461538461538463
+    },
+    {
+      "program": "19sub",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 438,
+      "retired": 114,
+      "cpi": 3.8421052631578947
+    },
+    {
+      "program": "20xor",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 245,
+      "retired": 63,
+      "cpi": 3.888888888888889
+    },
+    {
+      "program": "21xori",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 153,
+      "retired": 38,
+      "cpi": 4.026315789473684
+    },
+    {
+      "program": "exhaustive_nobranch",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "program": "factorial_2",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 165,
+      "retired": 50,
+      "cpi": 3.3
+    },
+    {
+      "program": "factorial_5",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 305,
+      "retired": 137,
+      "cpi": 2.2262773722627736
+    },
+    {
+      "program": "sort",
+      "predict": 0,
+      "victim": 1,
+      "cycles": 3046,
+      "retired": 1914,
+      "cpi": 1.5914315569487982
+    },
+    {
+      "program": "01add",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 466,
+      "retired": 121,
+      "cpi": 3.8512396694214877
+    },
+    {
+      "program": "02addi",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 379,
+      "retired": 100,
+      "cpi": 3.79
+    },
+    {
+      "program": "03and",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 242,
+      "retired": 62,
+      "cpi": 3.903225806451613
+    },
+    {
+      "program": "04andi",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 168,
+      "retired": 43,
+      "cpi": 3.9069767441860463
+    },
+    {
+      "program": "05lui",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 106,
+      "retired": 25,
+      "cpi": 4.24
+    },
+    {
+      "program": "06memory",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 184,
+      "retired": 47,
+      "cpi": 3.9148936170212765
+    },
+    {
+      "program": "07or",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 244,
+      "retired": 64,
+      "cpi": 3.8125
+    },
+    {
+      "program": "08ori",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 151,
+      "retired": 37,
+      "cpi": 4.081081081081081
+    },
+    {
+      "program": "09sll",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 571,
+      "retired": 149,
+      "cpi": 3.8322147651006713
+    },
+    {
+      "program": "10slli",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 347,
+      "retired": 90,
+      "cpi": 3.8555555555555556
+    },
+    {
+      "program": "11slt",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "program": "12slti",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "program": "13sltiu",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 332,
+      "retired": 86,
+      "cpi": 3.86046511627907
+    },
+    {
+      "program": "14sltu",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 439,
+      "retired": 116,
+      "cpi": 3.7844827586206895
+    },
+    {
+      "program": "15sra",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 634,
+      "retired": 168,
+      "cpi": 3.7738095238095237
+    },
+    {
+      "program": "16srai",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 392,
+      "retired": 102,
+      "cpi": 3.843137254901961
+    },
+    {
+      "program": "17srl",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 617,
+      "retired": 162,
+      "cpi": 3.808641975308642
+    },
+    {
+      "program": "18srli",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 348,
+      "retired": 91,
+      "cpi": 3.8241758241758244
+    },
+    {
+      "program": "19sub",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 437,
+      "retired": 114,
+      "cpi": 3.8333333333333335
+    },
+    {
+      "program": "20xor",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 243,
+      "retired": 63,
+      "cpi": 3.857142857142857
+    },
+    {
+      "program": "21xori",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 152,
+      "retired": 38,
+      "cpi": 4.0
+    },
+    {
+      "program": "exhaustive_nobranch",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 190,
+      "retired": 43,
+      "cpi": 4.4186046511627906
+    },
+    {
+      "program": "factorial_2",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 159,
+      "retired": 50,
+      "cpi": 3.18
+    },
+    {
+      "program": "factorial_5",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 265,
+      "retired": 137,
+      "cpi": 1.9343065693430657
+    },
+    {
+      "program": "sort",
+      "predict": 1,
+      "victim": 1,
+      "cycles": 2540,
+      "retired": 1914,
+      "cpi": 1.3270637408568442
+    }
+  ],
+  "stress": [
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 18458,
+      "retired": 10247,
+      "cpi": 1.8013076998145798
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 2614,
+      "retired": 652,
+      "cpi": 4.00920245398773
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 546,
+      "retired": 152,
+      "cpi": 3.5921052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 3488,
+      "retired": 2692,
+      "cpi": 1.2956909361069837
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 1533,
+      "retired": 706,
+      "cpi": 2.171388101983003
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 21033,
+      "retired": 10247,
+      "cpi": 2.0526007611983994
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3924,
+      "retired": 652,
+      "cpi": 6.0184049079754605
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3508,
+      "retired": 2692,
+      "cpi": 1.3031203566121843
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2065,
+      "retired": 706,
+      "cpi": 2.924929178470255
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 25153,
+      "retired": 10247,
+      "cpi": 2.454669659412511
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 6021,
+      "retired": 652,
+      "cpi": 9.234662576687116
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3540,
+      "retired": 2692,
+      "cpi": 1.3150074294205052
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2912,
+      "retired": 706,
+      "cpi": 4.124645892351275
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 17428,
+      "retired": 10247,
+      "cpi": 1.700790475261052
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 2090,
+      "retired": 652,
+      "cpi": 3.205521472392638
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3480,
+      "retired": 2692,
+      "cpi": 1.2927191679049035
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1323,
+      "retired": 706,
+      "cpi": 1.8739376770538243
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 14404,
+      "retired": 10247,
+      "cpi": 1.4056797111349664
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 2508,
+      "retired": 652,
+      "cpi": 3.8466257668711656
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 546,
+      "retired": 152,
+      "cpi": 3.5921052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 3048,
+      "retired": 2692,
+      "cpi": 1.1322436849925706
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 0,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 1519,
+      "retired": 706,
+      "cpi": 2.151558073654391
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 16979,
+      "retired": 10247,
+      "cpi": 1.656972772518786
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3818,
+      "retired": 652,
+      "cpi": 5.855828220858895
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3068,
+      "retired": 2692,
+      "cpi": 1.1396731054977711
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 0,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2051,
+      "retired": 706,
+      "cpi": 2.905099150141643
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 21099,
+      "retired": 10247,
+      "cpi": 2.0590416707328973
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 5915,
+      "retired": 652,
+      "cpi": 9.072085889570552
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3100,
+      "retired": 2692,
+      "cpi": 1.151560178306092
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 0,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2898,
+      "retired": 706,
+      "cpi": 4.104815864022663
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 13374,
+      "retired": 10247,
+      "cpi": 1.3051624865814384
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1984,
+      "retired": 652,
+      "cpi": 3.042944785276074
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3040,
+      "retired": 2692,
+      "cpi": 1.1292719167904903
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 0,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1309,
+      "retired": 706,
+      "cpi": 1.8541076487252124
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 18458,
+      "retired": 10247,
+      "cpi": 1.8013076998145798
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 1086,
+      "retired": 652,
+      "cpi": 1.665644171779141
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 546,
+      "retired": 152,
+      "cpi": 3.5921052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 3488,
+      "retired": 2692,
+      "cpi": 1.2956909361069837
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 1533,
+      "retired": 706,
+      "cpi": 2.171388101983003
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 21033,
+      "retired": 10247,
+      "cpi": 2.0526007611983994
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1126,
+      "retired": 652,
+      "cpi": 1.7269938650306749
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3508,
+      "retired": 2692,
+      "cpi": 1.3031203566121843
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2065,
+      "retired": 706,
+      "cpi": 2.924929178470255
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 25153,
+      "retired": 10247,
+      "cpi": 2.454669659412511
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1191,
+      "retired": 652,
+      "cpi": 1.8266871165644172
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3540,
+      "retired": 2692,
+      "cpi": 1.3150074294205052
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2912,
+      "retired": 706,
+      "cpi": 4.124645892351275
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 0,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 17428,
+      "retired": 10247,
+      "cpi": 1.700790475261052
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 0,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1070,
+      "retired": 652,
+      "cpi": 1.6411042944785277
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 0,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 0,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3480,
+      "retired": 2692,
+      "cpi": 1.2927191679049035
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 0,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1323,
+      "retired": 706,
+      "cpi": 1.8739376770538243
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 14404,
+      "retired": 10247,
+      "cpi": 1.4056797111349664
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 980,
+      "retired": 652,
+      "cpi": 1.5030674846625767
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 546,
+      "retired": 152,
+      "cpi": 3.5921052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 3048,
+      "retired": 2692,
+      "cpi": 1.1322436849925706
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 1,
+      "latency": 2,
+      "interval": 1,
+      "cycles": 1519,
+      "retired": 706,
+      "cpi": 2.151558073654391
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 16979,
+      "retired": 10247,
+      "cpi": 1.656972772518786
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 1020,
+      "retired": 652,
+      "cpi": 1.5644171779141105
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 831,
+      "retired": 152,
+      "cpi": 5.467105263157895
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 3068,
+      "retired": 2692,
+      "cpi": 1.1396731054977711
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 1,
+      "latency": 4,
+      "interval": 2,
+      "cycles": 2051,
+      "retired": 706,
+      "cpi": 2.905099150141643
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 21099,
+      "retired": 10247,
+      "cpi": 2.0590416707328973
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1085,
+      "retired": 652,
+      "cpi": 1.6641104294478528
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 1287,
+      "retired": 152,
+      "cpi": 8.467105263157896
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 3100,
+      "retired": 2692,
+      "cpi": 1.151560178306092
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 1,
+      "latency": 9,
+      "interval": 3,
+      "cycles": 2898,
+      "retired": 706,
+      "cpi": 4.104815864022663
+    },
+    {
+      "program": "stream-4KiB",
+      "predict": 1,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 13374,
+      "retired": 10247,
+      "cpi": 1.3051624865814384
+    },
+    {
+      "program": "conflicting-lines",
+      "predict": 1,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 964,
+      "retired": 652,
+      "cpi": 1.478527607361963
+    },
+    {
+      "program": "eviction-and-high-address",
+      "predict": 1,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 432,
+      "retired": 152,
+      "cpi": 2.8421052631578947
+    },
+    {
+      "program": "data-dependent-branches",
+      "predict": 1,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 3040,
+      "retired": 2692,
+      "cpi": 1.1292719167904903
+    },
+    {
+      "program": "matrix-4x4-rv32i",
+      "predict": 1,
+      "victim": 1,
+      "latency": 0,
+      "interval": 1,
+      "cycles": 1309,
+      "retired": 706,
+      "cpi": 1.8541076487252124
+    }
+  ],
+  "measurement_date": "2026-12-06",
+  "prior_gradescope": {
+    "cpi": 1.7686,
+    "area_mm2": 1.0217,
+    "fmax": null,
+    "source": "user supplied"
+  },
+  "hidden_benchmark_target_cpi": 1.62,
+  "rtl_sha256": {
+    "rtl/hart.v": "40144c82bc76efd8c1010c5a5458e6b7de9fa55162444b1817820da6b45fba76",
+    "rtl/cpu_core.v": "5c3804e49ce3bc169faf8f38eaa4a99a84b83452cdd25723e74dabb9864e2cc4",
+    "rtl/pipeline_controller.v": "872c07adebf0a3eae252c0fe004e5efa2ffb1861a38f7e60bd1011ba532fa2f4",
+    "rtl/instruction_memory_adapter.v": "bb9bb0d51c870e71b9ec65dcc03adbaeab4ee7646b444298ea7d83ea886f9d69",
+    "rtl/data_memory_adapter.v": "ccc95ed31015a8af0c3136e3cd2862b7c6ea96c57f0dc617072aa9d45f0af54f",
+    "rtl/operand_forwarding.v": "2553f8f6f3fa9ca6548f9bb8af78e9343515ec45d0eb7c8dd2044b37ddee7b88",
+    "rtl/PC_reg.v": "c7045b1d01b1be367a5f26a7a5ea7fcea635ce3c4a83eaae2e4831aada45878a",
+    "rtl/rf.v": "e5faae99c6d64548e0fc5c87a7549691218fa3369872de23d8fdc6b3c225ad8c",
+    "rtl/decoder.v": "b5e5197b32911a776e44e318cdc02c9dc71a00b560c31f9108ab2daf238534fd",
+    "rtl/imm.v": "23a37d345cd2137da819c53b1d60280dc1cacbf2ce456c29a89f09ebe5538efb",
+    "rtl/alu.v": "7919db5be1383aad245645407978de36ed2a66a8778c5cc24a4c5284180e57d8",
+    "rtl/forwarding_unit.v": "8d985cd43600cd4db4e28dbc7308be08934861441cc2ee36206397e2eb6830ec",
+    "rtl/fetch_stage.v": "b24f3473c98e290bd1885f411ef909316f0fa0628a45d826dda5d0e584543cc8",
+    "rtl/decode_stage.v": "8abdfd92cb2c625cc9f6e269771bc6eca41ac9acdf2a4c4b0ef63fb12ea6d837",
+    "rtl/execute_stage.v": "73dde8eaf2303a139d4ac02bccc0ee4627e2a938381a16459ded2036d6b51651",
+    "rtl/memory_stage.v": "edf0fc5151230f3ec780e8bcd0908edf13e18e4621c8e07696345ef6f2e3eba7",
+    "rtl/writeback_stage.v": "aa75da3112cde93b69d736d1597bfa4bb959ea5ba1b60a63511c22f4f6f8d28f",
+    "rtl/fd_register.v": "8c36081b1a46665a85f3bc2faa23d3cea5879ee788d742e06514c88c043b9eb4",
+    "rtl/dx_register.v": "99c3f8a71f0c72e66c42d12b7e01289831c9f7da67b5e6d581ea1333a5651303",
+    "rtl/xm_register.v": "e02c32d0d6e6486386bc838e5a27913fac06f7bef1d071e1ede75cb2e48d7206",
+    "rtl/mw_register.v": "de3d893aaa2509105aac49c3a41f1f611f2ad4234bd5542b1d0548dff8b7aa78",
+    "rtl/cache.v": "fba3dfce55d29c6d09faa8d0cc74df9f8bc6c8d166307a97c6bc72e2690a37d1",
+    "rtl/branch_predictor.v": "86d9de14ba514e6447be2640b3c28e7655f1f5c148266aa12ff738447568cc3c"
+  }
+}

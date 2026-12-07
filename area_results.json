@@ -1,0 +1,254 @@
+{
+  "date": "2026-12-06",
+  "branch": "optimazation",
+  "starting_commit": "9f50501bc161d5aa1ed6196bd56e5c0961ed5ce0",
+  "scope": "Area-focused working-tree revision; local generic cells are not physical area.",
+  "confirmed_pre_change_gradescope": {
+    "submission_id": "454246224",
+    "url": "https://www.gradescope.com/courses/1354597/assignments/8407771/submissions/454246224?view=results",
+    "source": "User-provided results",
+    "benchmark_cpi": 1.0935,
+    "reference_cpi": 1.7998,
+    "capacity": "within limit",
+    "fmax_mhz_median": 21.23,
+    "fmax_mhz_runs": [
+      24.26,
+      21.23,
+      22.83,
+      21.03,
+      21.01
+    ],
+    "fmax_platform": "ECP5-85k, nextpnr",
+    "area_status": "synthesis timed out",
+    "area_mm2": null
+  },
+  "changes": {
+    "cache": "Per-way/word RAM banks with shared reads and a single write port per bank; compact tags; reuse merged saved store word.",
+    "victim": "Use the maximum exact-LRU rank directly instead of a dynamic age comparison chain.",
+    "predictor": "Independent two-bit counter updates; store aligned BTB/RAS addresses as 30 bits.",
+    "alu": "Share right barrel shifter using reversed wiring for left shifts; share add/sub datapath."
+  },
+  "generic_synthesis": {
+    "tool": "YoWASP Yosys 0.71",
+    "flow": "read_verilog -sv [rtl/files.f sources]; synth -top hart -noabc; stat -json",
+    "scope": "Same default hart parameters and pre-library generic-cell flow; hierarchical design totals.",
+    "before": {
+      "name": "before",
+      "status": "passed",
+      "elapsed_seconds": 14.651,
+      "flow": "Yosys 0.71 synth -top hart -noabc; generic cells, not physical area",
+      "timeout_seconds": 180,
+      "cells": 120520,
+      "cells_by_type": {
+        "$_AND_": 8426,
+        "$_DFFE_PP_": 26788,
+        "$_MUX_": 68527,
+        "$_NOT_": 1974,
+        "$_OR_": 7889,
+        "$_SDFFE_PP0N_": 892,
+        "$_SDFFE_PP0P_": 3068,
+        "$_SDFFE_PP1N_": 12,
+        "$_SDFFE_PP1P_": 771,
+        "$_SDFF_PP0_": 77,
+        "$_XOR_": 2096,
+        "$paramod$8b89f5de9bf58e480338d53c5c9b7ee41d039bb1\\data_memory_adapter": 1,
+        "$paramod$c2f3105e8ca3e4f9eada23d958cc63e7e7b1efaf\\cpu_core": 1,
+        "$paramod$d77de1f6d6daffaef236baba5fe54740bb52196f\\instruction_memory_adapter": 1
+      }
+    },
+    "cache_banking_store_tags": {
+      "name": "banked",
+      "status": "passed",
+      "elapsed_seconds": 8.539,
+      "flow": "Yosys 0.71 synth -top hart -noabc; generic cells, not physical area",
+      "timeout_seconds": 180,
+      "cells": 101260,
+      "cells_by_type": {
+        "$_AND_": 9590,
+        "$_DFFE_PP_": 26276,
+        "$_MUX_": 47745,
+        "$_NOT_": 2015,
+        "$_OR_": 8794,
+        "$_SDFFE_PP0N_": 892,
+        "$_SDFFE_PP0P_": 3068,
+        "$_SDFFE_PP1N_": 12,
+        "$_SDFFE_PP1P_": 771,
+        "$_SDFF_PP0_": 65,
+        "$_XOR_": 2032,
+        "$paramod$8b89f5de9bf58e480338d53c5c9b7ee41d039bb1\\data_memory_adapter": 1,
+        "$paramod$c2f3105e8ca3e4f9eada23d958cc63e7e7b1efaf\\cpu_core": 1,
+        "$paramod$d77de1f6d6daffaef236baba5fe54740bb52196f\\instruction_memory_adapter": 1
+      }
+    },
+    "after": {
+      "name": "after",
+      "status": "passed",
+      "elapsed_seconds": 9.646,
+      "flow": "Yosys 0.71 synth -top hart -noabc; generic cells, not physical area",
+      "timeout_seconds": 180,
+      "cells": 95821,
+      "cells_by_type": {
+        "$_AND_": 10010,
+        "$_DFFE_PP_": 26116,
+        "$_MUX_": 41215,
+        "$_NOT_": 2659,
+        "$_OR_": 9005,
+        "$_SDFFE_PP0N_": 892,
+        "$_SDFFE_PP0P_": 3068,
+        "$_SDFFE_PP1N_": 12,
+        "$_SDFFE_PP1P_": 771,
+        "$_SDFF_PP0_": 65,
+        "$_XOR_": 2008,
+        "$paramod$8b89f5de9bf58e480338d53c5c9b7ee41d039bb1\\data_memory_adapter": 1,
+        "$paramod$c2f3105e8ca3e4f9eada23d958cc63e7e7b1efaf\\cpu_core": 1,
+        "$paramod$d77de1f6d6daffaef236baba5fe54740bb52196f\\instruction_memory_adapter": 1
+      }
+    },
+    "cell_reduction_percent": 20.4937,
+    "mux_reduction_percent": 39.8558,
+    "stored_metadata_bits_removed": 672,
+    "reproduced_after_cells": 95821,
+    "reproduced_after_seconds": 10.563,
+    "wall_clock_note": "Single observed local runs; elapsed synthesis time is not processor execution time."
+  },
+  "local_library_mapping": {
+    "status": "incomplete",
+    "library": {
+      "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/master/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
+      "sha256": "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9",
+      "bytes": 12800135
+    },
+    "attempts": [
+      {
+        "name": "before-sky130",
+        "status": "incomplete",
+        "elapsed_seconds": 60.294,
+        "flow": "Yosys 0.71 synth -flatten -noabc; dfflibmap; abc; Sky130 HD tt_025C_1v80",
+        "timeout_seconds": 180,
+        "note": "Tool exited during ABC before final statistics; no area result."
+      },
+      {
+        "name": "after-sky130",
+        "status": "incomplete",
+        "elapsed_seconds": 44.819,
+        "flow": "Yosys 0.71 synth -flatten -noabc; dfflibmap; abc; Sky130 HD tt_025C_1v80",
+        "timeout_seconds": 180,
+        "note": "Tool exited during ABC before final statistics; no area result."
+      },
+      {
+        "name": "before-map-069",
+        "status": "incomplete",
+        "elapsed_seconds": 72.193,
+        "flow": "synth -flatten -noabc; dfflibmap; abc; Sky130 HD tt_025C_1v80",
+        "timeout_seconds": 180,
+        "tool": "/Users/bawi/Documents/ChatGPT/552/.area-map-tools/bin/yowasp-yosys"
+      },
+      {
+        "name": "after-map-069",
+        "status": "incomplete",
+        "elapsed_seconds": 52.131,
+        "flow": "synth -flatten -noabc; dfflibmap; abc; Sky130 HD tt_025C_1v80",
+        "timeout_seconds": 180,
+        "tool": "/Users/bawi/Documents/ChatGPT/552/.area-map-tools/bin/yowasp-yosys"
+      }
+    ],
+    "area_mm2": null,
+    "note": "YoWASP 0.71 and 0.69 runs exited during mapping without final statistics. No mapped area comparison is claimed."
+  },
+  "validation": {
+    "status": "passed",
+    "cpu_timing_runs": 1470,
+    "cpu_retired_instructions_checked": 90482,
+    "official_programs": 25,
+    "advanced_cache_operations": 180684,
+    "advanced_cache_configurations": 54,
+    "compatibility_cache_operations": 27024,
+    "unchanged_official_cache_labels": 400,
+    "alu_independent_vectors": 37952,
+    "feature_ablation_official_runs": 150,
+    "feature_ablation_stress_runs": 126,
+    "ablation_cycles": "Exact match with saved pre-area four_feature_results.json for every row.",
+    "other_checks": [
+      "gshare/BTB directed tests",
+      "hybrid/RAS directed tests",
+      "Icarus warning-enabled elaboration",
+      "ece552 validate -w on all 24 production sources"
+    ],
+    "default_local_cycles": {
+      "01add": 408,
+      "06memory": 162,
+      "sort": 2441
+    }
+  },
+  "constraints": {
+    "architecture": "Single-issue, in-order RV32I",
+    "clock": "i_clk only",
+    "main_payload_bytes_per_cache": 1024,
+    "data_cache_extra_payload_bytes": 240,
+    "preserved_features": [
+      "hybrid branch prediction/BTB/RAS",
+      "prefetch",
+      "four-way PLRU main cache",
+      "eleven-line LRU victim buffer"
+    ],
+    "aligned_predictor_addresses": "Only nonfaulting word-aligned RV32I control transfers train BTB/RAS."
+  },
+  "before_rtl_sha256": {
+    "rtl/hart.v": "7d72025b4d7fe99bce3c1cb5df6d2f65800a01b30b293bd2658b872de683ce61",
+    "rtl/cpu_core.v": "a39a5b7c5f7f7c904489cabe9278cd2044f0a0018b0653e9be3d147640b6f987",
+    "rtl/pipeline_controller.v": "872c07adebf0a3eae252c0fe004e5efa2ffb1861a38f7e60bd1011ba532fa2f4",
+    "rtl/instruction_memory_adapter.v": "f9b5385234985de5d80bf7fee7794f38f236d3e3a9dba4c584e6b3b3167a3e38",
+    "rtl/data_memory_adapter.v": "1967636fb08412a454f89e3c1021aa0cc120be3ec25a1892c90d21cb135e1c2a",
+    "rtl/operand_forwarding.v": "2553f8f6f3fa9ca6548f9bb8af78e9343515ec45d0eb7c8dd2044b37ddee7b88",
+    "rtl/PC_reg.v": "c7045b1d01b1be367a5f26a7a5ea7fcea635ce3c4a83eaae2e4831aada45878a",
+    "rtl/rf.v": "e5faae99c6d64548e0fc5c87a7549691218fa3369872de23d8fdc6b3c225ad8c",
+    "rtl/decoder.v": "b5e5197b32911a776e44e318cdc02c9dc71a00b560c31f9108ab2daf238534fd",
+    "rtl/imm.v": "23a37d345cd2137da819c53b1d60280dc1cacbf2ce456c29a89f09ebe5538efb",
+    "rtl/alu.v": "7919db5be1383aad245645407978de36ed2a66a8778c5cc24a4c5284180e57d8",
+    "rtl/forwarding_unit.v": "8d985cd43600cd4db4e28dbc7308be08934861441cc2ee36206397e2eb6830ec",
+    "rtl/fetch_stage.v": "ed7c709b5a64dea2107a4a8808b866a7bb07982bc1a364ed5ecbddfad5ef3501",
+    "rtl/decode_stage.v": "8abdfd92cb2c625cc9f6e269771bc6eca41ac9acdf2a4c4b0ef63fb12ea6d837",
+    "rtl/execute_stage.v": "73dde8eaf2303a139d4ac02bccc0ee4627e2a938381a16459ded2036d6b51651",
+    "rtl/memory_stage.v": "edf0fc5151230f3ec780e8bcd0908edf13e18e4621c8e07696345ef6f2e3eba7",
+    "rtl/writeback_stage.v": "aa75da3112cde93b69d736d1597bfa4bb959ea5ba1b60a63511c22f4f6f8d28f",
+    "rtl/fd_register.v": "3d25db211908059ddc967d7ec4440f0b794a5beebae340aa42ce45f23431c251",
+    "rtl/dx_register.v": "e1755e2e1c5ea8ea260fc4d977eabd182c7d405aba367d732c651a27d9ca2ca9",
+    "rtl/xm_register.v": "e02c32d0d6e6486386bc838e5a27913fac06f7bef1d071e1ede75cb2e48d7206",
+    "rtl/mw_register.v": "de3d893aaa2509105aac49c3a41f1f611f2ad4234bd5542b1d0548dff8b7aa78",
+    "rtl/cache.v": "fba3dfce55d29c6d09faa8d0cc74df9f8bc6c8d166307a97c6bc72e2690a37d1",
+    "rtl/branch_predictor.v": "aabbf359917f2c097d687a5e15f5a7018b2f6b7315f2fe649ec5745ce8166573",
+    "rtl/cache_advanced.v": "cf0325840ff736760351398d9fa4962d18da0f9cc6faa82c4ad8bce8225046ab"
+  },
+  "after_rtl_sha256": {
+    "rtl/hart.v": "7d72025b4d7fe99bce3c1cb5df6d2f65800a01b30b293bd2658b872de683ce61",
+    "rtl/cpu_core.v": "a39a5b7c5f7f7c904489cabe9278cd2044f0a0018b0653e9be3d147640b6f987",
+    "rtl/pipeline_controller.v": "872c07adebf0a3eae252c0fe004e5efa2ffb1861a38f7e60bd1011ba532fa2f4",
+    "rtl/instruction_memory_adapter.v": "f9b5385234985de5d80bf7fee7794f38f236d3e3a9dba4c584e6b3b3167a3e38",
+    "rtl/data_memory_adapter.v": "1967636fb08412a454f89e3c1021aa0cc120be3ec25a1892c90d21cb135e1c2a",
+    "rtl/operand_forwarding.v": "2553f8f6f3fa9ca6548f9bb8af78e9343515ec45d0eb7c8dd2044b37ddee7b88",
+    "rtl/PC_reg.v": "c7045b1d01b1be367a5f26a7a5ea7fcea635ce3c4a83eaae2e4831aada45878a",
+    "rtl/rf.v": "e5faae99c6d64548e0fc5c87a7549691218fa3369872de23d8fdc6b3c225ad8c",
+    "rtl/decoder.v": "b5e5197b32911a776e44e318cdc02c9dc71a00b560c31f9108ab2daf238534fd",
+    "rtl/imm.v": "23a37d345cd2137da819c53b1d60280dc1cacbf2ce456c29a89f09ebe5538efb",
+    "rtl/alu.v": "a1e628ced40e358d7a85ba36f82ba5d7d3ac79c2652cff52acad60bd2887e128",
+    "rtl/forwarding_unit.v": "8d985cd43600cd4db4e28dbc7308be08934861441cc2ee36206397e2eb6830ec",
+    "rtl/fetch_stage.v": "ed7c709b5a64dea2107a4a8808b866a7bb07982bc1a364ed5ecbddfad5ef3501",
+    "rtl/decode_stage.v": "8abdfd92cb2c625cc9f6e269771bc6eca41ac9acdf2a4c4b0ef63fb12ea6d837",
+    "rtl/execute_stage.v": "73dde8eaf2303a139d4ac02bccc0ee4627e2a938381a16459ded2036d6b51651",
+    "rtl/memory_stage.v": "edf0fc5151230f3ec780e8bcd0908edf13e18e4621c8e07696345ef6f2e3eba7",
+    "rtl/writeback_stage.v": "aa75da3112cde93b69d736d1597bfa4bb959ea5ba1b60a63511c22f4f6f8d28f",
+    "rtl/fd_register.v": "3d25db211908059ddc967d7ec4440f0b794a5beebae340aa42ce45f23431c251",
+    "rtl/dx_register.v": "e1755e2e1c5ea8ea260fc4d977eabd182c7d405aba367d732c651a27d9ca2ca9",
+    "rtl/xm_register.v": "e02c32d0d6e6486386bc838e5a27913fac06f7bef1d071e1ede75cb2e48d7206",
+    "rtl/mw_register.v": "de3d893aaa2509105aac49c3a41f1f611f2ad4234bd5542b1d0548dff8b7aa78",
+    "rtl/cache.v": "fba3dfce55d29c6d09faa8d0cc74df9f8bc6c8d166307a97c6bc72e2690a37d1",
+    "rtl/branch_predictor.v": "8e5e25bc9a4482b07ec77735637d190a8efcfee58728273134f391520f43d9d4",
+    "rtl/cache_advanced.v": "00374670ef3e406e57855595095ea5f991f9def1e7f872b4ea253756baf1c6e0"
+  },
+  "new_revision_gradescope": {
+    "benchmark_cpi": null,
+    "fmax_mhz": null,
+    "area_mm2": null,
+    "status": "Needs resubmission"
+  }
+}

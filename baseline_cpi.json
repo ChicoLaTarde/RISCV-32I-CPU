@@ -1,0 +1,79 @@
+{
+  "testbench": "tb/tb.v",
+  "memory_latency": 4,
+  "memory_interval": 2,
+  "memory_size_bytes": 1024,
+  "cold_cache": true,
+  "programs": [
+    {
+      "program": "01add",
+      "retired": 121,
+      "no_cache_cycles": 609,
+      "cached_cycles": 466,
+      "no_cache_cpi": 5.033057851239669,
+      "cached_cpi": 3.8512396694214877,
+      "speedup": 1.3068669527896997,
+      "program_sha256": "d284282a2a67a22069c913be5fa45bf1da8586ec378ef1712decf3726749c58a"
+    },
+    {
+      "program": "06memory",
+      "retired": 47,
+      "no_cache_cycles": 279,
+      "cached_cycles": 184,
+      "no_cache_cpi": 5.9361702127659575,
+      "cached_cpi": 3.9148936170212765,
+      "speedup": 1.516304347826087,
+      "program_sha256": "1e1a8651d23f53bcacd81fe0fd89dc7650df2c2a09a0e6c2e82c410554160070"
+    },
+    {
+      "program": "sort",
+      "retired": 1914,
+      "no_cache_cycles": 12064,
+      "cached_cycles": 3046,
+      "no_cache_cpi": 6.303030303030303,
+      "cached_cpi": 1.5914315569487982,
+      "speedup": 3.960604070912672,
+      "program_sha256": "48ce868277630acf4fac865d32ab7cb363c48ce31cc36887a03763806f16a514"
+    }
+  ],
+  "project": "project8",
+  "baseline_date": "2026-12-01",
+  "copied_from": "project6-and-7",
+  "source_git_commit": "1cb1beccd5e26f97bde5910cf294cb600aa7070c",
+  "description": "Starting five-stage single-issue core with separate instruction/data caches; fixed baseline for future Project 8 optimizations.",
+  "rtl_sha256": {
+    "rtl/pipeline_controller.v": "872c07adebf0a3eae252c0fe004e5efa2ffb1861a38f7e60bd1011ba532fa2f4",
+    "rtl/dx_register.v": "402fe4e071a6c89e883d76dee2813c9a90b16e33bd031cc4bae16c34e2d05a4b",
+    "rtl/alu.v": "7919db5be1383aad245645407978de36ed2a66a8778c5cc24a4c5284180e57d8",
+    "rtl/data_memory_adapter.v": "6a7a0d3ce3c70418e89fd41a114dd61e14a35f5fa9a881a0027cf9c879a083e9",
+    "rtl/decode_stage.v": "8abdfd92cb2c625cc9f6e269771bc6eca41ac9acdf2a4c4b0ef63fb12ea6d837",
+    "rtl/forwarding_unit.v": "8d985cd43600cd4db4e28dbc7308be08934861441cc2ee36206397e2eb6830ec",
+    "rtl/PC_reg.v": "c7045b1d01b1be367a5f26a7a5ea7fcea635ce3c4a83eaae2e4831aada45878a",
+    "rtl/hart.v": "5adfe10800695215e16fd9ae8d803d5c59d383460a72728b634e602855eef8fe",
+    "rtl/mw_register.v": "de3d893aaa2509105aac49c3a41f1f611f2ad4234bd5542b1d0548dff8b7aa78",
+    "rtl/xm_register.v": "e02c32d0d6e6486386bc838e5a27913fac06f7bef1d071e1ede75cb2e48d7206",
+    "rtl/operand_forwarding.v": "2553f8f6f3fa9ca6548f9bb8af78e9343515ec45d0eb7c8dd2044b37ddee7b88",
+    "rtl/writeback_stage.v": "aa75da3112cde93b69d736d1597bfa4bb959ea5ba1b60a63511c22f4f6f8d28f",
+    "rtl/cpu_core.v": "8361d96b1098cb4664ec09c22f0c1466dbde98f34a4837554605679214e91f24",
+    "rtl/rf.v": "e5faae99c6d64548e0fc5c87a7549691218fa3369872de23d8fdc6b3c225ad8c",
+    "rtl/fetch_stage.v": "6a1c377c915e2d4c558776ef529a4ae190addf15b65f932963fbd3fad95c507e",
+    "rtl/execute_stage.v": "73dde8eaf2303a139d4ac02bccc0ee4627e2a938381a16459ded2036d6b51651",
+    "rtl/fd_register.v": "21322a5696b8f5f25b7831d955632ed622a6bbcab62480d19a8cd5060fa81f29",
+    "rtl/memory_stage.v": "edf0fc5151230f3ec780e8bcd0908edf13e18e4621c8e07696345ef6f2e3eba7",
+    "rtl/decoder.v": "b5e5197b32911a776e44e318cdc02c9dc71a00b560c31f9108ab2daf238534fd",
+    "rtl/cache.v": "9833c2f2e9aa3e380252bb0a3765ee6fcf12fa968c52241b4b056fc954de5ffa",
+    "rtl/files.f": "d096cea14fcf351e5998fee4d78f87eef65c32d913ceeed57a9bb3d2f55af75b",
+    "rtl/imm.v": "23a37d345cd2137da819c53b1d60280dc1cacbf2ce456c29a89f09ebe5538efb",
+    "rtl/instruction_memory_adapter.v": "bb9bb0d51c870e71b9ec65dcc03adbaeab4ee7646b444298ea7d83ea886f9d69"
+  },
+  "validation": {
+    "cpu_runs": 1470,
+    "retired_instructions_checked": 90482,
+    "official_programs": 25,
+    "cache_operations": 13512,
+    "official_cache_operations": 400,
+    "compile": "passed",
+    "lint": "passed",
+    "course_verilog_check": "passed"
+  }
+}
