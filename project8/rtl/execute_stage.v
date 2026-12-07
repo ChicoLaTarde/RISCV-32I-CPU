@@ -6,6 +6,7 @@ module execute_stage (
     input wire i_valid,
     input wire [31:0] i_inst,
     input wire [31:0] i_pc,
+    input wire [31:0] i_predicted_next_pc,
     input wire [31:0] i_rs1_rdata,
     input wire [31:0] i_rs2_rdata,
     input wire [31:0] i_imm_value,
@@ -32,6 +33,7 @@ module execute_stage (
     output reg [31:0] o_next_pc,
     output wire o_trap,
     output wire o_halt,
+    output wire o_prediction_wrong,
     output wire o_stop,
     output wire o_redirect
 );
@@ -60,15 +62,16 @@ module execute_stage (
     // ALU inputs and comparison results.
     reg [31:0] alu_op1;
     reg [31:0] alu_op2;
-    wire alu_eq;
-    wire alu_slt;
+    wire branch_equal, branch_less;
 
     // Branch condition and jump targets.
     reg branch_condition_met;
     wire branch_taken;
     wire branch_or_jump_taken;
     wire [31:0] pc_relative_target;
-    wire [31:0] jalr_target;
+    wire [31:0] address_sum, jalr_target;
+    wire relative_taken;
+    wire sequential_mismatch, relative_mismatch, indirect_mismatch;
 
     // Alignment faults.
     reg data_address_misaligned;
@@ -106,21 +109,23 @@ module execute_stage (
         .i_op1(alu_op1),
         .i_op2(alu_op2),
         .o_result(o_alu_result),
-        .o_eq(alu_eq),
-        .o_slt(alu_slt)
+        .o_eq(),
+        .o_slt()
     );
 
-    // Branch condition.
-    // Decode already selected signed or unsigned comparison in the ALU.
-    // Therefore LT/LTU share alu_slt, and GE/GEU share its inverse.
+    // Branches compare the forwarded registers directly. This bypasses the
+    // ALU operand muxes and keeps branch resolution independent of ALU control.
+    assign branch_equal = i_rs1_rdata == i_rs2_rdata;
+    assign branch_less = (!funct3[1] && (i_rs1_rdata[31] != i_rs2_rdata[31]))
+        ? i_rs1_rdata[31] : (i_rs1_rdata < i_rs2_rdata);
     always @(*) begin
         case (funct3)
-            BRANCH_EQ:  branch_condition_met =  alu_eq;
-            BRANCH_NE:  branch_condition_met = !alu_eq;
+            BRANCH_EQ:  branch_condition_met =  branch_equal;
+            BRANCH_NE:  branch_condition_met = !branch_equal;
             BRANCH_LT,
-            BRANCH_LTU: branch_condition_met =  alu_slt;
+            BRANCH_LTU: branch_condition_met =  branch_less;
             BRANCH_GE,
-            BRANCH_GEU: branch_condition_met = !alu_slt;
+            BRANCH_GEU: branch_condition_met = !branch_less;
             default:    branch_condition_met = 1'b0;
         endcase
     end
@@ -129,15 +134,24 @@ module execute_stage (
     // Next PC.
     assign o_pc_plus4 = i_pc + 32'd4;
     assign pc_relative_target = i_pc + i_imm_value;
-    assign jalr_target = {o_alu_result[31:1], 1'b0}; // JALR clears bit 0.
-    assign branch_or_jump_taken = branch_taken || i_is_jal || i_is_jalr;
+    assign address_sum = i_rs1_rdata + i_imm_value;
+    assign jalr_target = {address_sum[31:1], 1'b0};
+    assign relative_taken = branch_taken || i_is_jal;
+    assign branch_or_jump_taken = relative_taken || i_is_jalr;
+
+    // Compare candidate targets in parallel. Branch direction selects only
+    // the mismatch bit, so it does not wait on a wide next-PC mux.
+    assign sequential_mismatch = i_predicted_next_pc != o_pc_plus4;
+    assign relative_mismatch = i_predicted_next_pc != pc_relative_target;
+    assign indirect_mismatch = i_predicted_next_pc != jalr_target;
+    assign o_prediction_wrong = i_is_jalr ? indirect_mismatch :
+                                relative_taken ? relative_mismatch : sequential_mismatch;
 
     // Use the first control that is high. Otherwise continue at PC + 4.
     always @(*) begin
         case (1'b1)
             i_is_jalr:    o_next_pc = jalr_target;
-            i_is_jal:     o_next_pc = pc_relative_target;
-            branch_taken: o_next_pc = pc_relative_target;
+            relative_taken: o_next_pc = pc_relative_target;
             default:      o_next_pc = o_pc_plus4;
         endcase
     end
@@ -148,8 +162,8 @@ module execute_stage (
     always @(*) begin
         case (funct3)
             ACCESS_HALFWORD,
-            ACCESS_HALFWORD_UNSIGNED: data_address_misaligned = o_alu_result[0];
-            ACCESS_WORD:              data_address_misaligned = (o_alu_result[1:0] != 2'b00);
+            ACCESS_HALFWORD_UNSIGNED: data_address_misaligned = address_sum[0];
+            ACCESS_WORD:              data_address_misaligned = (address_sum[1:0] != 2'b00);
             default:                  data_address_misaligned = 1'b0;
         endcase
     end
@@ -157,7 +171,8 @@ module execute_stage (
     assign pc_misaligned = (i_pc[1:0] != 2'b00);
 
     // Only check the target if the branch or jump is taken.
-    assign target_misaligned = branch_or_jump_taken && (o_next_pc[1:0] != 2'b00);
+    assign target_misaligned = i_is_jalr ? jalr_target[1] :
+        (relative_taken && (pc_relative_target[1:0] != 2'b00));
     assign o_trap = i_illegal_inst || memory_fault || pc_misaligned || target_misaligned;
     assign o_halt = (i_inst == EBREAK_INST);
 

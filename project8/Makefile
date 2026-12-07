@@ -3,6 +3,11 @@ VVP ?= vvp
 PYTHON ?= python3
 ECE552 ?= ece552
 YOSYS ?= yosys
+NEXTPNR ?= nextpnr-ecp5
+NEXTPNR_FLAGS ?=
+TIMING_FREQ ?= 100
+TIMING_SEED ?= 1
+ECP5_SPEED ?= 8
 BUILD_DIR ?= build
 RISCV_PREFIX ?= riscv64-unknown-elf-
 
@@ -10,7 +15,7 @@ RISCV_PREFIX ?= riscv64-unknown-elf-
 RTL := $(shell cat rtl/files.f)
 CACHE_RTL := rtl/cache.v
 
-.PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi predictor-test optimization-test advanced-cache-test four-feature-test alu-test area-stat
+.PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi predictor-test optimization-test advanced-cache-test four-feature-test alu-test area-stat timing
 
 compile: $(BUILD_DIR)/hart_tb
 
@@ -69,3 +74,13 @@ alu-test:
 
 area-stat:
 	$(PYTHON) tb/run_area_synthesis.py --yosys "$(YOSYS)" --output $(BUILD_DIR)/area_synthesis.json
+
+$(BUILD_DIR)/hart-ecp5.json: $(RTL) rtl/files.f Makefile | $(BUILD_DIR)
+	$(YOSYS) -Q -q -l $(BUILD_DIR)/hart-ecp5-synth.log -p 'read_verilog -sv $(RTL); synth_ecp5 -top hart -json $@'
+
+# Core-only place and route for comparing RTL, without board I/O constraints.
+timing: $(BUILD_DIR)/hart-ecp5.json
+	$(NEXTPNR) --85k --package CABGA381 --speed $(ECP5_SPEED) --out-of-context \
+		--freq $(TIMING_FREQ) --seed $(TIMING_SEED) --json $< --timing-allow-fail \
+		--report $(BUILD_DIR)/timing-$(TIMING_SEED).json -l $(BUILD_DIR)/timing-$(TIMING_SEED).log \
+		$(NEXTPNR_FLAGS)

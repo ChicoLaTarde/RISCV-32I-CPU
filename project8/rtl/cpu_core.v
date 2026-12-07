@@ -52,7 +52,7 @@ module cpu_core #(
     // Fetch signals.
     wire [31:0] predicted_next_pc, f_predicted_next_pc, d_predicted_next_pc, x_predicted_next_pc;
     wire [9:0] prediction_index, f_prediction_index, d_prediction_index, x_prediction_index;
-    wire x_mispredict;
+    wire x_mispredict, x_prediction_wrong;
     wire f_valid;
     wire [31:0] f_pc;
     wire [31:0] f_inst;
@@ -82,7 +82,7 @@ module cpu_core #(
     wire x_reg_wen, x_mem_ren, x_mem_wen;
     wire x_is_branch, x_is_jal, x_is_jalr, x_illegal_inst;
     wire [31:0] x_alu_result, x_pc_plus4, x_next_pc;
-    wire x_trap, x_halt, x_redirect;
+    wire x_trap, x_halt, fetch_redirect;
     wire [31:0] x_rs1_fwd, x_rs2_fwd;
 
     // Memory signals.
@@ -132,7 +132,7 @@ module cpu_core #(
     // Compare the saved prediction with the actual successor for every instruction.
     // This also recovers from stale BTB predictions for non-control instructions.
     assign x_mispredict = PREDICT_EN ?
-        (x_valid && !x_trap && !x_halt && (x_predicted_next_pc != x_next_pc)) :
+        (x_valid && !x_trap && !x_halt && x_prediction_wrong) :
         x_redirect_request;
     branch_predictor #(.ENABLE(PREDICT_EN), .HYBRID_EN(HYBRID_EN), .RAS_EN(HYBRID_EN)) predictor (
         .i_clk(i_clk), .i_rst(i_rst), .i_lookup_pc(f_imem_addr),
@@ -152,10 +152,10 @@ module cpu_core #(
         .i_d_valid(d_valid), .i_d_uses_rs1(d_uses_rs1), .i_d_uses_rs2(d_uses_rs2),
         .i_d_rs1_raddr(d_rs1_raddr), .i_d_rs2_raddr(d_rs2_raddr),
         .i_x_valid(x_valid), .i_x_reg_wen(x_reg_wen), .i_x_mem_ren(x_mem_ren),
-        .i_x_trap(x_trap), .i_x_halt(x_halt), .i_x_rd_waddr(x_rd_waddr),
+        .i_x_rd_waddr(x_rd_waddr),
         .i_x_stop(x_stop_request), .i_x_redirect(x_mispredict),
         .o_stall_decode(stall_decode), .o_stall_front(stall_front),
-        .o_stop_fetch(stop_fetch), .o_redirect(x_redirect),
+        .o_stop_fetch(stop_fetch), .o_redirect_fetch(fetch_redirect),
         .o_flush_fd(flush_fetch_decode), .o_flush_dx(flush_decode_execute)
     );
 
@@ -172,8 +172,8 @@ module cpu_core #(
         .i_rst(i_rst),
         .i_stall(stall_front),
         .i_stop(stop_fetch),
-        .i_redirect(x_redirect),
-        .i_redirect_pc(x_next_pc),
+        .i_redirect(fetch_redirect),
+        .i_redirect_pc(m_next_pc),
         .i_imem_rdata(f_imem_rdata),
         .i_imem_ready(f_imem_ready),
         .i_imem_valid(f_imem_valid),
@@ -314,6 +314,7 @@ module cpu_core #(
         .i_valid(x_valid),
         .i_inst(x_inst),
         .i_pc(x_pc),
+        .i_predicted_next_pc(x_predicted_next_pc),
         .i_rs1_rdata(x_rs1_fwd),
         .i_rs2_rdata(x_rs2_fwd),
         .i_imm_value(x_imm_value),
@@ -334,6 +335,7 @@ module cpu_core #(
         .o_next_pc(x_next_pc),
         .o_trap(x_trap),
         .o_halt(x_halt),
+        .o_prediction_wrong(x_prediction_wrong),
         .o_stop(x_stop_request),
         .o_redirect(x_redirect_request)
     );

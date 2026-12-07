@@ -74,9 +74,11 @@ module dx_register (
     localparam [1:0] WB_ALU = 2'b00;
 
     always @(posedge i_clk) begin
-        // Reset/flush has priority over stall.
-        if (i_rst || i_flush) begin
-            o_valid        <= 1'b0;
+        // A flush discards the instruction by clearing its valid bit.
+        if (i_rst || i_flush) o_valid <= 1'b0;
+        else if (!i_stall) o_valid <= i_valid;
+
+        if (i_rst) begin
             o_inst         <= NOP_INST;
             o_pc           <= 32'b0;
             o_predicted_next_pc <= 32'b0;
@@ -105,7 +107,6 @@ module dx_register (
             o_reg_wen      <= 1'b0;
         end else if (!i_stall) begin
             // Save all fields for the next stage.
-            o_valid        <= i_valid;
             o_inst         <= i_inst;
             o_pc           <= i_pc;
             o_predicted_next_pc <= i_predicted_next_pc;

@@ -1,5 +1,43 @@
 # Project 8 optimization progress and CPI comparison
 
+## Local ECP5 timing comparison
+
+Both revisions were routed out of context on an ECP5-85k, speed grade 8, with
+Yosys 0.71+211 and nextpnr 0.11.1-146. The timing constraint was 100 MHz and the
+runs used seeds 1, 2, and 3. The baseline is commit `48ffd96`.
+
+| Revision | Routed Fmax by seed (MHz) | Median Fmax | Median period | Local sort CPI | ECP5 logic cells |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Baseline | 44.71, 43.71, 43.51 | 43.71 MHz | 22.88 ns | 1.2753 | 18,027 |
+| Registered fetch redirect and parallel branch logic | 57.95, 60.91, 56.76 | 57.95 MHz | 17.25 ns | 1.3109 | 18,591 |
+
+The baseline's longest paths ran from Writeback forwarding through Execute
+branch resolution to the Fetch buffer or instruction-cache prefetch logic.
+After the change, all three seeds reported a longest path from the Memory
+stage address register through the data-cache lookup and load result selection
+to the Writeback result register. On the median seed, 14.27 ns of its 17.25 ns
+came from routing.
+
+Execute now compares forwarded branch operands directly and checks the saved
+prediction against possible next PCs in parallel. A misprediction clears the
+younger stages' valid bits immediately. Fetch applies the registered redirect
+the following cycle using the corrected PC already saved in XM. Local sort
+rose from 2,441 to 2,509 cycles. Combining the measured CPI and median Fmax
+gives 29% higher estimated sort throughput.
+
+A separate experiment registered the data-cache load response. It routed at
+54.27 MHz on seed 1 and raised local sort CPI to 1.5084. Its longest path
+moved to the instruction-cache write enable.
+
+Run `make -C project8 timing TIMING_SEED=1` with Yosys and nextpnr-ecp5 on the
+PATH. Each run writes `build/timing-<seed>.log` and the corresponding JSON
+report. Hidden CPI, Gradescope Fmax, and ASIC area for the timing revision
+require a separate run.
+
+With the same optimized RTL and seeds, `NEXTPNR_FLAGS="--placer-heap-timingweight 30"`
+routed at 59.76, 58.89, and 59.74 MHz. Median Fmax was 59.74 MHz. The clock
+improvement came from placement, so the sort cycle count was still 2,509.
+
 ## Optimization log
 
 Dates below are implementation/measurement dates; separate Git commit dates
