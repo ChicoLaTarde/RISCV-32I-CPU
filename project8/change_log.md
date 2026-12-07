@@ -1,49 +1,36 @@
 # Change log
 
-## Benchmark and timing results
+## Timing and benchmark results
 
-Benchmark CPI **1.1116** (reference **1.7998**), cache capacity within limit,
-median Fmax **46.53 MHz**, and Sky130 area **1.2859 mm²**. Median Fmax improved
-by 7.6% over the previous run at the same CPI.
-[Timing measurements and seed results](CPI_COMPARISON.md#benchmark-and-timing-results)
+Median Fmax reached **46.53 MHz** on a Lattice ECP5-85k using Yosys and
+nextpnr-ecp5. Benchmark CPI was **1.1116**, cache capacity was within limit,
+and Yosys reported **1.2859 mm²** with the Sky130 HD typical-corner library.
+Median Fmax increased **7.6%** from the previous run at the same CPI.
+[Measurements and seed results](CPI_COMPARISON.md#benchmark-frequency-and-area)
 
-## 2026-12-06 — explicit RTL
+## Pipeline and cache timing
 
-| Changed | How |
-| --- | --- |
-| All production RTL | Remove generation constructs and procedural loops. |
-| Cache/RF | Explicit banks, rank cells, resets, and wiring. |
-| Predictor | Two bit planes; one-hot masked counter updates. |
-| Adapters | Constant selection removes inactive cache hardware. |
+- Registered the Fetch redirect while flushing younger stages immediately.
+- Ran the branch comparisons and next-PC checks in parallel.
+- Selected the requested cache word in parallel across sources, keeping
+  whole-line selection for promotions.
+- Captured Fetch response payloads as they arrive and controlled validity
+  separately.
+- Registered branch predictor training feedback to shorten the path from
+  D-cache stall logic into the chooser.
+- Added Execute-stage D-cache read-ahead with forwarding for overlapping RAM
+  reads and writes.
 
-Local CPI is unchanged. Generic cells: **95,085** (92,810 before this style change;
-120,520 before area work). Details: [results](no_generate_results.json).
+## Cache and area work
 
-## 2026-12-06 — cache simplification
+- Split the cache controller into main array, victim buffer, prefetcher, and
+  write queue modules.
+- Banked the cache RAM, compacted tags, and reused the merged store word.
+- Shared the ALU shifter and add/subtract datapath.
+- Used explicit cache-way and rank instances and bit-plane predictor counters.
 
-| Simplified | How |
-| --- | --- |
-| Controller | 420 → 216 lines; three named states. |
-| Structure | Separate array, victim, prefetch, and write-queue modules. |
-| Writes/PLRU | Clear word-write priority; independent per-set PLRU updates. |
-
-Same local cycle counts and features. Generic cells: **95,821 → 92,810 (−3.1%)**.
-Submit all **28** sources in `rtl/files.f`. Details: [results](cache_simplification_results.json).
-
-## 2026-12-06 — area optimization
-
-| Optimized | How |
-| --- | --- |
-| Cache RAM | Bank by way/word; share reads and one write port per bank. |
-| Store merge | Keep the merged word in the existing saved-data register. |
-| Cache tags | Remove redundant set-index bits. |
-| Victim LRU | Select the oldest rank directly. |
-| Predictor | Update independent two-bit counters; omit aligned address bits. |
-| ALU | Share the barrel shifter and add/subtract datapath. |
-
-Local generic cells: **120,520 → 95,821 (−20.5%)**; mux cells: **−39.9%**.
-All regression tests passed; local cycle counts were unchanged.
-
-Pre-change Gradescope: **CPI 1.0935**, **21.23 MHz**, capacity pass, area timed
-out. New RTL needs another Gradescope run for hidden CPI, Fmax, and physical
-area. Generic cells are an area proxy, not mm². Details: [area_results.json](area_results.json).
+The area-focused revision reduced generic Yosys cells from **120,520 to
+95,821**. Splitting the cache reduced the count to **92,810**, and explicit
+RTL brought it to **95,085**. [Measurement details](area_results.json) ·
+[Cache simplification](cache_simplification_results.json) ·
+[Explicit RTL](no_generate_results.json)
