@@ -1,5 +1,12 @@
 # Change log
 
+## Benchmark and timing results
+
+Benchmark CPI **1.1116** (reference **1.7998**), cache capacity within limit,
+median Fmax **46.53 MHz**, and Sky130 area **1.2859 mm²**. Median Fmax improved
+by 7.6% over the previous run at the same CPI.
+[Timing measurements and seed results](CPI_COMPARISON.md#benchmark-and-timing-results)
+
 ## 2026-12-06 — explicit RTL
 
 | Changed | How |

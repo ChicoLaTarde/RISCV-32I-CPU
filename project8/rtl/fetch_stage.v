@@ -73,6 +73,11 @@ module fetch_stage #(
             if (response) begin
                 pending <= 1'b0;
                 discard_response <= 1'b0;
+                // Only the valid bit needs the stall and redirect checks.
+                buffered_pc <= pending ? pending_pc : request_pc;
+                buffered_inst <= i_imem_rdata;
+                buffered_next_pc <= pending ? pending_next_pc : i_predicted_next_pc;
+                buffered_index <= pending ? pending_index : i_prediction_index;
             end
             if (i_stop || i_redirect) begin
                 buffered <= 1'b0;
@@ -82,10 +87,6 @@ module fetch_stage #(
                     buffered <= 1'b0;
                 if (response && !discard_response && i_stall) begin
                     buffered <= 1'b1;
-                    buffered_pc <= pending ? pending_pc : request_pc;
-                    buffered_inst <= i_imem_rdata;
-                    buffered_next_pc <= pending ? pending_next_pc : i_predicted_next_pc;
-                    buffered_index <= pending ? pending_index : i_prediction_index;
                 end
             end
         end

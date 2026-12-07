@@ -54,6 +54,10 @@ module cpu_core #(
     wire [31:0] predicted_next_pc, f_predicted_next_pc, d_predicted_next_pc, x_predicted_next_pc;
     wire [9:0] prediction_index, f_prediction_index, d_prediction_index, x_prediction_index;
     wire x_mispredict, x_prediction_wrong;
+    reg predictor_update, predictor_control, predictor_branch;
+    reg predictor_taken, predictor_call, predictor_return;
+    reg [9:0] predictor_update_index;
+    reg [31:0] predictor_target;
     wire f_valid;
     wire [31:0] f_pc;
     wire [31:0] f_inst;
@@ -140,17 +144,26 @@ module cpu_core #(
     assign x_mispredict = PREDICT_EN ?
         (x_valid && !x_trap && !x_halt && x_prediction_wrong) :
         x_redirect_request;
+    // Stage resolved feedback alongside XM. Only the valid bit is needed
+    // after reset; a stalled Execute instruction cannot train twice.
+    always @(posedge i_clk) begin
+        predictor_update <= !i_rst && x_valid && !stall_memory && !x_trap && !x_halt;
+        predictor_control <= x_is_branch || x_is_jal || x_is_jalr;
+        predictor_branch <= x_is_branch;
+        predictor_taken <= x_redirect_request;
+        predictor_call <= (x_is_jal || x_is_jalr) && ((x_rd_waddr == 1) || (x_rd_waddr == 5));
+        predictor_return <= x_is_jalr && ((x_rs1_raddr == 1) || (x_rs1_raddr == 5)) &&
+                            (x_rs1_raddr != x_rd_waddr);
+        predictor_update_index <= x_prediction_index;
+        predictor_target <= x_is_jalr ? x_next_pc : x_pc + x_imm_value;
+    end
+
     branch_predictor #(.ENABLE(PREDICT_EN), .HYBRID_EN(HYBRID_EN), .RAS_EN(HYBRID_EN)) predictor (
         .i_clk(i_clk), .i_rst(i_rst), .i_lookup_pc(f_imem_addr),
         .o_next_pc(predicted_next_pc), .o_index(prediction_index),
-        .i_update(x_valid && !stall_memory && !x_trap && !x_halt),
-        .i_pc(x_pc), .i_index(x_prediction_index),
-        .i_control(x_is_branch || x_is_jal || x_is_jalr), .i_branch(x_is_branch),
-        .i_taken(x_redirect_request),
-        .i_call((x_is_jal || x_is_jalr) && ((x_rd_waddr == 1) || (x_rd_waddr == 5))),
-        .i_return(x_is_jalr && ((x_rs1_raddr == 1) || (x_rs1_raddr == 5)) &&
-                  (x_rs1_raddr != x_rd_waddr)),
-        .i_target(x_is_jalr ? x_next_pc : x_pc + x_imm_value)
+        .i_update(predictor_update), .i_pc(m_pc), .i_index(predictor_update_index),
+        .i_control(predictor_control), .i_branch(predictor_branch), .i_taken(predictor_taken),
+        .i_call(predictor_call), .i_return(predictor_return), .i_target(predictor_target)
     );
 
     pipeline_controller control (

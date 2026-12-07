@@ -13,7 +13,7 @@ module hart #(
     parameter PREFETCH_EN = 1,
     parameter ASSOC_EN = 1,
     parameter VICTIM_LRU_EN = 1,
-    parameter DCACHE_READ_AHEAD = 0
+    parameter DCACHE_READ_AHEAD = 1
 ) (
     input wire i_clk,
     input wire i_rst,

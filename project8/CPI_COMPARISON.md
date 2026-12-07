@@ -1,5 +1,19 @@
 # Project 8 optimization progress and CPI comparison
 
+## Benchmark and timing results
+
+| Metric | Result |
+| --- | --- |
+| Benchmark CPI | **1.1116** (reference **1.7998**) |
+| Cache capacity | Within limit |
+| Fmax | **46.53 MHz** median (ECP5-85k, nextpnr) |
+| Fmax runs | 46.56, 46.88, 45.44, 46.43, 46.53 MHz |
+| Area | **1.2859 mm²** (Yosys, Sky130 HD typical corner) |
+
+Compared with the previous run, median Fmax rose from 43.25 to
+46.53 MHz (+7.6%) at the same benchmark CPI. Area increased from 1.2788 to
+1.2859 mm².
+
 ## Execute-stage data-cache read-ahead
 
 Gradescope measured both parameter settings on ECP5-85k. Disabling
