@@ -41,6 +41,7 @@ module instruction_memory_adapter #(
 
     // Constant parameter selection lets synthesis remove the unused instance.
     cache_advanced #(.WAYS(ASSOC_EN ? 4 : 2), .PREFETCH_EN(PREFETCH_EN), .VICTIM_EN(0)) instruction_cache (
+        .i_read_set(5'b0),
         .i_clk(i_clk), .i_rst(i_rst), .i_quiesce(USE_ADVANCED && i_quiesce), .o_idle(),
         .i_mem_ready(USE_ADVANCED && i_mem_ready), .i_mem_valid(USE_ADVANCED && i_mem_valid),
         .i_mem_rdata(i_mem_rdata), .o_mem_addr(advanced_addr), .o_mem_ren(advanced_ren),

@@ -12,7 +12,8 @@ module hart #(
     parameter CACHE_UPGRADE = 1,
     parameter PREFETCH_EN = 1,
     parameter ASSOC_EN = 1,
-    parameter VICTIM_LRU_EN = 1
+    parameter VICTIM_LRU_EN = 1,
+    parameter DCACHE_READ_AHEAD = 0
 ) (
     input wire i_clk,
     input wire i_rst,
@@ -55,6 +56,7 @@ module hart #(
     wire core_imem_ren, core_imem_ready, core_imem_valid;
     wire [31:0] core_dmem_addr, core_dmem_wdata, core_dmem_rdata;
     wire [3:0] core_dmem_mask;
+    wire [4:0] core_dmem_execute_set;
     wire core_dmem_ren, core_dmem_wen, core_dmem_stall, core_dmem_drain;
 
     cpu_core #(.RESET_ADDR(RESET_ADDR), .PREDICT_EN(PREDICT_EN), .HYBRID_EN(HYBRID_EN)) core (
@@ -70,6 +72,7 @@ module hart #(
         .o_dmem_wen(core_dmem_wen),
         .o_dmem_wdata(core_dmem_wdata),
         .o_dmem_mask(core_dmem_mask),
+        .o_dmem_execute_set(core_dmem_execute_set),
         .i_dmem_rdata(core_dmem_rdata),
         .o_retire_valid(o_retire_valid),
         .o_retire_inst(o_retire_inst),
@@ -108,9 +111,10 @@ module hart #(
 
     data_memory_adapter #(.CACHE_EN(CACHE_EN), .VICTIM_EN(VICTIM_EN),
         .CACHE_UPGRADE(CACHE_UPGRADE), .PREFETCH_EN(PREFETCH_EN), .ASSOC_EN(ASSOC_EN),
-        .VICTIM_LRU_EN(VICTIM_LRU_EN)) data_memory (
+        .VICTIM_LRU_EN(VICTIM_LRU_EN), .READ_AHEAD(DCACHE_READ_AHEAD)) data_memory (
         .i_clk(i_clk), .i_rst(i_rst),
         .i_req_addr(core_dmem_addr), .i_req_ren(core_dmem_ren),
+        .i_execute_set(core_dmem_execute_set),
         .i_req_wen(core_dmem_wen), .i_req_mask(core_dmem_mask),
         .i_req_wdata(core_dmem_wdata), .i_drain(core_dmem_drain),
         .o_stall(core_dmem_stall), .o_res_rdata(core_dmem_rdata),

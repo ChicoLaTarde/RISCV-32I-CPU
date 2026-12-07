@@ -1,5 +1,49 @@
 # Project 8 optimization progress and CPI comparison
 
+## Execute-stage data-cache read-ahead
+
+Gradescope measured both parameter settings on ECP5-85k. Disabling
+read-ahead gave higher Fmax and lower benchmark CPI, so it is the default.
+
+| Read-ahead | Benchmark CPI | Median Fmax | Sky130 area |
+| --- | ---: | ---: | ---: |
+| [Disabled](https://www.gradescope.com/courses/1354597/assignments/8407771/submissions/454331274?view=results) | 1.1043 | 43.41 MHz | 1.2619 mm² |
+| [Enabled](https://www.gradescope.com/courses/1354597/assignments/8407771/submissions/454511224?view=results) | 1.1116 | 43.25 MHz | 1.2788 mm² |
+
+Set `DCACHE_READ_AHEAD=1` to use the synchronous data banks in the advanced
+D-cache. Execute computes the set index from the low address bits. The banks
+sample that index at the same edge as XM. On a main-array hit, Memory selects
+the requested word from the matching way in the existing cycle. The array
+forwards just-written words on a same-set read/write collision. Victim and
+prefetch hits promote their lines and return the saved word in the next cycle.
+Refills also save the requested word so the RAM address can keep following
+Execute while Memory is stalled.
+
+```sh
+make -C project8 test test-official cpi lint check DCACHE_READ_AHEAD=1
+make -C project8 timing DCACHE_READ_AHEAD=1 TIMING_FREQ=300 TIMING_SEED=1
+```
+
+The read-ahead mode passed 2,226 pipeline runs covering both associativities and
+all 25 official programs. Local sort took 2,509 cycles for 1,914 instructions
+(CPI 1.3109). The ECP5 netlist used 19 block RAMs, including 16 for the D-cache
+data banks. The forwarding buffer holds one 16-byte line and supplies only the
+current RAM response.
+
+Local ECP5-85k speed grade 8, out of context, with the 300 MHz constraint:
+
+| Read-ahead | Seed 1 | Seed 2 | Seed 3 | Median | Median period |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Disabled | 54.32 MHz | 52.05 MHz | 50.43 MHz | 52.05 MHz | 19.21 ns |
+| Enabled | 57.64 MHz | 55.32 MHz | 56.79 MHz | 56.79 MHz | 17.61 ns |
+
+Median Fmax increased 9.1%. The read-ahead runs missed the 3.33 ns target. The
+median seed's critical path ran from the Memory-stage address through D-cache
+line selection and back to a block-RAM write input. Additional staging of
+store hits or victim-line promotions gave lower throughput in the seed 1
+trials. Read-ahead is opt-in because it uses 16 additional block RAMs and the
+300 MHz target remains unmet.
+
 ## Local ECP5 timing comparison
 
 Both revisions were routed out of context on an ECP5-85k, speed grade 8, with

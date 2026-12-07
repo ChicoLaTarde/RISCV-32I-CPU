@@ -15,7 +15,8 @@ module multicycle_tb #(
     parameter CACHE_UPGRADE = 1,
     parameter PREFETCH_EN = 1,
     parameter ASSOC_EN = 1,
-    parameter VICTIM_LRU_EN = 1
+    parameter VICTIM_LRU_EN = 1,
+    parameter DCACHE_READ_AHEAD = 0
 );
     reg clk = 0;
     reg rst = 1;
@@ -85,7 +86,7 @@ module multicycle_tb #(
 
     hart #(.RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN), .PREDICT_EN(PREDICT_EN), .VICTIM_EN(VICTIM_EN),
         .HYBRID_EN(HYBRID_EN), .CACHE_UPGRADE(CACHE_UPGRADE), .PREFETCH_EN(PREFETCH_EN),
-        .ASSOC_EN(ASSOC_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN)) dut (
+        .ASSOC_EN(ASSOC_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN), .DCACHE_READ_AHEAD(DCACHE_READ_AHEAD)) dut (
         .i_clk(clk), .i_rst(rst),
         .i_imem_ready(imem_ready), .o_imem_raddr(imem_addr), .o_imem_ren(imem_ren),
         .i_imem_valid(imem_valid), .i_imem_rdata(imem_data),

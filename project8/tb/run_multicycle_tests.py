@@ -23,7 +23,7 @@ def run(command):
     return result.stdout
 
 
-def cases():
+def cases(read_ahead=False):
     yield from model.cases()
     yield 'wb-operand-survives-stall', [model.ri(1, 0, 7), model.ri(2, 0, 0, 2, 3),
                                        model.rr(3, 1, 1), model.HALT], 0, 0
@@ -45,6 +45,15 @@ def cases():
     yield 'cache-warm-load-forwarding', [model.ri(1, 0, 93), model.store(1, 0),
             model.ri(2, 0, 0, 2, 3), model.rr(3, 2, 2), model.store(3, 0, 4),
             model.ri(4, 0, 4, 2, 3), model.rr(5, 4, 3), model.HALT], 0, 0
+    if read_ahead:
+        # Warm both sets, then put adjacent stores and loads in a hot loop.
+        yield 'read-ahead-same-set-collisions', [
+            model.ri(1, 0, 0x100), model.ri(2, 0, 0x123),
+            model.ri(3, 0, 4), model.store(2, 0), model.store(2, 1),
+            model.store(2, 1, 1, 0), model.ri(4, 1, 0, 2, 3),
+            model.store(4, 0, 2, 1), model.ri(5, 0, 0, 2, 3),
+            model.rr(2, 4, 5), model.ri(3, 3, -1),
+            model.branch(3, 0, -24, 1), model.HALT], 0, 0
     redirect = [model.ri(1, 0, 1), model.NOP, model.ri(2, 0, 0, 2, 3),
                 model.branch(1, 1, 52), model.store(1, 0), 0xFFFFFFFF]
     redirect += [model.NOP] * (16-len(redirect))
@@ -104,18 +113,24 @@ def check_memory(traces, accesses, observed):
 def main():
     total = retired = 0
     sources = RTL_SOURCES
+    read_ahead = int(os.environ.get('P8_DCACHE_READ_AHEAD', '0'))
+    cache_configurations = [(0, 1), (1, 1)]
+    if read_ahead:
+        cache_configurations.append((1, 0))
     with tempfile.TemporaryDirectory(prefix='ece552-multicycle-') as temporary:
         directory = Path(temporary)
-        for cache_enabled, configuration in itertools.product((0, 1), CONFIGURATIONS):
+        for (cache_enabled, assoc), configuration in itertools.product(cache_configurations, CONFIGURATIONS):
             binaries = {}
             count = 0
-            for name, program, reset_address, reset_after in cases():
-                context = 'cache=%d %s %s' % (cache_enabled, configuration, name)
+            for name, program, reset_address, reset_after in cases(read_ahead):
+                context = 'cache=%d ways=%d %s %s' % (cache_enabled, 4 if assoc else 2, configuration, name)
                 if reset_address not in binaries:
                     binary = directory / ('simulation-%d-%s-%d' % (cache_enabled, '-'.join(map(str, configuration)), reset_address))
                     parameters = dict(zip(('I_LATENCY', 'I_INTERVAL', 'D_LATENCY', 'D_INTERVAL'), configuration))
                     parameters['RESET_ADDR'] = reset_address
                     parameters['CACHE_EN'] = cache_enabled
+                    parameters['ASSOC_EN'] = assoc
+                    parameters['DCACHE_READ_AHEAD'] = read_ahead
                     run(['iverilog', '-g2012', '-s', 'multicycle_tb', '-o', binary,
                          *['-Pmulticycle_tb.%s=%d' % pair for pair in parameters.items()],
                          *sources, ROOT / 'tb/tb_memory.v', ROOT / 'tb/multicycle_tb.sv'])
@@ -180,8 +195,8 @@ def main():
                 total += 1
                 count += 1
                 retired += len(actual)
-            print('PASS: cache=%d latencies/intervals %s: %d programs' %
-                  (cache_enabled, configuration, count), flush=True)
+            print('PASS: cache=%d ways=%d latencies/intervals %s: %d programs' %
+                  (cache_enabled, 4 if assoc else 2, configuration, count), flush=True)
     print('PASS: %d runs, %d retired instructions; requests and retirement matched the reference' % (total, retired))
 
 

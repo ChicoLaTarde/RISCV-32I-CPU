@@ -66,6 +66,7 @@ module cache_regression_tb #(
         .o_mem_addr(mem_addr), .o_mem_ren(mem_ren), .o_mem_wen(mem_wen),
         .o_mem_wdata(mem_wdata), .i_mem_rdata(mem_rdata), .i_mem_valid(mem_valid),
         .o_busy(busy), .i_req_addr(req_addr), .i_req_ren(req_ren), .i_req_wen(req_wen),
+        .i_read_set(5'b0),
         .i_req_mask(req_mask), .i_req_wdata(req_wdata), .o_res_rdata(res_rdata)
     );
             assign background_active = dut.pf_active;

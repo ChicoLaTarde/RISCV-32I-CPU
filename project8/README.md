@@ -174,6 +174,11 @@ that project directory when testing a copy outside this repository.
 | `ASSOC_EN` | 1 | Four ways; 0 selects two ways at the same capacity |
 | `VICTIM_EN` | 1 | Enable D-cache victim retention |
 | `VICTIM_LRU_EN` | 1 | Eleven-line LRU variant; 0 selects eight-line round-robin |
+| `DCACHE_READ_AHEAD` | 0 | Use Execute-stage set indexing and synchronous advanced D-cache data banks |
+
+See [the read-ahead timing comparison](CPI_COMPARISON.md#execute-stage-data-cache-read-ahead)
+for the 300 MHz constraint results and the command to enable this mode in simulation
+and synthesis.
 
 `HYBRID_EN=0, CACHE_UPGRADE=0` reproduces the previous P8 revision, including
 its gshare predictor and eight-line victim buffer. That setting reproduces all

@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 module hart_tb #(
-    parameter DEBUG = 0
+    parameter DEBUG = 0,
+    parameter DCACHE_READ_AHEAD = 0
 ) ();
     // Synchronous active-high reset.
     reg         clk, rst;
@@ -65,7 +66,8 @@ module hart_tb #(
     );
 
     hart #(
-        .RESET_ADDR (32'h0)
+        .RESET_ADDR (32'h0),
+        .DCACHE_READ_AHEAD (DCACHE_READ_AHEAD)
     ) dut (
         .i_clk        (clk),
         .i_rst        (rst),

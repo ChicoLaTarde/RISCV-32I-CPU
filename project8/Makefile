@@ -8,28 +8,33 @@ NEXTPNR_FLAGS ?=
 TIMING_FREQ ?= 100
 TIMING_SEED ?= 1
 ECP5_SPEED ?= 8
+DCACHE_READ_AHEAD ?= 0
 BUILD_DIR ?= build
 RISCV_PREFIX ?= riscv64-unknown-elf-
 
 # Canonical production source list, shared with regression and CPI runners.
 RTL := $(shell cat rtl/files.f)
 CACHE_RTL := rtl/cache.v
+READ_AHEAD_SUFFIX := $(if $(filter 1,$(DCACHE_READ_AHEAD)),-read-ahead)
+HART_TB := $(BUILD_DIR)/hart_tb$(READ_AHEAD_SUFFIX)
+TIMING_NETLIST := $(BUILD_DIR)/hart-ecp5$(READ_AHEAD_SUFFIX).json
+TIMING_REPORT := $(BUILD_DIR)/timing$(READ_AHEAD_SUFFIX)-$(TIMING_SEED)
 
 .PHONY: compile lint test test-official assemble check cache-compile cache-test cache-check cpi predictor-test optimization-test advanced-cache-test four-feature-test alu-test area-stat timing
 
-compile: $(BUILD_DIR)/hart_tb
+compile: $(HART_TB)
 
 $(BUILD_DIR):
 	mkdir -p $@
 
-$(BUILD_DIR)/hart_tb: $(RTL) rtl/files.f tb/tb_memory.v tb/tb.v | $(BUILD_DIR)
-	$(IVERILOG) -g2012 -s hart_tb -o $@ $(RTL) tb/tb_memory.v tb/tb.v
+$(HART_TB): $(RTL) rtl/files.f tb/tb_memory.v tb/tb.v Makefile | $(BUILD_DIR)
+	$(IVERILOG) -g2012 -s hart_tb -Phart_tb.DCACHE_READ_AHEAD=$(DCACHE_READ_AHEAD) -o $@ $(RTL) tb/tb_memory.v tb/tb.v
 
 test:
-	$(PYTHON) tb/run_multicycle_tests.py
+	P8_DCACHE_READ_AHEAD=$(DCACHE_READ_AHEAD) $(PYTHON) tb/run_multicycle_tests.py
 
-test-official: $(BUILD_DIR)/hart_tb
-	$(PYTHON) tb/run_official_tests.py $(BUILD_DIR)/hart_tb
+test-official: $(HART_TB)
+	$(PYTHON) tb/run_official_tests.py $(HART_TB)
 
 assemble:
 	$(PYTHON) tb/assemble_tests.py "$(RISCV_PREFIX)"
@@ -38,7 +43,8 @@ check:
 	$(ECE552) validate -w $(RTL)
 
 lint: $(RTL) rtl/files.f | $(BUILD_DIR)
-	$(IVERILOG) -g2012 -Wall -s hart -o $(BUILD_DIR)/hart-lint -f rtl/files.f
+	$(IVERILOG) -g2012 -Wall -s hart -Phart.DCACHE_READ_AHEAD=$(DCACHE_READ_AHEAD) \
+		-o $(BUILD_DIR)/hart-lint$(READ_AHEAD_SUFFIX) -f rtl/files.f
 
 cache-compile: $(BUILD_DIR)/cache_tb
 
@@ -51,8 +57,8 @@ cache-test: $(BUILD_DIR)/cache_tb
 cache-check:
 	$(ECE552) validate -w $(CACHE_RTL)
 
-cpi: $(BUILD_DIR)/hart_tb
-	$(PYTHON) tb/compare_cpi.py $(BUILD_DIR)/hart_tb --output $(BUILD_DIR)/cpi.json
+cpi: $(HART_TB)
+	$(PYTHON) tb/compare_cpi.py $(HART_TB) --output $(BUILD_DIR)/cpi$(READ_AHEAD_SUFFIX).json
 
 predictor-test: | $(BUILD_DIR)
 	$(IVERILOG) -g2012 -s branch_predictor_tb -o $(BUILD_DIR)/branch_predictor_tb rtl/branch_predictor.v tb/branch_predictor_tb.sv
@@ -75,12 +81,13 @@ alu-test:
 area-stat:
 	$(PYTHON) tb/run_area_synthesis.py --yosys "$(YOSYS)" --output $(BUILD_DIR)/area_synthesis.json
 
-$(BUILD_DIR)/hart-ecp5.json: $(RTL) rtl/files.f Makefile | $(BUILD_DIR)
-	$(YOSYS) -Q -q -l $(BUILD_DIR)/hart-ecp5-synth.log -p 'read_verilog -sv $(RTL); synth_ecp5 -top hart -json $@'
+$(TIMING_NETLIST): $(RTL) rtl/files.f Makefile | $(BUILD_DIR)
+	$(YOSYS) -Q -q -l $(BUILD_DIR)/hart-ecp5$(READ_AHEAD_SUFFIX)-synth.log \
+		-p 'read_verilog -sv $(RTL); $(if $(READ_AHEAD_SUFFIX),hierarchy -top hart -chparam DCACHE_READ_AHEAD 1; setattr -set ram_style "block" -set no_rw_check 1 m:sync_lines;) synth_ecp5 -top hart -json $@'
 
 # Core-only place and route for comparing RTL, without board I/O constraints.
-timing: $(BUILD_DIR)/hart-ecp5.json
+timing: $(TIMING_NETLIST)
 	$(NEXTPNR) --85k --package CABGA381 --speed $(ECP5_SPEED) --out-of-context \
 		--freq $(TIMING_FREQ) --seed $(TIMING_SEED) --json $< --timing-allow-fail \
-		--report $(BUILD_DIR)/timing-$(TIMING_SEED).json -l $(BUILD_DIR)/timing-$(TIMING_SEED).log \
+		--report $(TIMING_REPORT).json -l $(TIMING_REPORT).log \
 		$(NEXTPNR_FLAGS)

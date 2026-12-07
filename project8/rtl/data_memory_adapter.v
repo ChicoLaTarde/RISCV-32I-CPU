@@ -9,11 +9,13 @@ module data_memory_adapter #(
     parameter CACHE_UPGRADE = 1,
     parameter PREFETCH_EN = 1,
     parameter ASSOC_EN = 1,
-    parameter VICTIM_LRU_EN = 1
+    parameter VICTIM_LRU_EN = 1,
+    parameter READ_AHEAD = 0
 ) (
     input wire i_clk,
     input wire i_rst,
     input wire [31:0] i_req_addr,
+    input wire [4:0] i_execute_set,
     input wire i_req_ren,
     input wire i_req_wen,
     input wire [3:0] i_req_mask,
@@ -89,12 +91,13 @@ module data_memory_adapter #(
 
     // Select outputs with constants; unused cache hardware is removed by synthesis.
     cache_advanced #(.WAYS(ASSOC_EN ? 4 : 2), .PREFETCH_EN(PREFETCH_EN),
-                     .VICTIM_EN(VICTIM_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN)) data_cache (
+                     .VICTIM_EN(VICTIM_EN), .VICTIM_LRU_EN(VICTIM_LRU_EN), .READ_AHEAD(READ_AHEAD)) data_cache (
         .i_clk(i_clk), .i_rst(i_rst), .i_quiesce(USE_ADVANCED && i_drain), .o_idle(advanced_idle),
         .i_mem_ready(USE_ADVANCED && i_mem_ready), .i_mem_valid(USE_ADVANCED && i_mem_valid),
         .i_mem_rdata(i_mem_rdata), .o_mem_addr(advanced_addr),
         .o_mem_ren(advanced_ren), .o_mem_wen(advanced_wen), .o_mem_wdata(advanced_wdata),
         .o_busy(advanced_busy), .o_res_rdata(advanced_rdata), .i_req_addr(i_req_addr),
+        .i_read_set(i_execute_set),
         .i_req_ren(USE_ADVANCED && i_req_ren && !pending),
         .i_req_wen(USE_ADVANCED && i_req_wen && !pending),
         .i_req_mask(i_req_mask), .i_req_wdata(i_req_wdata)

@@ -10,7 +10,8 @@ module cache_advanced #(
     parameter WAYS = 4,
     parameter PREFETCH_EN = 1,
     parameter VICTIM_EN = 1,
-    parameter VICTIM_LRU_EN = 1
+    parameter VICTIM_LRU_EN = 1,
+    parameter READ_AHEAD = 0
 ) (
     input wire i_clk,
     input wire i_rst,
@@ -25,13 +26,14 @@ module cache_advanced #(
     input wire i_mem_valid,
     output wire o_busy,
     input wire [31:0] i_req_addr,
+    input wire [4:0] i_read_set,
     input wire i_req_ren,
     input wire i_req_wen,
     input wire [3:0] i_req_mask,
     input wire [31:0] i_req_wdata,
     output wire [31:0] o_res_rdata
 );
-    localparam [1:0] LOOKUP = 0, REFILL = 1, WAIT_STORE = 2;
+    localparam [1:0] LOOKUP = 0, REFILL = 1, WAIT_STORE = 2, READ_RESPONSE = 3;
     reg [1:0] state;
     reg [31:0] saved_addr, saved_data;
     reg [3:0] saved_mask;
@@ -40,12 +42,12 @@ module cache_advanced #(
     reg [2:0] sent, received;
 
     wire lookup, request, hit, miss, promote, store_hit;
-    wire main_hit, victim_found, prefetch_found, victim_hit, prefetch_hit;
+    wire main_hit, victim_found, prefetch_found, victim_hit, prefetch_hit, aux_read;
     wire [5:0] hit_slot, replace_slot, write_slot;
     wire [127:0] main_line, evict_line, victim_line, prefetch_line, source_line;
     wire [27:0] evict_key, probe_key;
     wire evict_valid, probe_hit;
-    wire [31:0] source_word, byte_mask, merged_word;
+    wire [31:0] main_word, source_word, byte_mask, merged_word;
     wire [3:0] write_words;
     wire [127:0] write_data;
 
@@ -55,7 +57,7 @@ module cache_advanced #(
     wire [31:0] pf_addr;
     wire [127:0] saved_prefetch_line;
     wire demand_read, demand_response, finish_refill, copy_prefetch, fill_complete;
-    wire [31:0] saved_byte_mask, refill_store_word, prefetched_store_word, pending_word;
+    wire [31:0] saved_byte_mask, refill_store_word, saved_prefetch_word, prefetched_store_word, pending_word;
 
     // LOOKUP: read a hit immediately; otherwise reserve one destination slot.
     assign lookup = state == LOOKUP;
@@ -66,12 +68,24 @@ module cache_advanced #(
     assign miss = lookup && request && !hit;
     assign promote = lookup && request && !main_hit && hit;
     assign store_hit = lookup && i_req_wen && hit && write_space;
-    assign source_line = main_hit ? main_line : victim_hit ? victim_line : prefetch_line;
-    assign source_word = source_line[{i_req_addr[3:2], 5'b0} +: 32];
+    assign aux_read = READ_AHEAD && lookup && i_req_ren && !main_hit && hit;
+    // Select the demand word in parallel with source selection. Only
+    // promotions need the full auxiliary line on the write path.
+    wire [6:0] word_base = {i_req_addr[3:2], 5'b0};
+    assign source_line = victim_hit ? victim_line : prefetch_line;
+    assign source_word =
+        ((READ_AHEAD ? main_word : main_line[word_base +: 32]) & {32{main_hit}}) |
+        (victim_line[word_base +: 32] & {32{victim_hit}}) |
+        (prefetch_line[word_base +: 32] & {32{prefetch_hit}});
     assign byte_mask = {{8{i_req_mask[3]}}, {8{i_req_mask[2]}}, {8{i_req_mask[1]}}, {8{i_req_mask[0]}}};
     assign merged_word = (source_word & ~byte_mask) | (i_req_wdata & byte_mask);
-    assign o_res_rdata = !i_rst && hit ? source_word : 0;
-    assign o_busy = !i_rst && (!lookup || (request && !hit) || (i_req_wen && !write_space));
+    // The synchronous RAM keeps reading the Execute set. A stalled load uses
+    // its saved word on completion, even if the RAM now holds a different set.
+    assign o_res_rdata = i_rst ? 32'b0 :
+        !READ_AHEAD ? (hit ? source_word : 32'b0) :
+        state == READ_RESPONSE ? saved_data : main_hit ? main_word : 32'b0;
+    assign o_busy = !i_rst && (!READ_AHEAD || state != READ_RESPONSE) &&
+        (!lookup || (request && !hit) || (i_req_wen && !write_space) || aux_read);
     assign o_idle = lookup && !pf_active && writes_empty;
     assign write_slot = lookup ? (main_hit ? hit_slot : replace_slot) : saved_slot;
 
@@ -87,9 +101,8 @@ module cache_advanced #(
     // Capture the complete store word once available; no second main-RAM port.
     assign saved_byte_mask = {{8{saved_mask[3]}}, {8{saved_mask[2]}}, {8{saved_mask[1]}}, {8{saved_mask[0]}}};
     assign refill_store_word = (i_mem_rdata & ~saved_byte_mask) | (saved_data & saved_byte_mask);
-    assign prefetched_store_word =
-        (saved_prefetch_line[{saved_addr[3:2], 5'b0} +: 32] & ~saved_byte_mask) |
-        (saved_data & saved_byte_mask);
+    assign saved_prefetch_word = saved_prefetch_line[{saved_addr[3:2], 5'b0} +: 32];
+    assign prefetched_store_word = (saved_prefetch_word & ~saved_byte_mask) | (saved_data & saved_byte_mask);
     assign pending_word = copy_prefetch ? prefetched_store_word :
                           (finish_refill && saved_addr[3:2] == received[1:0]) ? refill_store_word : saved_data;
     assign push_pending = state == WAIT_STORE || fill_complete;
@@ -121,9 +134,9 @@ module cache_advanced #(
         hit_words[3] ? merged_word : promote ? source_line[127:96] :
         copy_prefetch ? saved_prefetch_line[127:96] : i_mem_rdata;
 
-    cache_array #(.WAYS(WAYS)) main_array (
-        .i_clk(i_clk), .i_rst(i_rst), .i_addr(i_req_addr),
-        .o_hit(main_hit), .o_hit_slot(hit_slot), .o_hit_line(main_line),
+    cache_array #(.WAYS(WAYS), .READ_AHEAD(READ_AHEAD)) main_array (
+        .i_clk(i_clk), .i_rst(i_rst), .i_addr(i_req_addr), .i_read_set(i_read_set),
+        .o_hit(main_hit), .o_hit_slot(hit_slot), .o_hit_line(main_line), .o_hit_word(main_word),
         .o_replace_slot(replace_slot), .o_evict_valid(evict_valid),
         .o_evict_key(evict_key), .o_evict_line(evict_line),
         .i_probe_key(probe_key), .o_probe_hit(probe_hit),
@@ -180,14 +193,19 @@ module cache_advanced #(
         end else begin
             case (state)
                 LOOKUP: begin
-                    if (miss || (i_req_wen && !write_space)) begin
+                    if (aux_read) begin
+                        saved_data <= source_word;
+                        state <= READ_RESPONSE;
+                    end else if (miss || (i_req_wen && !write_space)) begin
                         saved_addr <= i_req_addr;
                         saved_mask <= i_req_mask;
                         saved_write <= i_req_wen;
                         saved_slot <= main_hit ? hit_slot : replace_slot;
-                        saved_data <= hit ? merged_word :
-                            (demand_read && i_mem_valid && i_req_addr[3:2] == 0) ?
-                            ((i_mem_rdata & ~byte_mask) | (i_req_wdata & byte_mask)) : i_req_wdata;
+                        if (hit) saved_data <= merged_word;
+                        else if (demand_read && i_mem_valid && i_req_addr[3:2] == 0)
+                            saved_data <= (READ_AHEAD && !i_req_wen) ? i_mem_rdata :
+                                ((i_mem_rdata & ~byte_mask) | (i_req_wdata & byte_mask));
+                        else saved_data <= i_req_wdata;
                         if (miss) begin
                             state <= REFILL;
                             sent <= demand_read ? 1 : 0;
@@ -198,17 +216,23 @@ module cache_advanced #(
                 REFILL: begin
                     if (copy_prefetch) begin
                         if (saved_write) saved_data <= pending_word;
+                        else if (READ_AHEAD) saved_data <= saved_prefetch_word;
                     end else begin
                         if (demand_read) sent <= sent + 1'b1;
                         if (demand_response) begin
                             received <= received + 1'b1;
-                            if (saved_write && saved_addr[3:2] == received[1:0])
-                                saved_data <= refill_store_word;
+                            if (saved_addr[3:2] == received[1:0]) begin
+                                if (saved_write) saved_data <= refill_store_word;
+                                else if (READ_AHEAD) saved_data <= i_mem_rdata;
+                            end
                         end
                     end
-                    if (fill_complete)
-                        state <= (saved_write && !write_space) ? WAIT_STORE : LOOKUP;
+                    if (fill_complete) begin
+                        if (READ_AHEAD && !saved_write) state <= READ_RESPONSE;
+                        else state <= (saved_write && !write_space) ? WAIT_STORE : LOOKUP;
+                    end
                 end
+                READ_RESPONSE: state <= LOOKUP;
                 WAIT_STORE: begin
                     if (write_space) state <= LOOKUP;
                 end

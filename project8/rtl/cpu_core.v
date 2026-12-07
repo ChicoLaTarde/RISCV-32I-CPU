@@ -21,6 +21,7 @@ module cpu_core #(
     output wire o_dmem_wen,
     output wire [31:0] o_dmem_wdata,
     output wire [ 3:0] o_dmem_mask,
+    output wire [4:0] o_dmem_execute_set,
     input wire [31:0] i_dmem_rdata,
     input wire i_dmem_stall,
     // Terminal instructions request draining of older buffered stores.
@@ -84,6 +85,7 @@ module cpu_core #(
     wire [31:0] x_alu_result, x_pc_plus4, x_next_pc;
     wire x_trap, x_halt, fetch_redirect;
     wire [31:0] x_rs1_fwd, x_rs2_fwd;
+    wire [8:0] x_address_low;
 
     // Memory signals.
     wire m_valid;
@@ -126,6 +128,10 @@ module cpu_core #(
     assign o_dmem_wen = m_dmem_wen;
     assign o_dmem_wdata = m_dmem_wdata;
     assign o_dmem_mask = m_dmem_mask;
+    // The cache can start reading the set at the same edge that latches XM.
+    // Only the low address bits are needed to index either associativity.
+    assign x_address_low = x_rs1_fwd[8:0] + x_imm_value[8:0];
+    assign o_dmem_execute_set = x_address_low[8:4];
     assign o_dmem_drain = m_valid && (m_trap || m_halt);
     assign stall_memory = i_dmem_stall;
 
