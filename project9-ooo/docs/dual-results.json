@@ -1,0 +1,2378 @@
+[
+  {
+    "case": "pair-01add",
+    "config": 0,
+    "elapsed_cycles": 2232,
+    "concurrent_retire_cycles": 69,
+    "cores": [
+      {
+        "cycles": 252,
+        "instructions": 121,
+        "cpi": 2.0826446280991737
+      },
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      }
+    ]
+  },
+  {
+    "case": "pair-02addi",
+    "config": 0,
+    "elapsed_cycles": 229,
+    "concurrent_retire_cycles": 65,
+    "cores": [
+      {
+        "cycles": 207,
+        "instructions": 100,
+        "cpi": 2.07
+      },
+      {
+        "cycles": 229,
+        "instructions": 137,
+        "cpi": 1.6715328467153285
+      }
+    ]
+  },
+  {
+    "case": "pair-03and",
+    "config": 0,
+    "elapsed_cycles": 133,
+    "concurrent_retire_cycles": 26,
+    "cores": [
+      {
+        "cycles": 133,
+        "instructions": 62,
+        "cpi": 2.1451612903225805
+      },
+      {
+        "cycles": 120,
+        "instructions": 50,
+        "cpi": 2.4
+      }
+    ]
+  },
+  {
+    "case": "pair-04andi",
+    "config": 0,
+    "elapsed_cycles": 116,
+    "concurrent_retire_cycles": 32,
+    "cores": [
+      {
+        "cycles": 94,
+        "instructions": 43,
+        "cpi": 2.186046511627907
+      },
+      {
+        "cycles": 116,
+        "instructions": 43,
+        "cpi": 2.697674418604651
+      }
+    ]
+  },
+  {
+    "case": "pair-05lui",
+    "config": 0,
+    "elapsed_cycles": 85,
+    "concurrent_retire_cycles": 25,
+    "cores": [
+      {
+        "cycles": 60,
+        "instructions": 25,
+        "cpi": 2.4
+      },
+      {
+        "cycles": 85,
+        "instructions": 38,
+        "cpi": 2.236842105263158
+      }
+    ]
+  },
+  {
+    "case": "pair-06memory",
+    "config": 0,
+    "elapsed_cycles": 134,
+    "concurrent_retire_cycles": 24,
+    "cores": [
+      {
+        "cycles": 118,
+        "instructions": 47,
+        "cpi": 2.5106382978723403
+      },
+      {
+        "cycles": 134,
+        "instructions": 63,
+        "cpi": 2.126984126984127
+      }
+    ]
+  },
+  {
+    "case": "pair-07or",
+    "config": 0,
+    "elapsed_cycles": 237,
+    "concurrent_retire_cycles": 64,
+    "cores": [
+      {
+        "cycles": 135,
+        "instructions": 64,
+        "cpi": 2.109375
+      },
+      {
+        "cycles": 237,
+        "instructions": 114,
+        "cpi": 2.0789473684210527
+      }
+    ]
+  },
+  {
+    "case": "pair-08ori",
+    "config": 0,
+    "elapsed_cycles": 190,
+    "concurrent_retire_cycles": 37,
+    "cores": [
+      {
+        "cycles": 84,
+        "instructions": 37,
+        "cpi": 2.27027027027027
+      },
+      {
+        "cycles": 190,
+        "instructions": 91,
+        "cpi": 2.087912087912088
+      }
+    ]
+  },
+  {
+    "case": "pair-09sll",
+    "config": 0,
+    "elapsed_cycles": 333,
+    "concurrent_retire_cycles": 149,
+    "cores": [
+      {
+        "cycles": 308,
+        "instructions": 149,
+        "cpi": 2.0671140939597317
+      },
+      {
+        "cycles": 333,
+        "instructions": 162,
+        "cpi": 2.0555555555555554
+      }
+    ]
+  },
+  {
+    "case": "pair-10slli",
+    "config": 0,
+    "elapsed_cycles": 213,
+    "concurrent_retire_cycles": 90,
+    "cores": [
+      {
+        "cycles": 189,
+        "instructions": 90,
+        "cpi": 2.1
+      },
+      {
+        "cycles": 213,
+        "instructions": 102,
+        "cpi": 2.088235294117647
+      }
+    ]
+  },
+  {
+    "case": "pair-11slt",
+    "config": 0,
+    "elapsed_cycles": 343,
+    "concurrent_retire_cycles": 116,
+    "cores": [
+      {
+        "cycles": 239,
+        "instructions": 116,
+        "cpi": 2.060344827586207
+      },
+      {
+        "cycles": 343,
+        "instructions": 168,
+        "cpi": 2.0416666666666665
+      }
+    ]
+  },
+  {
+    "case": "pair-12slti",
+    "config": 0,
+    "elapsed_cycles": 239,
+    "concurrent_retire_cycles": 86,
+    "cores": [
+      {
+        "cycles": 181,
+        "instructions": 86,
+        "cpi": 2.104651162790698
+      },
+      {
+        "cycles": 239,
+        "instructions": 116,
+        "cpi": 2.060344827586207
+      }
+    ]
+  },
+  {
+    "case": "pair-13sltiu",
+    "config": 0,
+    "elapsed_cycles": 181,
+    "concurrent_retire_cycles": 86,
+    "cores": [
+      {
+        "cycles": 181,
+        "instructions": 86,
+        "cpi": 2.104651162790698
+      },
+      {
+        "cycles": 181,
+        "instructions": 86,
+        "cpi": 2.104651162790698
+      }
+    ]
+  },
+  {
+    "case": "pair-14sltu",
+    "config": 0,
+    "elapsed_cycles": 239,
+    "concurrent_retire_cycles": 86,
+    "cores": [
+      {
+        "cycles": 239,
+        "instructions": 116,
+        "cpi": 2.060344827586207
+      },
+      {
+        "cycles": 181,
+        "instructions": 86,
+        "cpi": 2.104651162790698
+      }
+    ]
+  },
+  {
+    "case": "pair-15sra",
+    "config": 0,
+    "elapsed_cycles": 343,
+    "concurrent_retire_cycles": 116,
+    "cores": [
+      {
+        "cycles": 343,
+        "instructions": 168,
+        "cpi": 2.0416666666666665
+      },
+      {
+        "cycles": 239,
+        "instructions": 116,
+        "cpi": 2.060344827586207
+      }
+    ]
+  },
+  {
+    "case": "pair-16srai",
+    "config": 0,
+    "elapsed_cycles": 213,
+    "concurrent_retire_cycles": 90,
+    "cores": [
+      {
+        "cycles": 213,
+        "instructions": 102,
+        "cpi": 2.088235294117647
+      },
+      {
+        "cycles": 189,
+        "instructions": 90,
+        "cpi": 2.1
+      }
+    ]
+  },
+  {
+    "case": "pair-17srl",
+    "config": 0,
+    "elapsed_cycles": 333,
+    "concurrent_retire_cycles": 149,
+    "cores": [
+      {
+        "cycles": 333,
+        "instructions": 162,
+        "cpi": 2.0555555555555554
+      },
+      {
+        "cycles": 308,
+        "instructions": 149,
+        "cpi": 2.0671140939597317
+      }
+    ]
+  },
+  {
+    "case": "pair-18srli",
+    "config": 0,
+    "elapsed_cycles": 190,
+    "concurrent_retire_cycles": 37,
+    "cores": [
+      {
+        "cycles": 190,
+        "instructions": 91,
+        "cpi": 2.087912087912088
+      },
+      {
+        "cycles": 84,
+        "instructions": 37,
+        "cpi": 2.27027027027027
+      }
+    ]
+  },
+  {
+    "case": "pair-19sub",
+    "config": 0,
+    "elapsed_cycles": 237,
+    "concurrent_retire_cycles": 64,
+    "cores": [
+      {
+        "cycles": 237,
+        "instructions": 114,
+        "cpi": 2.0789473684210527
+      },
+      {
+        "cycles": 135,
+        "instructions": 64,
+        "cpi": 2.109375
+      }
+    ]
+  },
+  {
+    "case": "pair-20xor",
+    "config": 0,
+    "elapsed_cycles": 134,
+    "concurrent_retire_cycles": 24,
+    "cores": [
+      {
+        "cycles": 134,
+        "instructions": 63,
+        "cpi": 2.126984126984127
+      },
+      {
+        "cycles": 118,
+        "instructions": 47,
+        "cpi": 2.5106382978723403
+      }
+    ]
+  },
+  {
+    "case": "pair-21xori",
+    "config": 0,
+    "elapsed_cycles": 85,
+    "concurrent_retire_cycles": 25,
+    "cores": [
+      {
+        "cycles": 85,
+        "instructions": 38,
+        "cpi": 2.236842105263158
+      },
+      {
+        "cycles": 60,
+        "instructions": 25,
+        "cpi": 2.4
+      }
+    ]
+  },
+  {
+    "case": "pair-exhaustive_nobranch",
+    "config": 0,
+    "elapsed_cycles": 116,
+    "concurrent_retire_cycles": 32,
+    "cores": [
+      {
+        "cycles": 116,
+        "instructions": 43,
+        "cpi": 2.697674418604651
+      },
+      {
+        "cycles": 94,
+        "instructions": 43,
+        "cpi": 2.186046511627907
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_2",
+    "config": 0,
+    "elapsed_cycles": 133,
+    "concurrent_retire_cycles": 26,
+    "cores": [
+      {
+        "cycles": 120,
+        "instructions": 50,
+        "cpi": 2.4
+      },
+      {
+        "cycles": 133,
+        "instructions": 62,
+        "cpi": 2.1451612903225805
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_5",
+    "config": 0,
+    "elapsed_cycles": 229,
+    "concurrent_retire_cycles": 65,
+    "cores": [
+      {
+        "cycles": 229,
+        "instructions": 137,
+        "cpi": 1.6715328467153285
+      },
+      {
+        "cycles": 207,
+        "instructions": 100,
+        "cpi": 2.07
+      }
+    ]
+  },
+  {
+    "case": "pair-sort",
+    "config": 0,
+    "elapsed_cycles": 2232,
+    "concurrent_retire_cycles": 69,
+    "cores": [
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      },
+      {
+        "cycles": 252,
+        "instructions": 121,
+        "cpi": 2.0826446280991737
+      }
+    ]
+  },
+  {
+    "case": "both-sort",
+    "config": 0,
+    "elapsed_cycles": 2232,
+    "concurrent_retire_cycles": 1914,
+    "cores": [
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      },
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      }
+    ]
+  },
+  {
+    "case": "private-memory",
+    "config": 0,
+    "elapsed_cycles": 26,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 26,
+        "instructions": 4,
+        "cpi": 6.5
+      },
+      {
+        "cycles": 26,
+        "instructions": 4,
+        "cpi": 6.5
+      }
+    ]
+  },
+  {
+    "case": "drain-isolation",
+    "config": 0,
+    "elapsed_cycles": 174,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 174,
+        "instructions": 83,
+        "cpi": 2.0963855421686746
+      },
+      {
+        "cycles": 26,
+        "instructions": 4,
+        "cpi": 6.5
+      }
+    ]
+  },
+  {
+    "case": "halt-isolation",
+    "config": 0,
+    "elapsed_cycles": 2232,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 10,
+        "instructions": 1,
+        "cpi": 10.0
+      },
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      }
+    ]
+  },
+  {
+    "case": "trap-isolation",
+    "config": 0,
+    "elapsed_cycles": 26,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 10,
+        "instructions": 1,
+        "cpi": 10.0
+      },
+      {
+        "cycles": 26,
+        "instructions": 4,
+        "cpi": 6.5
+      }
+    ]
+  },
+  {
+    "case": "staggered-start",
+    "config": 0,
+    "elapsed_cycles": 2232,
+    "concurrent_retire_cycles": 2,
+    "cores": [
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      },
+      {
+        "cycles": 26,
+        "instructions": 4,
+        "cpi": 6.5
+      }
+    ]
+  },
+  {
+    "case": "independent-reset",
+    "config": 0,
+    "elapsed_cycles": 2232,
+    "concurrent_retire_cycles": 31,
+    "cores": [
+      {
+        "cycles": 2232,
+        "instructions": 1914,
+        "cpi": 1.1661442006269593
+      },
+      {
+        "cycles": 151,
+        "instructions": 72,
+        "cpi": 2.0972222222222223
+      }
+    ]
+  },
+  {
+    "case": "reset-vectors",
+    "config": 0,
+    "elapsed_cycles": 26,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 11,
+        "instructions": 2,
+        "cpi": 5.5
+      },
+      {
+        "cycles": 26,
+        "instructions": 4,
+        "cpi": 6.5
+      }
+    ]
+  },
+  {
+    "case": "pair-01add",
+    "config": 1,
+    "elapsed_cycles": 2422,
+    "concurrent_retire_cycles": 33,
+    "cores": [
+      {
+        "cycles": 420,
+        "instructions": 121,
+        "cpi": 3.4710743801652892
+      },
+      {
+        "cycles": 2422,
+        "instructions": 1914,
+        "cpi": 1.2654127481713688
+      }
+    ]
+  },
+  {
+    "case": "pair-02addi",
+    "config": 1,
+    "elapsed_cycles": 339,
+    "concurrent_retire_cycles": 32,
+    "cores": [
+      {
+        "cycles": 339,
+        "instructions": 100,
+        "cpi": 3.39
+      },
+      {
+        "cycles": 319,
+        "instructions": 137,
+        "cpi": 2.3284671532846715
+      }
+    ]
+  },
+  {
+    "case": "pair-03and",
+    "config": 1,
+    "elapsed_cycles": 216,
+    "concurrent_retire_cycles": 14,
+    "cores": [
+      {
+        "cycles": 216,
+        "instructions": 62,
+        "cpi": 3.4838709677419355
+      },
+      {
+        "cycles": 192,
+        "instructions": 50,
+        "cpi": 3.84
+      }
+    ]
+  },
+  {
+    "case": "pair-04andi",
+    "config": 1,
+    "elapsed_cycles": 240,
+    "concurrent_retire_cycles": 7,
+    "cores": [
+      {
+        "cycles": 152,
+        "instructions": 43,
+        "cpi": 3.5348837209302326
+      },
+      {
+        "cycles": 240,
+        "instructions": 43,
+        "cpi": 5.5813953488372094
+      }
+    ]
+  },
+  {
+    "case": "pair-05lui",
+    "config": 1,
+    "elapsed_cycles": 182,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 100,
+        "instructions": 25,
+        "cpi": 4.0
+      },
+      {
+        "cycles": 182,
+        "instructions": 38,
+        "cpi": 4.7894736842105265
+      }
+    ]
+  },
+  {
+    "case": "pair-06memory",
+    "config": 1,
+    "elapsed_cycles": 285,
+    "concurrent_retire_cycles": 6,
+    "cores": [
+      {
+        "cycles": 158,
+        "instructions": 47,
+        "cpi": 3.3617021276595747
+      },
+      {
+        "cycles": 285,
+        "instructions": 63,
+        "cpi": 4.523809523809524
+      }
+    ]
+  },
+  {
+    "case": "pair-07or",
+    "config": 1,
+    "elapsed_cycles": 514,
+    "concurrent_retire_cycles": 13,
+    "cores": [
+      {
+        "cycles": 218,
+        "instructions": 64,
+        "cpi": 3.40625
+      },
+      {
+        "cycles": 514,
+        "instructions": 114,
+        "cpi": 4.508771929824562
+      }
+    ]
+  },
+  {
+    "case": "pair-08ori",
+    "config": 1,
+    "elapsed_cycles": 409,
+    "concurrent_retire_cycles": 7,
+    "cores": [
+      {
+        "cycles": 138,
+        "instructions": 37,
+        "cpi": 3.72972972972973
+      },
+      {
+        "cycles": 409,
+        "instructions": 91,
+        "cpi": 4.4945054945054945
+      }
+    ]
+  },
+  {
+    "case": "pair-09sll",
+    "config": 1,
+    "elapsed_cycles": 717,
+    "concurrent_retire_cycles": 31,
+    "cores": [
+      {
+        "cycles": 513,
+        "instructions": 149,
+        "cpi": 3.442953020134228
+      },
+      {
+        "cycles": 717,
+        "instructions": 162,
+        "cpi": 4.425925925925926
+      }
+    ]
+  },
+  {
+    "case": "pair-10slli",
+    "config": 1,
+    "elapsed_cycles": 465,
+    "concurrent_retire_cycles": 18,
+    "cores": [
+      {
+        "cycles": 312,
+        "instructions": 90,
+        "cpi": 3.466666666666667
+      },
+      {
+        "cycles": 465,
+        "instructions": 102,
+        "cpi": 4.5588235294117645
+      }
+    ]
+  },
+  {
+    "case": "pair-11slt",
+    "config": 1,
+    "elapsed_cycles": 737,
+    "concurrent_retire_cycles": 24,
+    "cores": [
+      {
+        "cycles": 392,
+        "instructions": 116,
+        "cpi": 3.3793103448275863
+      },
+      {
+        "cycles": 737,
+        "instructions": 168,
+        "cpi": 4.386904761904762
+      }
+    ]
+  },
+  {
+    "case": "pair-12slti",
+    "config": 1,
+    "elapsed_cycles": 516,
+    "concurrent_retire_cycles": 18,
+    "cores": [
+      {
+        "cycles": 298,
+        "instructions": 86,
+        "cpi": 3.4651162790697674
+      },
+      {
+        "cycles": 516,
+        "instructions": 116,
+        "cpi": 4.448275862068965
+      }
+    ]
+  },
+  {
+    "case": "pair-13sltiu",
+    "config": 1,
+    "elapsed_cycles": 391,
+    "concurrent_retire_cycles": 18,
+    "cores": [
+      {
+        "cycles": 298,
+        "instructions": 86,
+        "cpi": 3.4651162790697674
+      },
+      {
+        "cycles": 391,
+        "instructions": 86,
+        "cpi": 4.546511627906977
+      }
+    ]
+  },
+  {
+    "case": "pair-14sltu",
+    "config": 1,
+    "elapsed_cycles": 392,
+    "concurrent_retire_cycles": 23,
+    "cores": [
+      {
+        "cycles": 392,
+        "instructions": 116,
+        "cpi": 3.3793103448275863
+      },
+      {
+        "cycles": 391,
+        "instructions": 86,
+        "cpi": 4.546511627906977
+      }
+    ]
+  },
+  {
+    "case": "pair-15sra",
+    "config": 1,
+    "elapsed_cycles": 568,
+    "concurrent_retire_cycles": 34,
+    "cores": [
+      {
+        "cycles": 568,
+        "instructions": 168,
+        "cpi": 3.380952380952381
+      },
+      {
+        "cycles": 516,
+        "instructions": 116,
+        "cpi": 4.448275862068965
+      }
+    ]
+  },
+  {
+    "case": "pair-16srai",
+    "config": 1,
+    "elapsed_cycles": 408,
+    "concurrent_retire_cycles": 21,
+    "cores": [
+      {
+        "cycles": 349,
+        "instructions": 102,
+        "cpi": 3.4215686274509802
+      },
+      {
+        "cycles": 408,
+        "instructions": 90,
+        "cpi": 4.533333333333333
+      }
+    ]
+  },
+  {
+    "case": "pair-17srl",
+    "config": 1,
+    "elapsed_cycles": 663,
+    "concurrent_retire_cycles": 34,
+    "cores": [
+      {
+        "cycles": 552,
+        "instructions": 162,
+        "cpi": 3.4074074074074074
+      },
+      {
+        "cycles": 663,
+        "instructions": 149,
+        "cpi": 4.449664429530201
+      }
+    ]
+  },
+  {
+    "case": "pair-18srli",
+    "config": 1,
+    "elapsed_cycles": 313,
+    "concurrent_retire_cycles": 10,
+    "cores": [
+      {
+        "cycles": 313,
+        "instructions": 91,
+        "cpi": 3.4395604395604398
+      },
+      {
+        "cycles": 181,
+        "instructions": 37,
+        "cpi": 4.891891891891892
+      }
+    ]
+  },
+  {
+    "case": "pair-19sub",
+    "config": 1,
+    "elapsed_cycles": 390,
+    "concurrent_retire_cycles": 18,
+    "cores": [
+      {
+        "cycles": 390,
+        "instructions": 114,
+        "cpi": 3.4210526315789473
+      },
+      {
+        "cycles": 286,
+        "instructions": 64,
+        "cpi": 4.46875
+      }
+    ]
+  },
+  {
+    "case": "pair-20xor",
+    "config": 1,
+    "elapsed_cycles": 217,
+    "concurrent_retire_cycles": 16,
+    "cores": [
+      {
+        "cycles": 217,
+        "instructions": 63,
+        "cpi": 3.4444444444444446
+      },
+      {
+        "cycles": 216,
+        "instructions": 47,
+        "cpi": 4.595744680851064
+      }
+    ]
+  },
+  {
+    "case": "pair-21xori",
+    "config": 1,
+    "elapsed_cycles": 139,
+    "concurrent_retire_cycles": 5,
+    "cores": [
+      {
+        "cycles": 139,
+        "instructions": 38,
+        "cpi": 3.6578947368421053
+      },
+      {
+        "cycles": 127,
+        "instructions": 25,
+        "cpi": 5.08
+      }
+    ]
+  },
+  {
+    "case": "pair-exhaustive_nobranch",
+    "config": 1,
+    "elapsed_cycles": 200,
+    "concurrent_retire_cycles": 8,
+    "cores": [
+      {
+        "cycles": 164,
+        "instructions": 43,
+        "cpi": 3.813953488372093
+      },
+      {
+        "cycles": 200,
+        "instructions": 43,
+        "cpi": 4.651162790697675
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_2",
+    "config": 1,
+    "elapsed_cycles": 284,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 152,
+        "instructions": 50,
+        "cpi": 3.04
+      },
+      {
+        "cycles": 284,
+        "instructions": 62,
+        "cpi": 4.580645161290323
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_5",
+    "config": 1,
+    "elapsed_cycles": 451,
+    "concurrent_retire_cycles": 26,
+    "cores": [
+      {
+        "cycles": 265,
+        "instructions": 137,
+        "cpi": 1.9343065693430657
+      },
+      {
+        "cycles": 451,
+        "instructions": 100,
+        "cpi": 4.51
+      }
+    ]
+  },
+  {
+    "case": "pair-sort",
+    "config": 1,
+    "elapsed_cycles": 2332,
+    "concurrent_retire_cycles": 61,
+    "cores": [
+      {
+        "cycles": 2332,
+        "instructions": 1914,
+        "cpi": 1.2183908045977012
+      },
+      {
+        "cycles": 546,
+        "instructions": 121,
+        "cpi": 4.512396694214876
+      }
+    ]
+  },
+  {
+    "case": "both-sort",
+    "config": 1,
+    "elapsed_cycles": 2422,
+    "concurrent_retire_cycles": 1625,
+    "cores": [
+      {
+        "cycles": 2332,
+        "instructions": 1914,
+        "cpi": 1.2183908045977012
+      },
+      {
+        "cycles": 2422,
+        "instructions": 1914,
+        "cpi": 1.2654127481713688
+      }
+    ]
+  },
+  {
+    "case": "private-memory",
+    "config": 1,
+    "elapsed_cycles": 52,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 30,
+        "instructions": 4,
+        "cpi": 7.5
+      },
+      {
+        "cycles": 52,
+        "instructions": 4,
+        "cpi": 13.0
+      }
+    ]
+  },
+  {
+    "case": "drain-isolation",
+    "config": 1,
+    "elapsed_cycles": 285,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 285,
+        "instructions": 83,
+        "cpi": 3.433734939759036
+      },
+      {
+        "cycles": 52,
+        "instructions": 4,
+        "cpi": 13.0
+      }
+    ]
+  },
+  {
+    "case": "halt-isolation",
+    "config": 1,
+    "elapsed_cycles": 2422,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 17,
+        "instructions": 1,
+        "cpi": 17.0
+      },
+      {
+        "cycles": 2422,
+        "instructions": 1914,
+        "cpi": 1.2654127481713688
+      }
+    ]
+  },
+  {
+    "case": "trap-isolation",
+    "config": 1,
+    "elapsed_cycles": 52,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 17,
+        "instructions": 1,
+        "cpi": 17.0
+      },
+      {
+        "cycles": 52,
+        "instructions": 4,
+        "cpi": 13.0
+      }
+    ]
+  },
+  {
+    "case": "staggered-start",
+    "config": 1,
+    "elapsed_cycles": 2332,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 2332,
+        "instructions": 1914,
+        "cpi": 1.2183908045977012
+      },
+      {
+        "cycles": 52,
+        "instructions": 4,
+        "cpi": 13.0
+      }
+    ]
+  },
+  {
+    "case": "independent-reset",
+    "config": 1,
+    "elapsed_cycles": 2332,
+    "concurrent_retire_cycles": 27,
+    "cores": [
+      {
+        "cycles": 2332,
+        "instructions": 1914,
+        "cpi": 1.2183908045977012
+      },
+      {
+        "cycles": 321,
+        "instructions": 72,
+        "cpi": 4.458333333333333
+      }
+    ]
+  },
+  {
+    "case": "reset-vectors",
+    "config": 1,
+    "elapsed_cycles": 52,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 18,
+        "instructions": 2,
+        "cpi": 9.0
+      },
+      {
+        "cycles": 52,
+        "instructions": 4,
+        "cpi": 13.0
+      }
+    ]
+  },
+  {
+    "case": "pair-01add",
+    "config": 2,
+    "elapsed_cycles": 2133,
+    "concurrent_retire_cycles": 105,
+    "cores": [
+      {
+        "cycles": 124,
+        "instructions": 121,
+        "cpi": 1.024793388429752
+      },
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      }
+    ]
+  },
+  {
+    "case": "pair-02addi",
+    "config": 2,
+    "elapsed_cycles": 173,
+    "concurrent_retire_cycles": 76,
+    "cores": [
+      {
+        "cycles": 103,
+        "instructions": 100,
+        "cpi": 1.03
+      },
+      {
+        "cycles": 173,
+        "instructions": 137,
+        "cpi": 1.2627737226277371
+      }
+    ]
+  },
+  {
+    "case": "pair-03and",
+    "config": 2,
+    "elapsed_cycles": 77,
+    "concurrent_retire_cycles": 41,
+    "cores": [
+      {
+        "cycles": 65,
+        "instructions": 62,
+        "cpi": 1.0483870967741935
+      },
+      {
+        "cycles": 77,
+        "instructions": 50,
+        "cpi": 1.54
+      }
+    ]
+  },
+  {
+    "case": "pair-04andi",
+    "config": 2,
+    "elapsed_cycles": 46,
+    "concurrent_retire_cycles": 43,
+    "cores": [
+      {
+        "cycles": 46,
+        "instructions": 43,
+        "cpi": 1.069767441860465
+      },
+      {
+        "cycles": 46,
+        "instructions": 43,
+        "cpi": 1.069767441860465
+      }
+    ]
+  },
+  {
+    "case": "pair-05lui",
+    "config": 2,
+    "elapsed_cycles": 41,
+    "concurrent_retire_cycles": 25,
+    "cores": [
+      {
+        "cycles": 28,
+        "instructions": 25,
+        "cpi": 1.12
+      },
+      {
+        "cycles": 41,
+        "instructions": 38,
+        "cpi": 1.0789473684210527
+      }
+    ]
+  },
+  {
+    "case": "pair-06memory",
+    "config": 2,
+    "elapsed_cycles": 66,
+    "concurrent_retire_cycles": 47,
+    "cores": [
+      {
+        "cycles": 62,
+        "instructions": 47,
+        "cpi": 1.3191489361702127
+      },
+      {
+        "cycles": 66,
+        "instructions": 63,
+        "cpi": 1.0476190476190477
+      }
+    ]
+  },
+  {
+    "case": "pair-07or",
+    "config": 2,
+    "elapsed_cycles": 117,
+    "concurrent_retire_cycles": 64,
+    "cores": [
+      {
+        "cycles": 67,
+        "instructions": 64,
+        "cpi": 1.046875
+      },
+      {
+        "cycles": 117,
+        "instructions": 114,
+        "cpi": 1.0263157894736843
+      }
+    ]
+  },
+  {
+    "case": "pair-08ori",
+    "config": 2,
+    "elapsed_cycles": 94,
+    "concurrent_retire_cycles": 37,
+    "cores": [
+      {
+        "cycles": 40,
+        "instructions": 37,
+        "cpi": 1.0810810810810811
+      },
+      {
+        "cycles": 94,
+        "instructions": 91,
+        "cpi": 1.032967032967033
+      }
+    ]
+  },
+  {
+    "case": "pair-09sll",
+    "config": 2,
+    "elapsed_cycles": 165,
+    "concurrent_retire_cycles": 149,
+    "cores": [
+      {
+        "cycles": 152,
+        "instructions": 149,
+        "cpi": 1.0201342281879195
+      },
+      {
+        "cycles": 165,
+        "instructions": 162,
+        "cpi": 1.0185185185185186
+      }
+    ]
+  },
+  {
+    "case": "pair-10slli",
+    "config": 2,
+    "elapsed_cycles": 105,
+    "concurrent_retire_cycles": 90,
+    "cores": [
+      {
+        "cycles": 93,
+        "instructions": 90,
+        "cpi": 1.0333333333333334
+      },
+      {
+        "cycles": 105,
+        "instructions": 102,
+        "cpi": 1.0294117647058822
+      }
+    ]
+  },
+  {
+    "case": "pair-11slt",
+    "config": 2,
+    "elapsed_cycles": 171,
+    "concurrent_retire_cycles": 116,
+    "cores": [
+      {
+        "cycles": 119,
+        "instructions": 116,
+        "cpi": 1.0258620689655173
+      },
+      {
+        "cycles": 171,
+        "instructions": 168,
+        "cpi": 1.0178571428571428
+      }
+    ]
+  },
+  {
+    "case": "pair-12slti",
+    "config": 2,
+    "elapsed_cycles": 119,
+    "concurrent_retire_cycles": 86,
+    "cores": [
+      {
+        "cycles": 89,
+        "instructions": 86,
+        "cpi": 1.0348837209302326
+      },
+      {
+        "cycles": 119,
+        "instructions": 116,
+        "cpi": 1.0258620689655173
+      }
+    ]
+  },
+  {
+    "case": "pair-13sltiu",
+    "config": 2,
+    "elapsed_cycles": 89,
+    "concurrent_retire_cycles": 86,
+    "cores": [
+      {
+        "cycles": 89,
+        "instructions": 86,
+        "cpi": 1.0348837209302326
+      },
+      {
+        "cycles": 89,
+        "instructions": 86,
+        "cpi": 1.0348837209302326
+      }
+    ]
+  },
+  {
+    "case": "pair-14sltu",
+    "config": 2,
+    "elapsed_cycles": 119,
+    "concurrent_retire_cycles": 86,
+    "cores": [
+      {
+        "cycles": 119,
+        "instructions": 116,
+        "cpi": 1.0258620689655173
+      },
+      {
+        "cycles": 89,
+        "instructions": 86,
+        "cpi": 1.0348837209302326
+      }
+    ]
+  },
+  {
+    "case": "pair-15sra",
+    "config": 2,
+    "elapsed_cycles": 171,
+    "concurrent_retire_cycles": 116,
+    "cores": [
+      {
+        "cycles": 171,
+        "instructions": 168,
+        "cpi": 1.0178571428571428
+      },
+      {
+        "cycles": 119,
+        "instructions": 116,
+        "cpi": 1.0258620689655173
+      }
+    ]
+  },
+  {
+    "case": "pair-16srai",
+    "config": 2,
+    "elapsed_cycles": 105,
+    "concurrent_retire_cycles": 90,
+    "cores": [
+      {
+        "cycles": 105,
+        "instructions": 102,
+        "cpi": 1.0294117647058822
+      },
+      {
+        "cycles": 93,
+        "instructions": 90,
+        "cpi": 1.0333333333333334
+      }
+    ]
+  },
+  {
+    "case": "pair-17srl",
+    "config": 2,
+    "elapsed_cycles": 165,
+    "concurrent_retire_cycles": 149,
+    "cores": [
+      {
+        "cycles": 165,
+        "instructions": 162,
+        "cpi": 1.0185185185185186
+      },
+      {
+        "cycles": 152,
+        "instructions": 149,
+        "cpi": 1.0201342281879195
+      }
+    ]
+  },
+  {
+    "case": "pair-18srli",
+    "config": 2,
+    "elapsed_cycles": 94,
+    "concurrent_retire_cycles": 37,
+    "cores": [
+      {
+        "cycles": 94,
+        "instructions": 91,
+        "cpi": 1.032967032967033
+      },
+      {
+        "cycles": 40,
+        "instructions": 37,
+        "cpi": 1.0810810810810811
+      }
+    ]
+  },
+  {
+    "case": "pair-19sub",
+    "config": 2,
+    "elapsed_cycles": 117,
+    "concurrent_retire_cycles": 64,
+    "cores": [
+      {
+        "cycles": 117,
+        "instructions": 114,
+        "cpi": 1.0263157894736843
+      },
+      {
+        "cycles": 67,
+        "instructions": 64,
+        "cpi": 1.046875
+      }
+    ]
+  },
+  {
+    "case": "pair-20xor",
+    "config": 2,
+    "elapsed_cycles": 66,
+    "concurrent_retire_cycles": 47,
+    "cores": [
+      {
+        "cycles": 66,
+        "instructions": 63,
+        "cpi": 1.0476190476190477
+      },
+      {
+        "cycles": 62,
+        "instructions": 47,
+        "cpi": 1.3191489361702127
+      }
+    ]
+  },
+  {
+    "case": "pair-21xori",
+    "config": 2,
+    "elapsed_cycles": 41,
+    "concurrent_retire_cycles": 25,
+    "cores": [
+      {
+        "cycles": 41,
+        "instructions": 38,
+        "cpi": 1.0789473684210527
+      },
+      {
+        "cycles": 28,
+        "instructions": 25,
+        "cpi": 1.12
+      }
+    ]
+  },
+  {
+    "case": "pair-exhaustive_nobranch",
+    "config": 2,
+    "elapsed_cycles": 46,
+    "concurrent_retire_cycles": 43,
+    "cores": [
+      {
+        "cycles": 46,
+        "instructions": 43,
+        "cpi": 1.069767441860465
+      },
+      {
+        "cycles": 46,
+        "instructions": 43,
+        "cpi": 1.069767441860465
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_2",
+    "config": 2,
+    "elapsed_cycles": 77,
+    "concurrent_retire_cycles": 41,
+    "cores": [
+      {
+        "cycles": 77,
+        "instructions": 50,
+        "cpi": 1.54
+      },
+      {
+        "cycles": 65,
+        "instructions": 62,
+        "cpi": 1.0483870967741935
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_5",
+    "config": 2,
+    "elapsed_cycles": 173,
+    "concurrent_retire_cycles": 76,
+    "cores": [
+      {
+        "cycles": 173,
+        "instructions": 137,
+        "cpi": 1.2627737226277371
+      },
+      {
+        "cycles": 103,
+        "instructions": 100,
+        "cpi": 1.03
+      }
+    ]
+  },
+  {
+    "case": "pair-sort",
+    "config": 2,
+    "elapsed_cycles": 2133,
+    "concurrent_retire_cycles": 105,
+    "cores": [
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      },
+      {
+        "cycles": 124,
+        "instructions": 121,
+        "cpi": 1.024793388429752
+      }
+    ]
+  },
+  {
+    "case": "both-sort",
+    "config": 2,
+    "elapsed_cycles": 2133,
+    "concurrent_retire_cycles": 1914,
+    "cores": [
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      },
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      }
+    ]
+  },
+  {
+    "case": "private-memory",
+    "config": 2,
+    "elapsed_cycles": 7,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 7,
+        "instructions": 4,
+        "cpi": 1.75
+      },
+      {
+        "cycles": 7,
+        "instructions": 4,
+        "cpi": 1.75
+      }
+    ]
+  },
+  {
+    "case": "drain-isolation",
+    "config": 2,
+    "elapsed_cycles": 86,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 86,
+        "instructions": 83,
+        "cpi": 1.036144578313253
+      },
+      {
+        "cycles": 7,
+        "instructions": 4,
+        "cpi": 1.75
+      }
+    ]
+  },
+  {
+    "case": "halt-isolation",
+    "config": 2,
+    "elapsed_cycles": 2133,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 4,
+        "instructions": 1,
+        "cpi": 4.0
+      },
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      }
+    ]
+  },
+  {
+    "case": "trap-isolation",
+    "config": 2,
+    "elapsed_cycles": 7,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 4,
+        "instructions": 1,
+        "cpi": 4.0
+      },
+      {
+        "cycles": 7,
+        "instructions": 4,
+        "cpi": 1.75
+      }
+    ]
+  },
+  {
+    "case": "staggered-start",
+    "config": 2,
+    "elapsed_cycles": 2133,
+    "concurrent_retire_cycles": 4,
+    "cores": [
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      },
+      {
+        "cycles": 7,
+        "instructions": 4,
+        "cpi": 1.75
+      }
+    ]
+  },
+  {
+    "case": "independent-reset",
+    "config": 2,
+    "elapsed_cycles": 2133,
+    "concurrent_retire_cycles": 71,
+    "cores": [
+      {
+        "cycles": 2133,
+        "instructions": 1914,
+        "cpi": 1.1144200626959249
+      },
+      {
+        "cycles": 75,
+        "instructions": 72,
+        "cpi": 1.0416666666666667
+      }
+    ]
+  },
+  {
+    "case": "reset-vectors",
+    "config": 2,
+    "elapsed_cycles": 7,
+    "concurrent_retire_cycles": 2,
+    "cores": [
+      {
+        "cycles": 5,
+        "instructions": 2,
+        "cpi": 2.5
+      },
+      {
+        "cycles": 7,
+        "instructions": 4,
+        "cpi": 1.75
+      }
+    ]
+  },
+  {
+    "case": "pair-01add",
+    "config": 3,
+    "elapsed_cycles": 10879,
+    "concurrent_retire_cycles": 18,
+    "cores": [
+      {
+        "cycles": 286,
+        "instructions": 121,
+        "cpi": 2.3636363636363638
+      },
+      {
+        "cycles": 10879,
+        "instructions": 1914,
+        "cpi": 5.683908045977011
+      }
+    ]
+  },
+  {
+    "case": "pair-02addi",
+    "config": 3,
+    "elapsed_cycles": 791,
+    "concurrent_retire_cycles": 12,
+    "cores": [
+      {
+        "cycles": 238,
+        "instructions": 100,
+        "cpi": 2.38
+      },
+      {
+        "cycles": 791,
+        "instructions": 137,
+        "cpi": 5.773722627737226
+      }
+    ]
+  },
+  {
+    "case": "pair-03and",
+    "config": 3,
+    "elapsed_cycles": 310,
+    "concurrent_retire_cycles": 10,
+    "cores": [
+      {
+        "cycles": 148,
+        "instructions": 62,
+        "cpi": 2.3870967741935485
+      },
+      {
+        "cycles": 310,
+        "instructions": 50,
+        "cpi": 6.2
+      }
+    ]
+  },
+  {
+    "case": "pair-04andi",
+    "config": 3,
+    "elapsed_cycles": 245,
+    "concurrent_retire_cycles": 7,
+    "cores": [
+      {
+        "cycles": 101,
+        "instructions": 43,
+        "cpi": 2.3488372093023258
+      },
+      {
+        "cycles": 245,
+        "instructions": 43,
+        "cpi": 5.6976744186046515
+      }
+    ]
+  },
+  {
+    "case": "pair-05lui",
+    "config": 3,
+    "elapsed_cycles": 204,
+    "concurrent_retire_cycles": 5,
+    "cores": [
+      {
+        "cycles": 59,
+        "instructions": 25,
+        "cpi": 2.36
+      },
+      {
+        "cycles": 204,
+        "instructions": 38,
+        "cpi": 5.368421052631579
+      }
+    ]
+  },
+  {
+    "case": "pair-06memory",
+    "config": 3,
+    "elapsed_cycles": 337,
+    "concurrent_retire_cycles": 12,
+    "cores": [
+      {
+        "cycles": 170,
+        "instructions": 47,
+        "cpi": 3.617021276595745
+      },
+      {
+        "cycles": 337,
+        "instructions": 63,
+        "cpi": 5.349206349206349
+      }
+    ]
+  },
+  {
+    "case": "pair-07or",
+    "config": 3,
+    "elapsed_cycles": 617,
+    "concurrent_retire_cycles": 10,
+    "cores": [
+      {
+        "cycles": 153,
+        "instructions": 64,
+        "cpi": 2.390625
+      },
+      {
+        "cycles": 617,
+        "instructions": 114,
+        "cpi": 5.412280701754386
+      }
+    ]
+  },
+  {
+    "case": "pair-08ori",
+    "config": 3,
+    "elapsed_cycles": 491,
+    "concurrent_retire_cycles": 6,
+    "cores": [
+      {
+        "cycles": 85,
+        "instructions": 37,
+        "cpi": 2.2972972972972974
+      },
+      {
+        "cycles": 491,
+        "instructions": 91,
+        "cpi": 5.395604395604396
+      }
+    ]
+  },
+  {
+    "case": "pair-09sll",
+    "config": 3,
+    "elapsed_cycles": 870,
+    "concurrent_retire_cycles": 21,
+    "cores": [
+      {
+        "cycles": 352,
+        "instructions": 149,
+        "cpi": 2.3624161073825505
+      },
+      {
+        "cycles": 870,
+        "instructions": 162,
+        "cpi": 5.37037037037037
+      }
+    ]
+  },
+  {
+    "case": "pair-10slli",
+    "config": 3,
+    "elapsed_cycles": 553,
+    "concurrent_retire_cycles": 13,
+    "cores": [
+      {
+        "cycles": 216,
+        "instructions": 90,
+        "cpi": 2.4
+      },
+      {
+        "cycles": 553,
+        "instructions": 102,
+        "cpi": 5.421568627450981
+      }
+    ]
+  },
+  {
+    "case": "pair-11slt",
+    "config": 3,
+    "elapsed_cycles": 901,
+    "concurrent_retire_cycles": 16,
+    "cores": [
+      {
+        "cycles": 275,
+        "instructions": 116,
+        "cpi": 2.3706896551724137
+      },
+      {
+        "cycles": 901,
+        "instructions": 168,
+        "cpi": 5.363095238095238
+      }
+    ]
+  },
+  {
+    "case": "pair-12slti",
+    "config": 3,
+    "elapsed_cycles": 628,
+    "concurrent_retire_cycles": 13,
+    "cores": [
+      {
+        "cycles": 206,
+        "instructions": 86,
+        "cpi": 2.395348837209302
+      },
+      {
+        "cycles": 628,
+        "instructions": 116,
+        "cpi": 5.413793103448276
+      }
+    ]
+  },
+  {
+    "case": "pair-13sltiu",
+    "config": 3,
+    "elapsed_cycles": 464,
+    "concurrent_retire_cycles": 13,
+    "cores": [
+      {
+        "cycles": 206,
+        "instructions": 86,
+        "cpi": 2.395348837209302
+      },
+      {
+        "cycles": 464,
+        "instructions": 86,
+        "cpi": 5.395348837209302
+      }
+    ]
+  },
+  {
+    "case": "pair-14sltu",
+    "config": 3,
+    "elapsed_cycles": 464,
+    "concurrent_retire_cycles": 16,
+    "cores": [
+      {
+        "cycles": 275,
+        "instructions": 116,
+        "cpi": 2.3706896551724137
+      },
+      {
+        "cycles": 464,
+        "instructions": 86,
+        "cpi": 5.395348837209302
+      }
+    ]
+  },
+  {
+    "case": "pair-15sra",
+    "config": 3,
+    "elapsed_cycles": 628,
+    "concurrent_retire_cycles": 25,
+    "cores": [
+      {
+        "cycles": 402,
+        "instructions": 168,
+        "cpi": 2.392857142857143
+      },
+      {
+        "cycles": 628,
+        "instructions": 116,
+        "cpi": 5.413793103448276
+      }
+    ]
+  },
+  {
+    "case": "pair-16srai",
+    "config": 3,
+    "elapsed_cycles": 486,
+    "concurrent_retire_cycles": 15,
+    "cores": [
+      {
+        "cycles": 243,
+        "instructions": 102,
+        "cpi": 2.3823529411764706
+      },
+      {
+        "cycles": 486,
+        "instructions": 90,
+        "cpi": 5.4
+      }
+    ]
+  },
+  {
+    "case": "pair-17srl",
+    "config": 3,
+    "elapsed_cycles": 803,
+    "concurrent_retire_cycles": 24,
+    "cores": [
+      {
+        "cycles": 390,
+        "instructions": 162,
+        "cpi": 2.4074074074074074
+      },
+      {
+        "cycles": 803,
+        "instructions": 149,
+        "cpi": 5.389261744966443
+      }
+    ]
+  },
+  {
+    "case": "pair-18srli",
+    "config": 3,
+    "elapsed_cycles": 218,
+    "concurrent_retire_cycles": 12,
+    "cores": [
+      {
+        "cycles": 218,
+        "instructions": 91,
+        "cpi": 2.3956043956043955
+      },
+      {
+        "cycles": 199,
+        "instructions": 37,
+        "cpi": 5.378378378378378
+      }
+    ]
+  },
+  {
+    "case": "pair-19sub",
+    "config": 3,
+    "elapsed_cycles": 342,
+    "concurrent_retire_cycles": 16,
+    "cores": [
+      {
+        "cycles": 271,
+        "instructions": 114,
+        "cpi": 2.3771929824561404
+      },
+      {
+        "cycles": 342,
+        "instructions": 64,
+        "cpi": 5.34375
+      }
+    ]
+  },
+  {
+    "case": "pair-20xor",
+    "config": 3,
+    "elapsed_cycles": 267,
+    "concurrent_retire_cycles": 9,
+    "cores": [
+      {
+        "cycles": 151,
+        "instructions": 63,
+        "cpi": 2.3968253968253967
+      },
+      {
+        "cycles": 267,
+        "instructions": 47,
+        "cpi": 5.680851063829787
+      }
+    ]
+  },
+  {
+    "case": "pair-21xori",
+    "config": 3,
+    "elapsed_cycles": 139,
+    "concurrent_retire_cycles": 6,
+    "cores": [
+      {
+        "cycles": 87,
+        "instructions": 38,
+        "cpi": 2.289473684210526
+      },
+      {
+        "cycles": 139,
+        "instructions": 25,
+        "cpi": 5.56
+      }
+    ]
+  },
+  {
+    "case": "pair-exhaustive_nobranch",
+    "config": 3,
+    "elapsed_cycles": 229,
+    "concurrent_retire_cycles": 6,
+    "cores": [
+      {
+        "cycles": 187,
+        "instructions": 43,
+        "cpi": 4.348837209302325
+      },
+      {
+        "cycles": 229,
+        "instructions": 43,
+        "cpi": 5.325581395348837
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_2",
+    "config": 3,
+    "elapsed_cycles": 332,
+    "concurrent_retire_cycles": 11,
+    "cores": [
+      {
+        "cycles": 175,
+        "instructions": 50,
+        "cpi": 3.5
+      },
+      {
+        "cycles": 332,
+        "instructions": 62,
+        "cpi": 5.354838709677419
+      }
+    ]
+  },
+  {
+    "case": "pair-factorial_5",
+    "config": 3,
+    "elapsed_cycles": 543,
+    "concurrent_retire_cycles": 25,
+    "cores": [
+      {
+        "cycles": 406,
+        "instructions": 137,
+        "cpi": 2.9635036496350367
+      },
+      {
+        "cycles": 543,
+        "instructions": 100,
+        "cpi": 5.43
+      }
+    ]
+  },
+  {
+    "case": "pair-sort",
+    "config": 3,
+    "elapsed_cycles": 8214,
+    "concurrent_retire_cycles": 27,
+    "cores": [
+      {
+        "cycles": 8214,
+        "instructions": 1914,
+        "cpi": 4.29153605015674
+      },
+      {
+        "cycles": 657,
+        "instructions": 121,
+        "cpi": 5.429752066115703
+      }
+    ]
+  },
+  {
+    "case": "both-sort",
+    "config": 3,
+    "elapsed_cycles": 10879,
+    "concurrent_retire_cycles": 344,
+    "cores": [
+      {
+        "cycles": 8214,
+        "instructions": 1914,
+        "cpi": 4.29153605015674
+      },
+      {
+        "cycles": 10879,
+        "instructions": 1914,
+        "cpi": 5.683908045977011
+      }
+    ]
+  },
+  {
+    "case": "private-memory",
+    "config": 3,
+    "elapsed_cycles": 28,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 23,
+        "instructions": 4,
+        "cpi": 5.75
+      },
+      {
+        "cycles": 28,
+        "instructions": 4,
+        "cpi": 7.0
+      }
+    ]
+  },
+  {
+    "case": "drain-isolation",
+    "config": 3,
+    "elapsed_cycles": 198,
+    "concurrent_retire_cycles": 2,
+    "cores": [
+      {
+        "cycles": 198,
+        "instructions": 83,
+        "cpi": 2.3855421686746987
+      },
+      {
+        "cycles": 28,
+        "instructions": 4,
+        "cpi": 7.0
+      }
+    ]
+  },
+  {
+    "case": "halt-isolation",
+    "config": 3,
+    "elapsed_cycles": 10879,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 5,
+        "instructions": 1,
+        "cpi": 5.0
+      },
+      {
+        "cycles": 10879,
+        "instructions": 1914,
+        "cpi": 5.683908045977011
+      }
+    ]
+  },
+  {
+    "case": "trap-isolation",
+    "config": 3,
+    "elapsed_cycles": 28,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 5,
+        "instructions": 1,
+        "cpi": 5.0
+      },
+      {
+        "cycles": 28,
+        "instructions": 4,
+        "cpi": 7.0
+      }
+    ]
+  },
+  {
+    "case": "staggered-start",
+    "config": 3,
+    "elapsed_cycles": 8214,
+    "concurrent_retire_cycles": 1,
+    "cores": [
+      {
+        "cycles": 8214,
+        "instructions": 1914,
+        "cpi": 4.29153605015674
+      },
+      {
+        "cycles": 28,
+        "instructions": 4,
+        "cpi": 7.0
+      }
+    ]
+  },
+  {
+    "case": "independent-reset",
+    "config": 3,
+    "elapsed_cycles": 8214,
+    "concurrent_retire_cycles": 19,
+    "cores": [
+      {
+        "cycles": 8214,
+        "instructions": 1914,
+        "cpi": 4.29153605015674
+      },
+      {
+        "cycles": 388,
+        "instructions": 72,
+        "cpi": 5.388888888888889
+      }
+    ]
+  },
+  {
+    "case": "reset-vectors",
+    "config": 3,
+    "elapsed_cycles": 28,
+    "concurrent_retire_cycles": 0,
+    "cores": [
+      {
+        "cycles": 7,
+        "instructions": 2,
+        "cpi": 3.5
+      },
+      {
+        "cycles": 28,
+        "instructions": 4,
+        "cpi": 7.0
+      }
+    ]
+  }
+]

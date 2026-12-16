@@ -1,0 +1,340 @@
+{
+  "configuration": [
+    1,
+    2,
+    9,
+    1,
+    0
+  ],
+  "programs": {
+    "assembly-01add": {
+      "cycles": 252,
+      "instructions": 121,
+      "cpi": 2.0826446280991737,
+      "profile": {
+        "fetch_empty": 129,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 31,
+        "redirects": 0,
+        "issues": 121
+      }
+    },
+    "assembly-02addi": {
+      "cycles": 207,
+      "instructions": 100,
+      "cpi": 2.07,
+      "profile": {
+        "fetch_empty": 107,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 25,
+        "redirects": 0,
+        "issues": 100
+      }
+    },
+    "assembly-03and": {
+      "cycles": 133,
+      "instructions": 62,
+      "cpi": 2.1451612903225805,
+      "profile": {
+        "fetch_empty": 69,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 16,
+        "redirects": 0,
+        "issues": 62
+      }
+    },
+    "assembly-04andi": {
+      "cycles": 94,
+      "instructions": 43,
+      "cpi": 2.186046511627907,
+      "profile": {
+        "fetch_empty": 50,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 11,
+        "redirects": 0,
+        "issues": 43
+      }
+    },
+    "assembly-05lui": {
+      "cycles": 60,
+      "instructions": 25,
+      "cpi": 2.4,
+      "profile": {
+        "fetch_empty": 33,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 7,
+        "redirects": 0,
+        "issues": 25
+      }
+    },
+    "assembly-06memory": {
+      "cycles": 118,
+      "instructions": 47,
+      "cpi": 2.5106382978723403,
+      "profile": {
+        "fetch_empty": 57,
+        "rob_full": 4,
+        "memory_busy": 13,
+        "head_wait": 23,
+        "redirects": 4,
+        "issues": 53
+      }
+    },
+    "assembly-07or": {
+      "cycles": 135,
+      "instructions": 64,
+      "cpi": 2.109375,
+      "profile": {
+        "fetch_empty": 71,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 16,
+        "redirects": 0,
+        "issues": 64
+      }
+    },
+    "assembly-08ori": {
+      "cycles": 84,
+      "instructions": 37,
+      "cpi": 2.27027027027027,
+      "profile": {
+        "fetch_empty": 45,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 10,
+        "redirects": 0,
+        "issues": 37
+      }
+    },
+    "assembly-09sll": {
+      "cycles": 308,
+      "instructions": 149,
+      "cpi": 2.0671140939597317,
+      "profile": {
+        "fetch_empty": 157,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 38,
+        "redirects": 0,
+        "issues": 149
+      }
+    },
+    "assembly-10slli": {
+      "cycles": 189,
+      "instructions": 90,
+      "cpi": 2.1,
+      "profile": {
+        "fetch_empty": 97,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 23,
+        "redirects": 0,
+        "issues": 90
+      }
+    },
+    "assembly-11slt": {
+      "cycles": 239,
+      "instructions": 116,
+      "cpi": 2.060344827586207,
+      "profile": {
+        "fetch_empty": 123,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 29,
+        "redirects": 0,
+        "issues": 116
+      }
+    },
+    "assembly-12slti": {
+      "cycles": 181,
+      "instructions": 86,
+      "cpi": 2.104651162790698,
+      "profile": {
+        "fetch_empty": 93,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 22,
+        "redirects": 0,
+        "issues": 86
+      }
+    },
+    "assembly-13sltiu": {
+      "cycles": 181,
+      "instructions": 86,
+      "cpi": 2.104651162790698,
+      "profile": {
+        "fetch_empty": 93,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 22,
+        "redirects": 0,
+        "issues": 86
+      }
+    },
+    "assembly-14sltu": {
+      "cycles": 239,
+      "instructions": 116,
+      "cpi": 2.060344827586207,
+      "profile": {
+        "fetch_empty": 123,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 29,
+        "redirects": 0,
+        "issues": 116
+      }
+    },
+    "assembly-15sra": {
+      "cycles": 343,
+      "instructions": 168,
+      "cpi": 2.0416666666666665,
+      "profile": {
+        "fetch_empty": 175,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 42,
+        "redirects": 0,
+        "issues": 168
+      }
+    },
+    "assembly-16srai": {
+      "cycles": 213,
+      "instructions": 102,
+      "cpi": 2.088235294117647,
+      "profile": {
+        "fetch_empty": 109,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 26,
+        "redirects": 0,
+        "issues": 102
+      }
+    },
+    "assembly-17srl": {
+      "cycles": 333,
+      "instructions": 162,
+      "cpi": 2.0555555555555554,
+      "profile": {
+        "fetch_empty": 169,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 41,
+        "redirects": 0,
+        "issues": 162
+      }
+    },
+    "assembly-18srli": {
+      "cycles": 190,
+      "instructions": 91,
+      "cpi": 2.087912087912088,
+      "profile": {
+        "fetch_empty": 98,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 23,
+        "redirects": 0,
+        "issues": 91
+      }
+    },
+    "assembly-19sub": {
+      "cycles": 237,
+      "instructions": 114,
+      "cpi": 2.0789473684210527,
+      "profile": {
+        "fetch_empty": 121,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 29,
+        "redirects": 0,
+        "issues": 114
+      }
+    },
+    "assembly-20xor": {
+      "cycles": 134,
+      "instructions": 63,
+      "cpi": 2.126984126984127,
+      "profile": {
+        "fetch_empty": 70,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 16,
+        "redirects": 0,
+        "issues": 63
+      }
+    },
+    "assembly-21xori": {
+      "cycles": 85,
+      "instructions": 38,
+      "cpi": 2.236842105263158,
+      "profile": {
+        "fetch_empty": 45,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 10,
+        "redirects": 0,
+        "issues": 38
+      }
+    },
+    "assembly-exhaustive_nobranch": {
+      "cycles": 116,
+      "instructions": 43,
+      "cpi": 2.697674418604651,
+      "profile": {
+        "fetch_empty": 53,
+        "rob_full": 27,
+        "memory_busy": 26,
+        "head_wait": 34,
+        "redirects": 0,
+        "issues": 50
+      }
+    },
+    "assembly-factorial_2": {
+      "cycles": 120,
+      "instructions": 50,
+      "cpi": 2.4,
+      "profile": {
+        "fetch_empty": 38,
+        "rob_full": 14,
+        "memory_busy": 26,
+        "head_wait": 35,
+        "redirects": 8,
+        "issues": 57
+      }
+    },
+    "assembly-factorial_5": {
+      "cycles": 229,
+      "instructions": 137,
+      "cpi": 1.6715328467153285,
+      "profile": {
+        "fetch_empty": 41,
+        "rob_full": 45,
+        "memory_busy": 39,
+        "head_wait": 51,
+        "redirects": 11,
+        "issues": 144
+      }
+    },
+    "assembly-sort": {
+      "cycles": 2232,
+      "instructions": 1914,
+      "cpi": 1.1661442006269593,
+      "profile": {
+        "fetch_empty": 154,
+        "rob_full": 41,
+        "memory_busy": 77,
+        "head_wait": 152,
+        "redirects": 72,
+        "issues": 1916
+      }
+    }
+  },
+  "cycles": 6652,
+  "instructions": 4024,
+  "cpi": 1.6530815109343937,
+  "prediction_enabled": true
+}

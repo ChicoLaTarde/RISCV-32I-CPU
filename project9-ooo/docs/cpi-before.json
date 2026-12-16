@@ -1,0 +1,140 @@
+{
+  "configuration": [
+    1,
+    2,
+    9,
+    1,
+    0
+  ],
+  "programs": {
+    "assembly-01add": {
+      "cycles": 252,
+      "instructions": 121,
+      "cpi": 2.0826446280991737
+    },
+    "assembly-02addi": {
+      "cycles": 207,
+      "instructions": 100,
+      "cpi": 2.07
+    },
+    "assembly-03and": {
+      "cycles": 133,
+      "instructions": 62,
+      "cpi": 2.1451612903225805
+    },
+    "assembly-04andi": {
+      "cycles": 94,
+      "instructions": 43,
+      "cpi": 2.186046511627907
+    },
+    "assembly-05lui": {
+      "cycles": 60,
+      "instructions": 25,
+      "cpi": 2.4
+    },
+    "assembly-06memory": {
+      "cycles": 130,
+      "instructions": 47,
+      "cpi": 2.765957446808511
+    },
+    "assembly-07or": {
+      "cycles": 135,
+      "instructions": 64,
+      "cpi": 2.109375
+    },
+    "assembly-08ori": {
+      "cycles": 84,
+      "instructions": 37,
+      "cpi": 2.27027027027027
+    },
+    "assembly-09sll": {
+      "cycles": 308,
+      "instructions": 149,
+      "cpi": 2.0671140939597317
+    },
+    "assembly-10slli": {
+      "cycles": 189,
+      "instructions": 90,
+      "cpi": 2.1
+    },
+    "assembly-11slt": {
+      "cycles": 239,
+      "instructions": 116,
+      "cpi": 2.060344827586207
+    },
+    "assembly-12slti": {
+      "cycles": 181,
+      "instructions": 86,
+      "cpi": 2.104651162790698
+    },
+    "assembly-13sltiu": {
+      "cycles": 181,
+      "instructions": 86,
+      "cpi": 2.104651162790698
+    },
+    "assembly-14sltu": {
+      "cycles": 239,
+      "instructions": 116,
+      "cpi": 2.060344827586207
+    },
+    "assembly-15sra": {
+      "cycles": 343,
+      "instructions": 168,
+      "cpi": 2.0416666666666665
+    },
+    "assembly-16srai": {
+      "cycles": 213,
+      "instructions": 102,
+      "cpi": 2.088235294117647
+    },
+    "assembly-17srl": {
+      "cycles": 333,
+      "instructions": 162,
+      "cpi": 2.0555555555555554
+    },
+    "assembly-18srli": {
+      "cycles": 190,
+      "instructions": 91,
+      "cpi": 2.087912087912088
+    },
+    "assembly-19sub": {
+      "cycles": 237,
+      "instructions": 114,
+      "cpi": 2.0789473684210527
+    },
+    "assembly-20xor": {
+      "cycles": 134,
+      "instructions": 63,
+      "cpi": 2.126984126984127
+    },
+    "assembly-21xori": {
+      "cycles": 85,
+      "instructions": 38,
+      "cpi": 2.236842105263158
+    },
+    "assembly-exhaustive_nobranch": {
+      "cycles": 135,
+      "instructions": 43,
+      "cpi": 3.13953488372093
+    },
+    "assembly-factorial_2": {
+      "cycles": 146,
+      "instructions": 50,
+      "cpi": 2.92
+    },
+    "assembly-factorial_5": {
+      "cycles": 327,
+      "instructions": 137,
+      "cpi": 2.386861313868613
+    },
+    "assembly-sort": {
+      "cycles": 4089,
+      "instructions": 1914,
+      "cpi": 2.1363636363636362
+    }
+  },
+  "cycles": 8664,
+  "instructions": 4024,
+  "cpi": 2.1530815109343937,
+  "prediction_enabled": false
+}
