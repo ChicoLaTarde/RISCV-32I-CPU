@@ -1,0 +1,543 @@
+{
+  "configuration": [
+    1,
+    2,
+    9,
+    1,
+    0
+  ],
+  "prediction_enabled": true,
+  "wide_mode": true,
+  "backend_width": 4,
+  "programs": {
+    "assembly-01add": {
+      "cycles": 249,
+      "instructions": 121,
+      "cpi": 2.0578512396694215,
+      "profile": {
+        "fetch_empty": 218,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 31,
+        "redirects": 0,
+        "issues": 123
+      },
+      "backend": {
+        "issue4_cycles": 4,
+        "commit4_cycles": 4,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-02addi": {
+      "cycles": 201,
+      "instructions": 100,
+      "cpi": 2.01,
+      "profile": {
+        "fetch_empty": 176,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 25,
+        "redirects": 0,
+        "issues": 100
+      },
+      "backend": {
+        "issue4_cycles": 2,
+        "commit4_cycles": 2,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-03and": {
+      "cycles": 129,
+      "instructions": 62,
+      "cpi": 2.0806451612903225,
+      "profile": {
+        "fetch_empty": 113,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 16,
+        "redirects": 0,
+        "issues": 63
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-04andi": {
+      "cycles": 89,
+      "instructions": 43,
+      "cpi": 2.0697674418604652,
+      "profile": {
+        "fetch_empty": 78,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 11,
+        "redirects": 0,
+        "issues": 44
+      },
+      "backend": {
+        "issue4_cycles": 1,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-05lui": {
+      "cycles": 57,
+      "instructions": 25,
+      "cpi": 2.28,
+      "profile": {
+        "fetch_empty": 50,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 7,
+        "redirects": 0,
+        "issues": 27
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-06memory": {
+      "cycles": 99,
+      "instructions": 47,
+      "cpi": 2.106382978723404,
+      "profile": {
+        "fetch_empty": 79,
+        "rob_full": 0,
+        "memory_busy": 13,
+        "head_wait": 23,
+        "redirects": 4,
+        "issues": 58
+      },
+      "backend": {
+        "issue4_cycles": 5,
+        "commit4_cycles": 4,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-07or": {
+      "cycles": 130,
+      "instructions": 64,
+      "cpi": 2.03125,
+      "profile": {
+        "fetch_empty": 114,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 16,
+        "redirects": 0,
+        "issues": 64
+      },
+      "backend": {
+        "issue4_cycles": 1,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-08ori": {
+      "cycles": 81,
+      "instructions": 37,
+      "cpi": 2.189189189189189,
+      "profile": {
+        "fetch_empty": 71,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 10,
+        "redirects": 0,
+        "issues": 39
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-09sll": {
+      "cycles": 305,
+      "instructions": 149,
+      "cpi": 2.046979865771812,
+      "profile": {
+        "fetch_empty": 267,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 38,
+        "redirects": 0,
+        "issues": 151
+      },
+      "backend": {
+        "issue4_cycles": 5,
+        "commit4_cycles": 5,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-10slli": {
+      "cycles": 185,
+      "instructions": 90,
+      "cpi": 2.0555555555555554,
+      "profile": {
+        "fetch_empty": 162,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 23,
+        "redirects": 0,
+        "issues": 91
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-11slt": {
+      "cycles": 234,
+      "instructions": 116,
+      "cpi": 2.0172413793103448,
+      "profile": {
+        "fetch_empty": 205,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 29,
+        "redirects": 0,
+        "issues": 116
+      },
+      "backend": {
+        "issue4_cycles": 8,
+        "commit4_cycles": 7,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-12slti": {
+      "cycles": 177,
+      "instructions": 86,
+      "cpi": 2.058139534883721,
+      "profile": {
+        "fetch_empty": 155,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 22,
+        "redirects": 0,
+        "issues": 87
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-13sltiu": {
+      "cycles": 177,
+      "instructions": 86,
+      "cpi": 2.058139534883721,
+      "profile": {
+        "fetch_empty": 155,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 22,
+        "redirects": 0,
+        "issues": 87
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-14sltu": {
+      "cycles": 234,
+      "instructions": 116,
+      "cpi": 2.0172413793103448,
+      "profile": {
+        "fetch_empty": 205,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 29,
+        "redirects": 0,
+        "issues": 116
+      },
+      "backend": {
+        "issue4_cycles": 8,
+        "commit4_cycles": 7,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-15sra": {
+      "cycles": 338,
+      "instructions": 168,
+      "cpi": 2.011904761904762,
+      "profile": {
+        "fetch_empty": 296,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 42,
+        "redirects": 0,
+        "issues": 168
+      },
+      "backend": {
+        "issue4_cycles": 4,
+        "commit4_cycles": 3,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-16srai": {
+      "cycles": 209,
+      "instructions": 102,
+      "cpi": 2.049019607843137,
+      "profile": {
+        "fetch_empty": 183,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 26,
+        "redirects": 0,
+        "issues": 103
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-17srl": {
+      "cycles": 329,
+      "instructions": 162,
+      "cpi": 2.0308641975308643,
+      "profile": {
+        "fetch_empty": 288,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 41,
+        "redirects": 0,
+        "issues": 163
+      },
+      "backend": {
+        "issue4_cycles": 4,
+        "commit4_cycles": 4,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-18srli": {
+      "cycles": 185,
+      "instructions": 91,
+      "cpi": 2.032967032967033,
+      "profile": {
+        "fetch_empty": 162,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 23,
+        "redirects": 0,
+        "issues": 92
+      },
+      "backend": {
+        "issue4_cycles": 1,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-19sub": {
+      "cycles": 233,
+      "instructions": 114,
+      "cpi": 2.043859649122807,
+      "profile": {
+        "fetch_empty": 204,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 29,
+        "redirects": 0,
+        "issues": 115
+      },
+      "backend": {
+        "issue4_cycles": 5,
+        "commit4_cycles": 5,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-20xor": {
+      "cycles": 129,
+      "instructions": 63,
+      "cpi": 2.0476190476190474,
+      "profile": {
+        "fetch_empty": 113,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 16,
+        "redirects": 0,
+        "issues": 64
+      },
+      "backend": {
+        "issue4_cycles": 1,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-21xori": {
+      "cycles": 81,
+      "instructions": 38,
+      "cpi": 2.1315789473684212,
+      "profile": {
+        "fetch_empty": 71,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 10,
+        "redirects": 0,
+        "issues": 39
+      },
+      "backend": {
+        "issue4_cycles": 0,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 3,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-exhaustive_nobranch": {
+      "cycles": 113,
+      "instructions": 43,
+      "cpi": 2.627906976744186,
+      "profile": {
+        "fetch_empty": 99,
+        "rob_full": 0,
+        "memory_busy": 26,
+        "head_wait": 34,
+        "redirects": 0,
+        "issues": 52
+      },
+      "backend": {
+        "issue4_cycles": 8,
+        "commit4_cycles": 6,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-factorial_2": {
+      "cycles": 97,
+      "instructions": 50,
+      "cpi": 1.94,
+      "profile": {
+        "fetch_empty": 47,
+        "rob_full": 8,
+        "memory_busy": 26,
+        "head_wait": 35,
+        "redirects": 8,
+        "issues": 80
+      },
+      "backend": {
+        "issue4_cycles": 1,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-factorial_5": {
+      "cycles": 164,
+      "instructions": 137,
+      "cpi": 1.197080291970803,
+      "profile": {
+        "fetch_empty": 50,
+        "rob_full": 27,
+        "memory_busy": 39,
+        "head_wait": 51,
+        "redirects": 11,
+        "issues": 176
+      },
+      "backend": {
+        "issue4_cycles": 4,
+        "commit4_cycles": 0,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 3,
+        "memory_overlap": 0
+      }
+    },
+    "assembly-sort": {
+      "cycles": 1730,
+      "instructions": 1914,
+      "cpi": 0.9038662486938349,
+      "profile": {
+        "fetch_empty": 244,
+        "rob_full": 152,
+        "memory_busy": 83,
+        "head_wait": 188,
+        "redirects": 99,
+        "issues": 2592
+      },
+      "backend": {
+        "issue4_cycles": 147,
+        "commit4_cycles": 150,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 3
+      }
+    }
+  },
+  "cycles": 5955,
+  "instructions": 4024,
+  "cpi": 1.4798707753479126,
+  "rob_entries": 32
+}

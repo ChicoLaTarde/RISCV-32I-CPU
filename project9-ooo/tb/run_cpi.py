@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import json
+import re
 import tempfile
 import run_tests as suite
 
@@ -17,6 +18,7 @@ def main():
     parser.add_argument('--baseline', type=Path)
     parser.add_argument('--no-predict', action='store_true')
     parser.add_argument('--narrow', action='store_true')
+    parser.add_argument('--backend-width', type=int, choices=(2,4), default=4)
     args = parser.parse_args()
     source_root = args.rtl_root.resolve()
     config = suite.CONFIGS[args.config]
@@ -25,8 +27,11 @@ def main():
     baseline = json.loads(args.baseline.read_text()) if args.baseline else None
     if baseline and baseline['configuration'] != list(config):
         raise SystemExit('Baseline memory configuration differs')
-    report = {'configuration': config, 'prediction_enabled': not args.no_predict and
-              'parameter PREDICT_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'wide_mode': not args.narrow and 'parameter WIDE_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'programs': {}}
+    bench_text=(source_root/'tb/ooo_tb.sv').read_text()
+    matched_width=args.backend_width if 'parameter BACKEND_WIDTH' in bench_text else (2 if 'parameter WIDE_EN' in bench_text else 1)
+    depth=re.search(r'entries\s*\[\s*0\s*:\s*(\d+)\s*\]',(source_root/'rtl/ooo_rob.sv').read_text())
+    report = {'rob_entries': int(depth.group(1))+1 if depth else None, 'configuration': config, 'prediction_enabled': not args.no_predict and
+              'parameter PREDICT_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'wide_mode': not args.narrow and 'parameter WIDE_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'backend_width': 1 if args.narrow else matched_width, 'programs': {}}
     sources = (source_root/'rtl/files.f').read_text().split()
     with tempfile.TemporaryDirectory(prefix='ooo-cpi-') as temp:
         temp = Path(temp)
@@ -41,6 +46,8 @@ def main():
                     params['PREDICT_EN'] = int(not args.no_predict)
                 if 'parameter WIDE_EN' in (source_root/'tb/ooo_tb.sv').read_text():
                     params['WIDE_EN'] = int(not args.narrow)
+                if 'parameter BACKEND_WIDTH' in (source_root/'tb/ooo_tb.sv').read_text():
+                    params['BACKEND_WIDTH'] = args.backend_width
                 suite.run(['iverilog','-g2012','-s','ooo_tb','-o',binary,
                     *[f'-Pooo_tb.{k}={v}' for k,v in params.items()], *sources,*(['tb/test_memory.sv'] if (source_root/'tb/test_memory.sv').exists() else []),'tb/ooo_tb.sv'],cwd=source_root)
                 binaries[start] = binary
@@ -56,6 +63,8 @@ def main():
             profile = next((line.split()[1:] for line in output.splitlines() if line.startswith('PROFILE ')), [])
             if profile:
                 entry['profile'] = dict(zip(('fetch_empty','rob_full','memory_busy','head_wait','redirects','issues'),map(int,profile)))
+            backend = next((line.split()[1:] for line in output.splitlines() if line.startswith('BACKEND ')), [])
+            if backend: entry['backend'] = dict(zip(('issue4_cycles','commit4_cycles','five_completions','max_issue','max_commit','memory_overlap'),map(int,backend)))
             report['programs'][name] = entry
             suffix = ''
             if baseline and name in baseline['programs']:

@@ -4,6 +4,7 @@ rtl/ooo_decode.sv
 rtl/ooo_register_file.sv
 rtl/ooo_rename.sv
 rtl/ooo_issue_entry.sv
+rtl/ooo_oldest_select.sv
 rtl/ooo_scheduler.sv
 rtl/ooo_rob_entry.sv
 rtl/ooo_rob.sv

@@ -1,8 +1,8 @@
 `default_nettype none
 package ooo_types;
-    // Sixteen-entry window: a producer's physical name is its ROB slot.
+    // Thirty-two-entry window: a producer's physical name is its ROB slot.
     // Packed records keep module boundaries explicit and waveforms readable.
-    typedef logic [3:0] tag_t;
+    typedef logic [4:0] tag_t;
     typedef struct packed {
         logic [31:0] inst, pc, imm;
         logic [31:0] predicted_next_pc;

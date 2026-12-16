@@ -3,9 +3,9 @@ module ooo_register_file (
     input wire i_clk, i_rst,
     input wire [7:0][4:0] i_read_addr,
     output wire [7:0][31:0] o_read_data,
-    input wire [1:0] i_write,
-    input wire [1:0][4:0] i_write_addr,
-    input wire [1:0][31:0] i_write_data
+    input wire [3:0] i_write,
+    input wire [3:0][4:0] i_write_addr,
+    input wire [3:0][31:0] i_write_data
 );
     reg [31:0] registers [0:31];
     always @(posedge i_clk) begin
@@ -45,30 +45,48 @@ module ooo_register_file (
         end else begin
             if (i_write[0] && i_write_addr[0] != 0) registers[i_write_addr[0]] <= i_write_data[0];
             if (i_write[1] && i_write_addr[1] != 0) registers[i_write_addr[1]] <= i_write_data[1];
+            if (i_write[2] && i_write_addr[2] != 0) registers[i_write_addr[2]] <= i_write_data[2];
+            if (i_write[3] && i_write_addr[3] != 0) registers[i_write_addr[3]] <= i_write_data[3];
         end
     end
     assign o_read_data[0] = i_read_addr[0] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[0]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[0]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[0]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[0]) ? i_write_data[0] : registers[i_read_addr[0]];
     assign o_read_data[1] = i_read_addr[1] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[1]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[1]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[1]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[1]) ? i_write_data[0] : registers[i_read_addr[1]];
     assign o_read_data[2] = i_read_addr[2] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[2]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[2]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[2]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[2]) ? i_write_data[0] : registers[i_read_addr[2]];
     assign o_read_data[3] = i_read_addr[3] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[3]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[3]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[3]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[3]) ? i_write_data[0] : registers[i_read_addr[3]];
     assign o_read_data[4] = i_read_addr[4] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[4]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[4]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[4]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[4]) ? i_write_data[0] : registers[i_read_addr[4]];
     assign o_read_data[5] = i_read_addr[5] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[5]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[5]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[5]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[5]) ? i_write_data[0] : registers[i_read_addr[5]];
     assign o_read_data[6] = i_read_addr[6] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[6]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[6]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[6]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[6]) ? i_write_data[0] : registers[i_read_addr[6]];
     assign o_read_data[7] = i_read_addr[7] == 0 ? 32'b0 :
+        (i_write[3] && i_write_addr[3] == i_read_addr[7]) ? i_write_data[3] :
+        (i_write[2] && i_write_addr[2] == i_read_addr[7]) ? i_write_data[2] :
         (i_write[1] && i_write_addr[1] == i_read_addr[7]) ? i_write_data[1] :
         (i_write[0] && i_write_addr[0] == i_read_addr[7]) ? i_write_data[0] : registers[i_read_addr[7]];
 endmodule

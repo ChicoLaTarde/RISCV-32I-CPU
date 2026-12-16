@@ -70,6 +70,17 @@ def cases():
     throughput += [model.ri(1+i%8,1+i%8,1) for i in range(64)]
     throughput += [model.ri(10,10,-1),model.branch(10,0,-260,1),model.HALT]
     yield 'wide-alu-throughput',throughput,0,0
+    yield 'exec4-four-writers', [model.ri(1,0,n) for n in (1,2,3,4)] + [
+        model.rr(2,1,1),model.store(2,0),model.ri(3,1,2),model.HALT],0,0
+    for prefix in (2,3):
+        pre=[model.ri(1+i,0,11+i) for i in range(prefix)]
+        yield f'exec4-lane{prefix}-trap',pre+[0xffffffff,model.store(1,0),model.HALT],0,0
+        yield f'exec4-lane{prefix}-halt',pre+[model.HALT,model.store(1,0)],0,0
+        yield f'exec4-lane{prefix}-redirect',pre+[model.jump(5,12),model.store(1,0),0xffffffff,model.rr(6,1,5),model.HALT],0,0
+    pressure=[model.ri(20,0,256),model.ri(21,0,3)]
+    pressure += [model.ri(1,20,0,2,3)] + [model.ri(2+i%14,1,i) for i in range(40)]
+    pressure += [model.ri(20,20,512),model.ri(21,21,-1),model.branch(21,0,-172,1),model.HALT]
+    yield 'exec4-window-pressure',pressure,0,0
     for reset_after in (5, 15, 27):
         yield f'ooo-reset-pending-{reset_after}', [model.ri(1, 0, 0, 2, 3),
             model.rr(2, 1, 1), model.ri(3, 0, 7), model.HALT], 0, reset_after
@@ -128,6 +139,7 @@ def main():
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--no-predict', action='store_true')
     parser.add_argument('--narrow', action='store_true')
+    parser.add_argument('--backend-width', type=int, choices=(2,4), default=4)
     parser.add_argument('--wave', type=Path)
     parser.add_argument('--trace', type=Path)
     args = parser.parse_args()
@@ -140,6 +152,7 @@ def main():
     sources = (ROOT/'rtl/files.f').read_text().split()
     total = retired = dual = full = 0
     widths = [0,0,0]
+    backend = [0,0,0,0,0,0]
     ooo_proven = False
     with tempfile.TemporaryDirectory(prefix='ooo-regression-') as temp:
         temp = Path(temp)
@@ -154,6 +167,7 @@ def main():
                         params['RESET_ADDR'] = start
                         params['PREDICT_EN'] = int(not args.no_predict)
                         params['WIDE_EN'] = int(not args.narrow)
+                        params['BACKEND_WIDTH'] = args.backend_width
                         run(['iverilog','-g2012','-s','ooo_tb','-o',binary,
                             *[f'-Pooo_tb.{key}={value}' for key,value in params.items()],
                             *sources, 'tb/test_memory.sv', 'tb/ooo_tb.sv'], cwd=ROOT)
@@ -173,6 +187,8 @@ def main():
                     full += output.count('FULL ')
                     width = next(line.split()[1:] for line in output.splitlines() if line.startswith('WIDTH '))
                     widths = [a+int(b) for a,b in zip(widths,width)]
+                    sample = list(map(int,next(line.split()[1:] for line in output.splitlines() if line.startswith('BACKEND '))))
+                    backend = [max(a,b) if i in (3,4) else a+b for i,(a,b) in enumerate(zip(backend,sample))]
                     if name == 'ooo-load-bypass' and config_id == 1:
                         pcs = [int(line.split()[2],16) for line in output.splitlines() if line.startswith('ISSUE ')]
                         assert pcs.index(8) < pcs.index(4), ('No actual out-of-order execution', pcs)
@@ -184,6 +200,9 @@ def main():
     print(f'PASS: {total} runs; {retired} retired instructions matched the ISA model and backing memory')
     print(f'Coverage: out-of-order proof={ooo_proven}, concurrent ALU/memory completions={dual}, full-window cycles={full}')
     print(f'Width coverage: four-dispatch/dual-issue/dual-retire cycles={widths}')
+    print(f'Backend coverage: exec4/commit4/five-complete/max-issue/max-commit/memory-overlap={backend}')
+    if not args.case and args.config is None and not args.narrow and args.backend_width==4:
+        assert backend[0]>0 and backend[1]>0 and backend[2]>0, 'Four-wide execution/commit/five-result paths were not exercised'
     if not args.case and args.config is None and not args.narrow:
         assert all(widths), 'Wide datapaths not exercised'
     if not args.case and args.config is None:

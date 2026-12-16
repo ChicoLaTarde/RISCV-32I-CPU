@@ -1,5 +1,22 @@
 # Change log
 
+## Four-wide execution update
+
+| Date | Change | How |
+| --- | --- | --- |
+| 2026-12-16 | Four execution slots | Four integer/branch units; ordered memory on slot 0 |
+| 2026-12-16 | Larger OOO window | Thirty-two ROB/station entries; five-bit producer tags |
+| 2026-12-16 | Balanced scheduling | Age tournament per slot; mask prior selections |
+| 2026-12-16 | Five result lanes | Four execution completions plus delayed memory |
+| 2026-12-16 | Four-wide retirement | Ordered prefix, four RF writes, recovery from any lane |
+| 2026-12-16 | Width comparisons | Two-slot mode and one-wide fallback |
+| 2026-12-16 | Documentation | Updated architecture diagram and measured CPI reports |
+
+Arithmetic CPI: **0.5176 → 0.2776**; sort: **0.9723 → 0.9039**.
+All-25 weighted CPI: **1.5174 → 1.4799**. Frequency and mapped area remain
+unmeasured. Existing prediction and cache accelerators remain connected. Verification:
+**1,652 runs / 181,720 retired instructions** passed; structural checks clean.
+
 ## Wide single-core update
 
 | Date | Change | How |

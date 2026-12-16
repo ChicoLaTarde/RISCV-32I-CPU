@@ -2,6 +2,7 @@
 import ooo_types::*;
 module ooo_tb #(
     parameter WIDE_EN = 1,
+    parameter BACKEND_WIDTH = 4,
     parameter PREDICT_EN = 1,
     parameter CACHE_EN = 1, I_LATENCY = 2, D_LATENCY = 9,
     parameter INTERVAL = 1, RANDOM_READY = 0, RESET_ADDR = 0
@@ -13,11 +14,15 @@ module ooo_tb #(
     wire [31:0] imem_raddr, dmem_addr, dmem_wdata, imem_rdata, dmem_rdata;
     wire imem_ren, imem_ready, imem_valid, dmem_ren, dmem_wen, dmem_ready, dmem_valid;
     wire [3:0] dmem_mask;
-    wire [1:0][$bits(retire_t)-1:0] retire_lanes;
+    wire [3:0][$bits(retire_t)-1:0] retire_lanes;
     retire_t event_record;
-    integer lane;
+    integer lane,slot,bus_a,bus_b,issue_count,complete_count;
+    issue_t issued_event;
+    wakeup_t completion_a,completion_b;
+    integer exec4_cycles=0,commit4_cycles=0,five_complete_cycles=0,max_issues=0,max_commits=0;
+    integer parallel_memory_alu=0;
     integer dispatch4_cycles=0, dual_issue_cycles=0, dual_retire_cycles=0;
-    wire [3:0] issue_distance=dut.core.issued.tag-dut.core.head_tag;
+    wire [4:0] issue_distance=dut.core.issued.tag-dut.core.head_tag;
     wire retire_valid, retire_trap, retire_halt;
     wire [31:0] retire_inst, retire_pc, retire_next_pc;
     wire [4:0] retire_rs1_raddr, retire_rs2_raddr, retire_rd_waddr;
@@ -26,7 +31,7 @@ module ooo_tb #(
     wire [3:0] retire_dmem_mask;
     wire retire_dmem_ren, retire_dmem_wen;
 
-    hart #(.WIDE_EN(WIDE_EN), .RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN), .PREDICT_EN(PREDICT_EN)) dut (
+    hart #(.BACKEND_WIDTH(BACKEND_WIDTH), .WIDE_EN(WIDE_EN), .RESET_ADDR(RESET_ADDR), .CACHE_EN(CACHE_EN), .PREDICT_EN(PREDICT_EN)) dut (
         .i_clk(clk), .i_rst(rst),
         .i_imem_ready(imem_ready),
         .i_imem_valid(imem_valid),
@@ -108,39 +113,55 @@ module ooo_tb #(
     always @(posedge clk) begin
         if (!rst && counting) begin
             cycle = cycle + 1;
+            issue_count=$countones(dut.core.issue_valids);
+            complete_count=0;
+            if (issue_count>max_issues) max_issues=issue_count;
+            if (dut.core.retire_count>max_commits) max_commits=dut.core.retire_count;
+            if (issue_count==4) exec4_cycles=exec4_cycles+1;
+            if (dut.core.retire_count==4) commit4_cycles=commit4_cycles+1;
+            if (issue_count>(WIDE_EN ? BACKEND_WIDTH : 1) || dut.core.retire_count>(WIDE_EN ? BACKEND_WIDTH : 1))
+                $fatal(1,"Backend width exceeded");
             if (!terminal) begin
                 if (!dut.core.fetch_valid) fetch_empty = fetch_empty + 1;
                 if (dut.core.full) rob_full = rob_full + 1;
                 if (dut.core.memory_busy) memory_busy = memory_busy + 1;
                 if (dut.core.head.valid && !dut.core.head.done) head_wait = head_wait + 1;
                 if (dut.core.flush && !dut.core.stop) redirects = redirects + 1;
-                issues = issues + dut.core.issue_valid + dut.core.issue1_valid;
+                issues = issues + issue_count;
             end
             if (cycle > 150000) $fatal(1, "Deadlock");
-            if (dut.core.rob_count > 16) $fatal(1, "ROB overflow");
-            if (dut.core.issue_valid) begin
-                if (!dut.core.issued.src1.ready || !dut.core.issued.src2.ready)
-                    $fatal(1, "Issued an unresolved operand");
-                if (dut.core.issue_memory && issue_distance > {2'b0,dut.core.retire_count})
-                    $fatal(1, "Speculative memory side effect");
-                $display("ISSUE %0d %08x %x %x", cycle, dut.core.issued.uop.pc,
-                         dut.core.issued.tag, dut.core.head_tag);
+            if (dut.core.rob_count>32) $fatal(1,"ROB overflow");
+            if (dut.core.allocate_count>dut.core.fetch_count) $fatal(1,"Admission overflow");
+            for (slot=0;slot<4;slot=slot+1) begin
+                issued_event=dut.core.issued_entries[slot];
+                if (dut.core.issue_valids[slot]) begin
+                    if (!issued_event.src1.ready || !issued_event.src2.ready) $fatal(1,"Unresolved issue");
+                    if (slot>0 && (issued_event.uop.mem_ren || issued_event.uop.mem_wen)) $fatal(1,"Memory on non-memory slot");
+                    if (slot==0 && dut.core.issue_memory && issue_distance>{2'b0,dut.core.retire_count})
+                        $fatal(1,"Speculative memory access");
+                    $display("ISSUE %0d %08x %x %x",cycle,issued_event.uop.pc,issued_event.tag,dut.core.head_tag);
+                end
+            end
+            for (bus_a=0;bus_a<5;bus_a=bus_a+1) begin
+                completion_a=dut.core.wakeups[bus_a];
+                if (completion_a.valid) complete_count=complete_count+1;
+                for (bus_b=bus_a+1;bus_b<5;bus_b=bus_b+1) begin
+                    completion_b=dut.core.wakeups[bus_b];
+                    if (completion_a.valid && completion_b.valid && completion_a.tag==completion_b.tag)
+                        $fatal(1,"Duplicate producer completion");
+                end
+            end
+            if (complete_count==5) five_complete_cycles=five_complete_cycles+1;
+            if (dut.core.memory_wakeup.valid && issue_count>0 && !dut.core.issue_memory) begin
+                $display("DUAL_COMPLETE %0d",cycle);
+                parallel_memory_alu=parallel_memory_alu+1;
             end
             if (dut.core.allocate_count==4) dispatch4_cycles=dispatch4_cycles+1;
-            if (dut.core.issue_valid && dut.core.issue1_valid) dual_issue_cycles=dual_issue_cycles+1;
-            if (dut.core.retire_count==2) dual_retire_cycles=dual_retire_cycles+1;
-            if (dut.core.issue1_valid) begin
-                if (!dut.core.issued1.src1.ready || !dut.core.issued1.src2.ready ||
-                    dut.core.issued1.tag==dut.core.issued.tag ||
-                    dut.core.issued1.uop.mem_ren || dut.core.issued1.uop.mem_wen)
-                    $fatal(1,"Invalid second issue lane");
-                $display("ISSUE %0d %08x %x %x",cycle,dut.core.issued1.uop.pc,dut.core.issued1.tag,dut.core.head_tag);
-            end
-            if (dut.core.alu_wakeup.valid && dut.core.memory_wakeup.valid)
-                $display("DUAL_COMPLETE %0d", cycle);
-            if (dut.core.rob_count == 16) $display("FULL %0d", cycle);
-            if (dut.core.flush && dut.core.memory_busy) $fatal(1, "Flush with memory outstanding");
-            for (lane=0; lane<2; lane=lane+1) begin
+            if (issue_count>=2) dual_issue_cycles=dual_issue_cycles+1;
+            if (dut.core.retire_count>=2) dual_retire_cycles=dual_retire_cycles+1;
+            if (dut.core.rob_count==32) $display("FULL %0d",cycle);
+            if (dut.core.flush && dut.core.memory_busy) $fatal(1,"Flush with memory outstanding");
+            for (lane=0; lane<4; lane=lane+1) begin
                 event_record=retire_lanes[lane];
                 if (event_record.valid) begin
                     if (terminal) $fatal(1,"Retired after terminal instruction");
@@ -160,6 +181,7 @@ module ooo_tb #(
                 finish_count = finish_count + 1;
                 if (finish_count == 20) begin
                     $display("DONE %0d %0d", cycle - 19, retired);
+                    $display("BACKEND %0d %0d %0d %0d %0d %0d",exec4_cycles,commit4_cycles,five_complete_cycles,max_issues,max_commits,parallel_memory_alu);
                     $display("WIDTH %0d %0d %0d",dispatch4_cycles,dual_issue_cycles,dual_retire_cycles);
                     $display("PROFILE %0d %0d %0d %0d %0d %0d", fetch_empty, rob_full, memory_busy, head_wait, redirects, issues);
                     if (final_path != 0) $writememh(final_path, dmem.mem);

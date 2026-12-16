@@ -8,6 +8,7 @@ import ooo_types::*;
 // Retirement describes architectural instructions/accesses, never cache refills.
 module hart #(
     parameter WIDE_EN = 1,
+    parameter BACKEND_WIDTH = 4,
     parameter RESET_ADDR = 32'h00000000,
     parameter CACHE_EN = 1,
     parameter PREDICT_EN = 1,
@@ -55,7 +56,7 @@ module hart #(
     output wire [31:0] o_retire_dmem_wdata,
     output wire [31:0] o_retire_pc,
     output wire [31:0] o_retire_next_pc,
-    output wire [1:0][$bits(retire_t)-1:0] o_retire_lanes
+    output wire [3:0][$bits(retire_t)-1:0] o_retire_lanes
 );
     wire [31:0] core_imem_addr, core_imem_rdata;
     wire [127:0] core_imem_line;
@@ -66,7 +67,7 @@ module hart #(
     wire [4:0] core_dmem_execute_set;
     wire core_dmem_ren, core_dmem_wen, core_dmem_stall, core_dmem_drain, core_dmem_drain_busy;
 
-    ooo_core #(.RESET_ADDR(RESET_ADDR), .PREDICT_EN(PREDICT_EN), .HYBRID_EN(HYBRID_EN), .WIDE_EN(WIDE_EN)) core (
+    ooo_core #(.RESET_ADDR(RESET_ADDR), .PREDICT_EN(PREDICT_EN), .HYBRID_EN(HYBRID_EN), .WIDE_EN(WIDE_EN), .BACKEND_WIDTH(BACKEND_WIDTH)) core (
         .i_clk(i_clk),
         .i_rst(i_rst),
         .i_imem_ready(core_imem_ready),

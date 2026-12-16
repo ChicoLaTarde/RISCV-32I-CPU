@@ -1,122 +1,126 @@
-# Single-core dataflow and correctness contracts
+# Four-wide execution, one core
 
 ```mermaid
 flowchart LR
-  IC[16-byte I-cache hit line] --> F[Up to 4 fetch records]
-  BP[Four prediction lookups] --> F
-  F --> D[4 parallel decoders]
-  D --> R[4-wide rename / 8 source probes]
-  R --> IQ[16 reservation stations]
-  R --> ROB[16-entry ROB / 4 allocations]
-  IQ --> S[Oldest-ready selection]
-  S --> X0[General ALU / branch / address]
-  S --> X1[Second ALU / branch]
-  X0 --> LSU[One ordered LSU]
-  LSU <--> DC[D-cache]
-  X0 --> WB[3 completion / wakeup lanes]
-  X1 --> WB
-  LSU --> WB
+  IC[128-bit I-cache hit packet] --> F[4-record fetch buffer]
+  BP[Hybrid / BTB / RAS] --> F
+  F --> D[4 decoders]
+  D --> R[4-wide rename / 8 probes]
+  R --> IQ[32 reservation stations]
+  R --> ROB[32-entry ROB]
+  IQ --> S[4 balanced oldest-ready selections]
+  S --> X0[Slot 0: ALU / branch / address]
+  S --> X123[Slots 1–3: three ALU / branch units]
+  X0 --> M[Ordered LSU]
+  M <--> DC[D-cache / buffers]
+  X0 --> WB[5 independent result / wakeup lanes]
+  X123 --> WB
+  M --> WB
   WB --> IQ
   WB --> ROB
-  ROB --> C[Up to 2 ordered commits]
-  C --> RF[Architectural RF / 2 ordered writes]
+  ROB --> C[Up to 4 ordered commits]
+  C --> RF[Architectural RF / 4 writes]
   RF --> R
-  C -->|prediction training| BP
-  C -->|redirect / squash| F
+  C -->|train one control| BP
+  C -->|precise recovery| F
 ```
 
-## Fetch and decode
+## Width and state ownership
 
-A resident 16-byte cache line supplies one to four words beginning at the
-requested PC. Fetch stops at the line boundary and after the first predicted
-taken control. Each instruction keeps its PC, predicted next PC and predictor
-index. A four-record elastic buffer permits only prefix consumption; partial
-ROB admission shifts the remaining records without refetching or dropping them.
-A miss owns one accepted request. An old response after recovery is drained
-and discarded before the redirected fetch proceeds. With caches disabled or
-with the legacy adapter, each response supplies one instruction.
+Fetch/decode/rename admit at most four instructions per cycle. Four execution
+slots and four commit lanes now match that supply. `BACKEND_WIDTH=2` selects
+two execution/commit lanes without changing fetch width or the 32-entry window;
+`WIDE_EN=0` selects the one-wide fallback. All modes use one `i_clk`.
 
-Four explicit `ooo_decode` instances independently decode the packet. Address
-and register widths remain 32-bit RV32I; the 128-bit bundle is instruction
-bandwidth, not a wider ISA. The predictor uses four lookup instances with
-identical retirement updates; synthesis can merge equivalent state while
-preserving the read paths. Prediction is committed-history hybrid/BTB/RAS.
+The ROB and stations have 32 entries. Five-bit tags identify physical producers
+in those entries. There is no separate physical register file/free list.
+Architectural register state changes only at retirement. Eight read ports serve
+the four decode lanes; four ordered write ports serve the commit lanes. A
+repeated destination is written by the youngest committing lane. x0 never
+acquires a mapping or changes value.
 
-## Four-wide rename
+## Rename and completion
 
-A four-bit producer tag names a live ROB slot. Eight operand probes resolve
-four instructions' two sources from committed registers, completed ROB values,
-or any of three same-cycle result buses. Otherwise the operand waits on its
-producer tag.
+Sources resolve from committed registers, completed ROB results, or five
+same-cycle completion buses. Unready operands wait on a producer tag. Within a
+bundle, each source selects the newest matching older destination, and later
+renames overwrite earlier mappings. Commit clears only a mapping still owned
+by that producer tag. Full-window commit and allocation can reuse slots on the
+same edge without losing the older operand values.
 
-Sources within a bundle are resolved in program order. A later lane reading
-an earlier lane's destination waits on that earlier physical tag. Multiple
-older matching writes choose the youngest preceding lane. Destination-map
-updates run oldest to youngest, so the final mapping belongs to the newest
-writer. Commit clears a mapping only if its tag still owns that mapping.
-Two architectural writes to the same register give the younger commit lane
-priority. x0 always reads zero and is never renamed or written.
+Four integer/branch execution units support the existing RV32I arithmetic,
+logic, shifts, comparisons and branch/target checks. Slot 0 also calculates
+addresses for the single LSU. Slots 1–3 select non-memory operations. An
+older delayed memory response can finish with four current execution results,
+so stations, dispatch and the ROB all accept five completion lanes. The
+shared packed records carry producer tag, value and retirement metadata.
 
-## Schedule and complete
+## Age selection
 
-Sixteen stations correspond to the sixteen ROB slots. A station is freed on
-issue; its ROB slot stays occupied until retirement. Selection starts at the
-head and skips unresolved older work. Slot 0 can issue arithmetic, control or
-an eligible memory instruction. Slot 1 chooses a distinct ready non-memory
-instruction and has an independent ALU/branch unit.
+Each slot uses `ooo_oldest_select`, a balanced 32-candidate age tournament.
+Its tree has five comparison levels, using age relative to the ROB head to
+handle wraparound. Later slots mask earlier selections and memory operations,
+so no instruction issues twice. The selections are ordered; the five-level
+figure describes one selector, not the complete critical path across all
+four slot decisions. Clock frequency has not been measured.
 
-At most one memory operation enters per cycle. It must be the current head or
-become head after this edge's committed predecessors. Recovery suppresses both
-issue slots. This prevents speculative stores and memory reordering without a
-speculative load/store queue. A cache hit completes at the issue edge; a stall
-captures the request and holds address, byte mask and data stable. An older
-memory completion can coincide with two ALU completions, requiring three result
-ports and three wakeup paths.
+Waiting older work can be skipped by younger ready arithmetic/control work.
+No same-cycle combinational dependency chain is invented between lanes:
+consumers wake from completion and become schedulable after the clock edge.
 
-Four allocations and two commits can wrap independently. A full window may
-reuse slots retired on the same edge. Operand values and tags are read before
-slot reuse. No delayed ALU pipeline result survives a flush, and no younger
-memory transaction is outstanding at recovery. Pipelined units or speculative
-loads would need cancellation or generation-qualified completion tags.
+## Memory and recovery
 
-## Paired retirement and recovery
+The LSU accepts at most one commit-ordered instruction. A memory operation
+can enter when its predecessors commit on that edge; issue is suppressed on
+recovery. Hits complete at issue. A stalled request is captured once and held
+stable until the adapter releases its stall. The ALUs continue while memory
+waits. This core does not perform speculative load replay or nonblocking demand
+cache access. The existing split caches, prefetching, victim buffering and
+write-through buffering remain connected.
 
-Commit lane 0 is older. Lane 1 commits only after lane 0 is eligible and has
-no redirect or terminal condition. A lane-1 trap, halt or prediction mismatch
-commits the older instruction, then recovers using lane 1's resolved PC.
-Faulting instructions cannot update registers or memory. Two control
-instructions do not commit together, keeping predictor/RAS training to one
-ordered update per cycle. A correctly predicted control can retire with an
-ordinary instruction.
+Retirement accepts a ready prefix of up to four instructions. A redirect,
+trap or halt in any lane commits the older prefix and suppresses successors.
+Two controls do not commit together, keeping predictor/RAS updates ordered.
+Recovery preserves committed RF writes, clears speculative state, and drains
+an accepted old instruction-fetch response before using the redirected stream.
+Terminal commit waits for buffered data writes and cache activity to drain.
+Drain status is state-only, avoiding feedback through the current request's
+combinational stall.
 
-Architectural registers contain the committed recovery state. Recovery clears
-the map, stations and ROB while retaining writes from the committing older
-instructions. Terminal commit waits for buffered stores and cache activity to
-drain. A separate state-only drain signal prevents feedback through the
-current memory request's combinational stall.
+Five-bit tags are safe under these lifetimes: ALUs have no delayed results
+surviving recovery, and memory never issues from a wrong path. Adding pipelined
+units or speculative loads would require cancellation or generation-qualified
+tags before slot reuse.
 
-## Debug and integration
+## Retained front end and caches
 
-The production hierarchy contains one `hart.core`. Useful waveform points:
+A default hit reads the existing 16-byte I-cache line. Fetch forms up to four
+records, truncates at a line boundary or predicted taken branch, and consumes
+only an admitted prefix. Each record preserves PC and prediction metadata.
+Word-wide external memory ports are unchanged. Uncached/legacy operation
+supplies one fetched instruction per response.
+
+Prediction remains retirement-trained bimodal/gshare/chooser with tagged BTB
+and resolved RAS. Default I/D caches are separate 1 KiB, four-way structures
+with 16-byte lines and tree replacement. Prefetch logic and the D-cache victim
+and write queues are retained; this update does not claim new cache policies
+or a new ISA extension.
+
+## Debug
 
 | Signal/hierarchy | Meaning |
 | --- | --- |
-| `frontend.o_count`, `packets` | Available prefix of fetched instructions |
-| `decode0` ... `decode3` | Parallel instruction decoders |
 | `allocate_count`, `tail_tag` | Up to four admitted instructions |
-| `rename.mapped`, `rename.map` | Newest producer per architectural register |
-| `dispatch_entries` | Resolved intra-bundle dependencies |
-| `iq_ready`, `iq_occupied` | Ready versus waiting stations |
-| `issue_valid`, `issued` | First execution slot |
-| `issue1_valid`, `issued1` | Second execution slot |
-| `alu_wakeup`, `alu1_wakeup`, `memory_wakeup` | Three completion lanes |
-| `head`, `second`, `retire_count` | Two architectural commit candidates |
-| `o_retire_lanes` | Complete, ordered retirement records |
-| `flush`, `recovery_pc`, `stopped` | Recovery and terminal control |
+| `rename.mapped`, `rename.map` | Newest physical producer per register |
+| `issue_valids[3:0]`, `issued_entries` | Four selected instructions |
+| `scheduler.pick0` … `pick3` | Balanced age-selection trees |
+| `wakeups[4:0]`, `results[4:0]` | Four execution results plus memory completion |
+| `head`, `second`, `third`, `fourth` | Ordered commit candidates |
+| `retire_count`, `o_retire_lanes[3:0]` | Actual retired prefix and full records |
+| `flush`, `recovery_pc`, `stopped` | Recovery and terminal state |
 
-The testbench reads **both** retirement records in order each clock. Legacy
-scalar output observes lane 0 only; use `WIDE_EN=0` for an unchanged scalar
-monitor. `WIDTH` reports four-dispatch, dual-issue and dual-retire cycles.
-`PROFILE` conditions can overlap and should not be added as separate stall
-losses. `ISSUE`, `RET`, `MEM` and VCD output support instruction-by-instruction
-comparison with the sequential oracle.
+Read every valid retirement record oldest to youngest. The scalar legacy
+outputs describe lane 0 only. `BACKEND` reports four-issue, four-commit,
+five-completion counts and observed maximum widths. `PROFILE` conditions can
+overlap and must not be summed as separate losses. Directed/reference tests
+check registers, control flow, memory metadata and final backing bytes.

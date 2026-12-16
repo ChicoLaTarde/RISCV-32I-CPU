@@ -1,0 +1,39 @@
+{
+  "configuration": [
+    1,
+    2,
+    9,
+    1,
+    0
+  ],
+  "prediction_enabled": true,
+  "wide_mode": true,
+  "backend_width": 4,
+  "programs": {
+    "wide-alu-throughput": {
+      "cycles": 1833,
+      "instructions": 6602,
+      "cpi": 0.27764313844289606,
+      "profile": {
+        "fetch_empty": 127,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 19,
+        "redirects": 2,
+        "issues": 6606
+      },
+      "backend": {
+        "issue4_cycles": 1600,
+        "commit4_cycles": 1599,
+        "five_completions": 0,
+        "max_issue": 4,
+        "max_commit": 4,
+        "memory_overlap": 0
+      }
+    }
+  },
+  "cycles": 1833,
+  "instructions": 6602,
+  "cpi": 0.27764313844289606,
+  "rob_entries": 32
+}

@@ -1,62 +1,67 @@
-# Single-core CPI — four-wide front end
+# Four-wide execution performance
 
-One core in every measurement. Instruction memory latency is 2 cycles, data
-latency 9, interval 1, with caches enabled and cold at reset (configuration 5).
-CPI includes startup and final drain and counts both ordered retirement lanes.
-These are local programs, not the unreleased course benchmark.
+One core, RV32I, cold caches, instruction latency 2, data latency 9, interval 1,
+and no randomized readiness (configuration 5). All architectural work is
+checked against the ISA oracle before reporting CPI. The measurement includes
+reset-release startup and final data-cache drain; post-halt settling is excluded.
 
-| Program | Previous optimized core CPI | New one-wide CPI | New wide CPI |
+| Workload | Previous 2-slot / 16-entry core | 2-slot / 32-entry comparison | 4-slot / 32-entry default |
 | --- | --- | --- | --- |
-| 06memory | 2.5106 | 2.5106 | 2.1064 |
-| factorial_2 | 2.4000 | 2.4000 | 2.0000 |
-| factorial_5 | 1.6715 | 1.6715 | 1.2628 |
-| sort | 1.1661 | 1.1630 | 0.9723 |
-| All 25, weighted | 1.6531 | 1.6516 | 1.5174 |
+| 06memory | 2.1064 | 2.1064 | 2.1064 |
+| factorial_2 | 2.0000 | 2.0000 | 1.9400 |
+| factorial_5 | 1.2628 | 1.2628 | 1.1971 |
+| sort | 0.9723 | 0.9744 | 0.9039 |
+| All 25, weighted | 1.5174 | 1.5184 | 1.4799 |
 
-Sort: **2,232 → 1,861 cycles**, or **16.62% fewer cycles** than the previous
-optimized single-core design. The same current RTL in one-wide mode takes
-2,226 cycles; width alone saves **16.40%**. All 25 programs retire the same
-4,024 architectural instructions. Weighted CPI is total cycles divided by
-that total, not an unweighted average of per-program CPIs.
+All 25 programs retire the same 4,024 instructions. The previous core took
+6,106 cycles; the four-slot default takes 5,955, **2.47% fewer cycles**. Sort
+improves from 1,861 to 1,730 cycles, **7.04% fewer cycles**. The current
+32-entry two-slot mode takes 1,865 sort cycles; the wider backend therefore
+saves **7.24%** against that controlled width comparison.
 
-The generated `wide-alu-throughput` loop retires 6,602 instructions:
+The independent arithmetic loop exposes available instruction-level parallelism:
 
-| Mode | Cycles | CPI |
-| --- | --- | --- |
-| Current one-wide | 6,686 | 1.0127 |
-| Current wide | 3,417 | 0.5176 |
+| Current RTL mode | Cycles | Retired instructions | CPI |
+| --- | --- | --- | --- |
+| Two-slot backend | 3,417 | 6,602 | 0.5176 |
+| Four-slot backend | 1,833 | 6,602 | 0.2776 |
 
-This workload has independent arithmetic chains and a warm repeated loop,
-showing useful width near the two-issue throughput limit. It is a directed
-throughput test, not a prediction for memory-bound or branch-heavy programs.
-The decoder width is four instructions, issue and retirement width are two;
-the peak retirement rate is two instructions per cycle.
+That is **46.36% fewer cycles**, with four-issue, four-commit and five-completion
+activity observed in verification. The theoretical retirement limit is four
+instructions per cycle (CPI 0.25); dependencies, branches, memory and startup
+prevent every workload from reaching it. Short cold-code assembly tests remain
+limited by instruction supply, so their gains are much smaller than the warm
+arithmetic loop. No claim is made about the unreleased Gradescope benchmark.
 
-## Changes
+## Architecture changes
 
-| Change | How |
+| Change | Implementation |
 | --- | --- |
-| Four-wide supply/decode | Read existing 128-bit I-cache line; four explicit decoders |
-| Four-wide rename | Eight operand probes; intra-bundle RAW/WAW handling |
-| Larger OOO window | Sixteen ROB entries and reservation stations |
-| Dual issue | General slot plus independent ALU/branch slot |
-| Three result lanes | Two ALU results plus an older memory completion |
-| Paired retirement | Two ordered writes; precise lane-1 recovery |
-| Single-core focus | Archive dual-core wrapper/tests; default build is one hart |
+| Four execution slots | Four full existing integer/branch units; slot 0 also addresses memory |
+| Thirty-two-entry window | Five-bit ROB producer names and thirty-two reservation stations |
+| Balanced selection | Five-level age tournament per slot; earlier selections masked |
+| Five completions | Four current execution results plus an older memory response |
+| Four commits | Ready prefix, four RF writes, precise fault/redirect in any lane |
+| Parameter comparison | `BACKEND_WIDTH=2/4`; `WIDE_EN=0` one-wide fallback |
+| Existing accelerators | Four-wide decode, hybrid/BTB/RAS, split caches, prefetch/victim/write buffers retained |
+
+Memory accesses remain commit-ordered and demand cache misses remain blocking
+for the LSU. There is no speculative load replay, new ISA extension, or early
+branch checkpoint mechanism in this update. Those limits explain why a wider
+execution backend does not multiply every program's speed.
 
 ```sh
 make -C project9-ooo cpi
-make -C project9-ooo width-compare CPI_CASE=assembly-sort
-make -C project9-ooo width-compare CPI_CASE=wide-alu-throughput
+make -C project9-ooo backend-compare CPI_CASE=assembly-sort
+make -C project9-ooo backend-compare CPI_CASE=wide-alu-throughput
 ```
 
-Raw measurements: [previous optimized single core](cpi-before-wide.json),
-[current one-wide](cpi-one-wide.json), [current wide](cpi-wide.json),
-[arithmetic one-wide](cpi-alu-narrow.json), and
-[arithmetic wide](cpi-alu-wide.json). Earlier `cpi-before.json` and
-`cpi-after.json` preserve the first optimization phase.
+Machine-readable results: [previous default](cpi-before-exec4.json),
+[current two-slot](cpi-backend2.json), [current four-slot](cpi-exec4.json),
+[arithmetic two-slot](cpi-alu-backend2.json), and
+[arithmetic four-slot](cpi-alu-exec4.json). Earlier reports remain historical.
 
-Memory operations remain commit-ordered, so memory latency and branches can
-limit gains even with wide decode. Fmax and mapped area are unmeasured; these
-results establish cycle savings, not wall-clock speed at a measured frequency.
-The old dual-core results are historical and excluded from current claims.
+Fmax and mapped area are unmeasured. Generic structural synthesis passed;
+cycle savings alone do not establish a higher clock frequency or wall-clock
+speed. Profile conditions may overlap and should not be added as independent
+stall losses.

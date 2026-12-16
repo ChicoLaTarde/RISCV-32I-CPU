@@ -1,19 +1,17 @@
-# Verification — wide single core, 2026-12-16
+# Four-slot execution verification — 2026-12-16
 
-**1,320 runs / 153,744 retired instructions checked** against the sequential
-RV32I model and complete 64 KB final data-memory images:
+**1,652 runs / 181,720 retired instructions** matched the sequential RV32I
+oracle and complete 64 KB final backing-memory images.
 
 | Mode | Programs | Timing configurations | Runs | Instructions checked |
 | --- | --- | --- | --- | --- |
-| Four-wide decode, dual issue/retire | 110 | 8 | 880 | 102,496 |
-| One-wide fallback | 110 | 2 | 220 | 25,624 |
-| Wide, predictor disabled | 110 | 2 | 220 | 25,624 |
+| Four execution/commit slots | 118 | 8 | 944 | 103,840 |
+| Two execution/commit slots | 118 | 2 | 236 | 25,960 |
+| One-wide fallback | 118 | 2 | 236 | 25,960 |
+| Four slots, predictor off | 118 | 2 | 236 | 25,960 |
 
-The wide matrix ran 109 programs in its initial sweep and the final paired-WAW
-case across all eight configurations afterward. The fallback matrices likewise
-ran 109 programs plus the paired-WAW case under both quick configurations.
-All current cases have therefore passed the listed mode/timing combinations.
-`make check` runs the complete current wide matrix and the one-wide quick set.
+All 25 assembly fixtures are included. The two quick configurations are 1 and
+5 in the matrix below. The 32-entry window is retained in each mode.
 
 | ID | Caches | Instruction latency | Data latency | Interval | Random ready |
 | --- | --- | --- | --- | --- | --- |
@@ -26,32 +24,44 @@ All current cases have therefore passed the listed mode/timing combinations.
 | 6 | on | 4 | 17 | 5 | on |
 | 7 | on | 7 | 3 | 2 | on |
 
-The two quick configurations are IDs 1 and 5. All 25 existing assembly
-fixtures are included. Other cases cover RAW/WAR/WAW, eight source probes,
-intra-bundle dependencies, two writes to one register, youngest rename priority,
-x0, ROB full/wrap, partial admission, line starts at offsets 4/8/12, byte and
-halfword memory operations, 64 KB addresses, branch aliasing, wrong-path stores,
-traps/halts, faults and redirects in retirement lane 1, and reset in flight.
+The four-slot matrix observed **8,298 four-issue cycles**, **8,150 four-commit
+cycles**, and **44 five-completion cycles**. Maximum issue and commit were
+both four. It also observed 11,974 full-window cycles and 268 cycles in which
+an older memory response completed alongside execution work. The two-slot
+mode observed maximum issue/commit of two; the one-wide mode observed one.
 
-The wide matrix observed **5,736 four-instruction dispatch cycles**,
-**25,384 dual-issue cycles**, and **22,378 paired-retirement cycles**. The
-one-wide mode observed zero of these multi-instruction events. The directed
-load-bypass case still proves younger independent work issues before an older
-blocked instruction, while retirement remains in program order.
+Directed coverage includes:
 
-Retirement checks include instruction bits/PC, used source values, destination
-writes, next PC, traps/halts, and per-instruction memory metadata. Wrong-path
-instructions contribute neither architectural retirement nor backing writes.
-The checker counts both retirement lanes; it does not infer retired work from
-issue events or decoder activity.
+- Four simultaneous writers to one architectural register, with youngest commit priority.
+- Intra-bundle RAW/WAW, WAR capture, x0, same-cycle completion-to-dispatch forwarding.
+- Faults, halts and redirects in commit lanes 0 through 3; correct older-prefix commit.
+- Thirty-two-entry pressure, wraparound, full-window reuse and partial admission.
+- Legal issue roles, resolved operands and no duplicate producer completions.
+- Ordered byte/halfword/word loads/stores, 64 KB addresses and buffered-store drain.
+- Branch tag aliasing, wrong-path stores, nonzero reset PC and reset in flight.
 
-Icarus `-g2012 -Wall` elaborates the single-core `hart`. All production sources
-pass the manifest, explicit-net, single-clock and no-`generate`/`for` guards.
-The archived dual-core files are excluded from production and current tests.
+The load-bypass test still proves younger independent work can execute ahead
+of an older blocked instruction. The checker consumes all four retirement
+records in order and compares instruction/PC, used source values, writes,
+next PC, traps/halts, memory metadata and final bytes. Decoder or issue events
+are never substituted for architectural retirement counts.
 
-Slang/Yosys elaboration, process lowering, optimization and `check -assert`
-passed with **zero frontend warnings and zero structural problems**. The
-unmapped single-core netlist had 6,002 generic cells and 39,172 inferred memory
-bits. These are not technology-mapped area or timing measurements. Fmax,
-physical area, formal proof, UVM and hardware bring-up remain unmeasured or
-unperformed.
+Icarus `-g2012 -Wall` elaboration passes. All 30 production files pass explicit
+net, single-clock, complete-manifest and no-`generate`/`for` source checks.
+Slang/Yosys process lowering, optimization and `check -assert` report zero
+frontend warnings and zero structural problems for the single-core `hart`.
+The unmapped netlist has 10,765 generic cells and 39,204 inferred memory bits;
+these include implementation structures and are not cache-capacity or mapped
+area measurements. Fmax, technology-mapped area, formal proof, UVM and hardware
+bring-up remain unmeasured or unperformed.
+
+```sh
+make -C project9-ooo check
+make -C project9-ooo test-predict-off
+make -C project9-ooo synth YOSYS=yowasp-yosys
+```
+
+The default `check` runs source checks, the four-slot full matrix, and the
+two-slot and one-wide quick sweeps. Predictor-off verification has its own
+explicit target. CPI and width comparisons are recorded separately in
+[performance](performance.md).
