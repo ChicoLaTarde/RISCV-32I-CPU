@@ -1,6 +1,7 @@
 rtl/ooo_types.sv
 rtl/ooo_frontend.sv
 rtl/ooo_decode.sv
+rtl/ooo_register_file.sv
 rtl/ooo_rename.sv
 rtl/ooo_issue_entry.sv
 rtl/ooo_scheduler.sv
@@ -26,4 +27,3 @@ rtl/common/instruction_memory_adapter.v
 rtl/common/memory_stage.v
 rtl/common/rf.v
 rtl/common/branch_predictor.v
-rtl/dual_core.sv

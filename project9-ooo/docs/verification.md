@@ -1,14 +1,21 @@
-# Verification — 2026-12-16
+# Verification — wide single core, 2026-12-16
 
-`make check`: **800 single-core runs passed; 49,344 retired instructions** matched the
-sequential ISA oracle. Every run also checked retirement memory metadata and
-the complete 64 KB final backing-memory image.
+**1,320 runs / 153,744 retired instructions checked** against the sequential
+RV32I model and complete 64 KB final data-memory images:
 
-Each configuration ran the same 100 programs, including all 25 existing
-assembly fixtures, randomized instruction streams and directed backend cases.
-The readiness randomization is deterministic and reproducible.
+| Mode | Programs | Timing configurations | Runs | Instructions checked |
+| --- | --- | --- | --- | --- |
+| Four-wide decode, dual issue/retire | 110 | 8 | 880 | 102,496 |
+| One-wide fallback | 110 | 2 | 220 | 25,624 |
+| Wide, predictor disabled | 110 | 2 | 220 | 25,624 |
 
-| ID | Caches | Instruction latency | Data latency | Initiation interval | Random ready |
+The wide matrix ran 109 programs in its initial sweep and the final paired-WAW
+case across all eight configurations afterward. The fallback matrices likewise
+ran 109 programs plus the paired-WAW case under both quick configurations.
+All current cases have therefore passed the listed mode/timing combinations.
+`make check` runs the complete current wide matrix and the one-wide quick set.
+
+| ID | Caches | Instruction latency | Data latency | Interval | Random ready |
 | --- | --- | --- | --- | --- | --- |
 | 0 | off | 0 | 0 | 1 | off |
 | 1 | off | 0 | 23 | 1 | off |
@@ -19,45 +26,32 @@ The readiness randomization is deterministic and reproducible.
 | 6 | on | 4 | 17 | 5 | on |
 | 7 | on | 7 | 3 | 2 | on |
 
-Directed coverage includes RAW/WAW/WAR dependencies, source/destination
-overlap, x0, ROB full/wrap, simultaneous commit/rename, byte/halfword loads and
-stores, 64 KB addresses, wrong-path stores/traps/halts, alignment faults,
-JAL/JALR, backward branches, nonzero reset PC, and reset during pending work.
+The two quick configurations are IDs 1 and 5. All 25 existing assembly
+fixtures are included. Other cases cover RAW/WAR/WAW, eight source probes,
+intra-bundle dependencies, two writes to one register, youngest rename priority,
+x0, ROB full/wrap, partial admission, line starts at offsets 4/8/12, byte and
+halfword memory operations, 64 KB addresses, branch aliasing, wrong-path stores,
+traps/halts, faults and redirects in retirement lane 1, and reset in flight.
 
-The `ooo-load-bypass` case under configuration 1 explicitly checks that the
-younger independent instruction at PC `0x08` issues before the blocked older
-instruction at PC `0x04`. Both retire in program order and match the ISA model.
-The suite observed **100 simultaneous ALU/memory completion cycles** and
-**19,083 full-window cycles**. These counts are functional coverage, not
-performance measurements.
+The wide matrix observed **5,736 four-instruction dispatch cycles**,
+**25,384 dual-issue cycles**, and **22,378 paired-retirement cycles**. The
+one-wide mode observed zero of these multi-instruction events. The directed
+load-bypass case still proves younger independent work issues before an older
+blocked instruction, while retirement remains in program order.
 
-Predictor-disabled fallback: **200 additional runs / 12,336 instructions**
-passed under the two quick configurations. BTB-tag alias recovery and buffered
-byte-store drain pressure are included in the 100-program suite.
+Retirement checks include instruction bits/PC, used source values, destination
+writes, next PC, traps/halts, and per-instruction memory metadata. Wrong-path
+instructions contribute neither architectural retirement nor backing writes.
+The checker counts both retirement lanes; it does not infer retired work from
+issue events or decoder activity.
 
-Dual-core verification: **132 runs / 71,204 instructions** matched two separate
-ISA oracles and private 64 KB backing memories. Each of four timing setups ran
-33 program pairs, including all 25 assembly fixtures on each core. Directed
-pairs check distinct data at identical addresses, unequal program lengths,
-one-core halt/trap, delayed startup, independent reset, different reset vectors,
-and buffer drain while the other core is halted. There were **10,307 cycles**
-with simultaneous retirement from both cores.
+Icarus `-g2012 -Wall` elaborates the single-core `hart`. All production sources
+pass the manifest, explicit-net, single-clock and no-`generate`/`for` guards.
+The archived dual-core files are excluded from production and current tests.
 
-Icarus elaboration with `-g2012 -Wall`: no warnings. Production source checks
-passed for all 29 files, including the complete manifest, explicit nets, one
-clock, and absence of `generate`/procedural `for` constructs.
-
-Yosys with the slang frontend successfully elaborated the cached
-`dual_core`: zero frontend errors/warnings; `check -assert` found zero
-structural problems after process lowering and optimization. The generic
-netlist had 5,866 cells and 54,664 inferred memory bits. These are unmapped RTL
-statistics, not standard-cell area or FPGA resource/timing estimates.
-
-Reproduce the structural check with a Yosys build that includes `read_slang`:
-
-```sh
-make synth YOSYS=yowasp-yosys
-```
-
-No technology-mapped synthesis, timing closure, formal proof, UVM environment,
-hardware bring-up or course-autograder qualification has been performed.
+Slang/Yosys elaboration, process lowering, optimization and `check -assert`
+passed with **zero frontend warnings and zero structural problems**. The
+unmapped single-core netlist had 6,002 generic cells and 39,172 inferred memory
+bits. These are not technology-mapped area or timing measurements. Fmax,
+physical area, formal proof, UVM and hardware bring-up remain unmeasured or
+unperformed.

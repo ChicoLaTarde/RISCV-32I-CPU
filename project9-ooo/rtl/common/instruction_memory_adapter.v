@@ -17,6 +17,8 @@ module instruction_memory_adapter #(
     output wire o_req_ready,
     output wire o_res_valid,
     output wire [31:0] o_res_rdata,
+    output wire [127:0] o_res_line,
+    output wire o_res_line_valid,
     input wire i_mem_ready,
     input wire i_mem_valid,
     input wire [31:0] i_mem_rdata,
@@ -29,6 +31,8 @@ module instruction_memory_adapter #(
     reg [31:0] pending_addr;
     wire [31:0] cache_addr, advanced_addr, legacy_addr;
     wire [31:0] advanced_data, legacy_data;
+    wire [127:0] advanced_line;
+    wire advanced_line_valid;
     wire advanced_busy, legacy_busy, advanced_ren, legacy_ren, busy;
 
     assign cache_addr = pending ? pending_addr : i_req_addr;
@@ -36,6 +40,8 @@ module instruction_memory_adapter #(
     assign o_req_ready = CACHE_EN ? (!i_rst && !pending) : i_mem_ready;
     assign o_res_valid = CACHE_EN ? (!i_rst && !busy && (pending || i_req_ren)) : i_mem_valid;
     assign o_res_rdata = !CACHE_EN ? i_mem_rdata : CACHE_UPGRADE ? advanced_data : legacy_data;
+    assign o_res_line = advanced_line;
+    assign o_res_line_valid = USE_ADVANCED && advanced_line_valid && o_res_valid;
     assign o_mem_addr = !CACHE_EN ? i_req_addr : CACHE_UPGRADE ? advanced_addr : legacy_addr;
     assign o_mem_ren = !CACHE_EN ? i_req_ren : CACHE_UPGRADE ? advanced_ren : legacy_ren;
 
@@ -46,6 +52,7 @@ module instruction_memory_adapter #(
         .i_mem_ready(USE_ADVANCED && i_mem_ready), .i_mem_valid(USE_ADVANCED && i_mem_valid),
         .i_mem_rdata(i_mem_rdata), .o_mem_addr(advanced_addr), .o_mem_ren(advanced_ren),
         .o_mem_wen(), .o_mem_wdata(), .o_busy(advanced_busy), .o_res_rdata(advanced_data),
+        .o_res_line(advanced_line), .o_res_line_valid(advanced_line_valid),
         .i_req_addr(cache_addr), .i_req_ren(USE_ADVANCED && i_req_ren),
         .i_req_wen(1'b0), .i_req_mask(4'b1111), .i_req_wdata(32'b0)
     );

@@ -1,4 +1,5 @@
 `default_nettype none
+import ooo_types::*;
 
 // Out-of-order research core; public memory and retirement boundary.
 // Fetch predicts through the BTB/hybrid/RAS; only retired instructions train it.
@@ -6,6 +7,7 @@
 // Backing requests issue only on ready. Memory valid acknowledges reads only.
 // Retirement describes architectural instructions/accesses, never cache refills.
 module hart #(
+    parameter WIDE_EN = 1,
     parameter RESET_ADDR = 32'h00000000,
     parameter CACHE_EN = 1,
     parameter PREDICT_EN = 1,
@@ -52,16 +54,19 @@ module hart #(
     output wire [31:0] o_retire_dmem_rdata,
     output wire [31:0] o_retire_dmem_wdata,
     output wire [31:0] o_retire_pc,
-    output wire [31:0] o_retire_next_pc
+    output wire [31:0] o_retire_next_pc,
+    output wire [1:0][$bits(retire_t)-1:0] o_retire_lanes
 );
     wire [31:0] core_imem_addr, core_imem_rdata;
+    wire [127:0] core_imem_line;
+    wire core_imem_line_valid;
     wire core_imem_ren, core_imem_ready, core_imem_valid;
     wire [31:0] core_dmem_addr, core_dmem_wdata, core_dmem_rdata;
     wire [3:0] core_dmem_mask;
     wire [4:0] core_dmem_execute_set;
     wire core_dmem_ren, core_dmem_wen, core_dmem_stall, core_dmem_drain, core_dmem_drain_busy;
 
-    ooo_core #(.RESET_ADDR(RESET_ADDR), .PREDICT_EN(PREDICT_EN), .HYBRID_EN(HYBRID_EN)) core (
+    ooo_core #(.RESET_ADDR(RESET_ADDR), .PREDICT_EN(PREDICT_EN), .HYBRID_EN(HYBRID_EN), .WIDE_EN(WIDE_EN)) core (
         .i_clk(i_clk),
         .i_rst(i_rst),
         .i_imem_ready(core_imem_ready),
@@ -69,6 +74,8 @@ module hart #(
         .o_imem_ren(core_imem_ren),
         .i_imem_valid(core_imem_valid),
         .i_imem_rdata(core_imem_rdata),
+        .i_imem_line(core_imem_line), .i_imem_line_valid(core_imem_line_valid),
+        .o_retire_lanes(o_retire_lanes),
         .o_dmem_addr(core_dmem_addr),
         .o_dmem_ren(core_dmem_ren),
         .o_dmem_wen(core_dmem_wen),
@@ -107,7 +114,8 @@ module hart #(
         .i_clk(i_clk), .i_rst(i_rst),
         .i_req_addr(core_imem_addr), .i_req_ren(core_imem_ren),
         .o_req_ready(core_imem_ready), .o_res_valid(core_imem_valid),
-        .o_res_rdata(core_imem_rdata), .i_mem_ready(i_imem_ready),
+        .o_res_rdata(core_imem_rdata), .o_res_line(core_imem_line),
+        .o_res_line_valid(core_imem_line_valid), .i_mem_ready(i_imem_ready),
         .i_mem_valid(i_imem_valid), .i_mem_rdata(i_imem_rdata),
         .o_mem_addr(o_imem_raddr), .o_mem_ren(o_imem_ren)
     );

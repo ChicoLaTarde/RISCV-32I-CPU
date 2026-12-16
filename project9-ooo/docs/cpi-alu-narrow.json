@@ -1,0 +1,29 @@
+{
+  "configuration": [
+    1,
+    2,
+    9,
+    1,
+    0
+  ],
+  "prediction_enabled": true,
+  "wide_mode": false,
+  "programs": {
+    "wide-alu-throughput": {
+      "cycles": 6686,
+      "instructions": 6602,
+      "cpi": 1.0127234171463193,
+      "profile": {
+        "fetch_empty": 79,
+        "rob_full": 0,
+        "memory_busy": 0,
+        "head_wait": 19,
+        "redirects": 2,
+        "issues": 6602
+      }
+    }
+  },
+  "cycles": 6686,
+  "instructions": 6602,
+  "cpi": 1.0127234171463193
+}

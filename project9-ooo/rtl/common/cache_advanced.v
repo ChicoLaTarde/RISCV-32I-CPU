@@ -31,7 +31,9 @@ module cache_advanced #(
     input wire i_req_wen,
     input wire [3:0] i_req_mask,
     input wire [31:0] i_req_wdata,
-    output wire [31:0] o_res_rdata
+    output wire [31:0] o_res_rdata,
+    output wire [127:0] o_res_line,
+    output wire o_res_line_valid
 );
     localparam [1:0] LOOKUP = 0, REFILL = 1, WAIT_STORE = 2, READ_RESPONSE = 3;
     reg [1:0] state;
@@ -86,6 +88,9 @@ module cache_advanced #(
         state == READ_RESPONSE ? saved_data : main_hit ? main_word : 32'b0;
     assign o_busy = !i_rst && (!READ_AHEAD || state != READ_RESPONSE) &&
         (!lookup || (request && !hit) || (i_req_wen && !write_space) || aux_read);
+    // I-side packet read reuses the existing banked hit line; no extra data storage.
+    assign o_res_line = main_hit ? main_line : victim_hit ? victim_line : prefetch_line;
+    assign o_res_line_valid = !i_rst && lookup && hit && !READ_AHEAD;
     assign o_idle = lookup && !pf_active && writes_empty;
     assign write_slot = lookup ? (main_hit ? hit_slot : replace_slot) : saved_slot;
 

@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--baseline', type=Path)
     parser.add_argument('--no-predict', action='store_true')
+    parser.add_argument('--narrow', action='store_true')
     args = parser.parse_args()
     source_root = args.rtl_root.resolve()
     config = suite.CONFIGS[args.config]
@@ -25,7 +26,7 @@ def main():
     if baseline and baseline['configuration'] != list(config):
         raise SystemExit('Baseline memory configuration differs')
     report = {'configuration': config, 'prediction_enabled': not args.no_predict and
-              'parameter PREDICT_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'programs': {}}
+              'parameter PREDICT_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'wide_mode': not args.narrow and 'parameter WIDE_EN' in (source_root/'tb/ooo_tb.sv').read_text(), 'programs': {}}
     sources = (source_root/'rtl/files.f').read_text().split()
     with tempfile.TemporaryDirectory(prefix='ooo-cpi-') as temp:
         temp = Path(temp)
@@ -38,6 +39,8 @@ def main():
                 # Older baselines expose predictor control only at hart, not TB.
                 if 'parameter PREDICT_EN' in (source_root/'tb/ooo_tb.sv').read_text():
                     params['PREDICT_EN'] = int(not args.no_predict)
+                if 'parameter WIDE_EN' in (source_root/'tb/ooo_tb.sv').read_text():
+                    params['WIDE_EN'] = int(not args.narrow)
                 suite.run(['iverilog','-g2012','-s','ooo_tb','-o',binary,
                     *[f'-Pooo_tb.{k}={v}' for k,v in params.items()], *sources,*(['tb/test_memory.sv'] if (source_root/'tb/test_memory.sv').exists() else []),'tb/ooo_tb.sv'],cwd=source_root)
                 binaries[start] = binary

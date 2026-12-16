@@ -49,6 +49,27 @@ def cases():
     alias[65] = model.branch(1, 0, -256, 1)
     alias[66] = model.HALT
     yield 'predictor-alias-recovery', alias, 0, 0
+    yield 'wide-bundle-waw-raw', [model.ri(1,0,5), model.ri(1,1,7),
+        model.rr(2,1,1), model.ri(1,0,9), model.rr(3,1,1),
+        model.store(2,0), model.store(3,0,4), model.HALT], 0, 0
+    yield 'wide-paired-waw', [model.ri(1,0,5),model.ri(1,0,9),
+        model.rr(2,1,1),model.ri(3,1,1),model.store(2,0),model.store(3,0,4),
+        model.ri(4,1,2),model.HALT],0,0
+    yield 'wide-bundle-war', [model.ri(1,0,5), model.ri(5,0,0,2,3),
+        model.rr(2,1,5), model.ri(1,0,9), model.store(2,0),model.HALT],0,0
+    yield 'wide-lane1-terminal', [model.ri(1,0,19),model.HALT,
+        model.store(1,0),model.ri(1,0,99)],0,0
+    yield 'wide-lane1-trap', [model.ri(1,0,19),0xffffffff,
+        model.store(1,0),model.HALT],0,0
+    yield 'wide-lane1-redirect', [model.ri(1,0,9),model.jump(2,12),
+        model.store(1,0),0xffffffff,model.rr(3,1,2),model.HALT],0,0
+    for offset in (4,8,12):
+        yield f'wide-unaligned-line-start-{offset}', [model.ri(1,0,9),
+            model.ri(2,1,2),model.rr(3,1,2),model.HALT],offset,0
+    throughput=[model.ri(10,0,100)]
+    throughput += [model.ri(1+i%8,1+i%8,1) for i in range(64)]
+    throughput += [model.ri(10,10,-1),model.branch(10,0,-260,1),model.HALT]
+    yield 'wide-alu-throughput',throughput,0,0
     for reset_after in (5, 15, 27):
         yield f'ooo-reset-pending-{reset_after}', [model.ri(1, 0, 0, 2, 3),
             model.rr(2, 1, 1), model.ri(3, 0, 7), model.HALT], 0, reset_after
@@ -106,6 +127,7 @@ def main():
     parser.add_argument('--config', type=int, choices=range(len(CONFIGS)))
     parser.add_argument('--quick', action='store_true')
     parser.add_argument('--no-predict', action='store_true')
+    parser.add_argument('--narrow', action='store_true')
     parser.add_argument('--wave', type=Path)
     parser.add_argument('--trace', type=Path)
     args = parser.parse_args()
@@ -117,6 +139,7 @@ def main():
         raise SystemExit('--wave/--trace require one --case and one --config')
     sources = (ROOT/'rtl/files.f').read_text().split()
     total = retired = dual = full = 0
+    widths = [0,0,0]
     ooo_proven = False
     with tempfile.TemporaryDirectory(prefix='ooo-regression-') as temp:
         temp = Path(temp)
@@ -130,6 +153,7 @@ def main():
                         params = dict(zip(('CACHE_EN','I_LATENCY','D_LATENCY','INTERVAL','RANDOM_READY'), config))
                         params['RESET_ADDR'] = start
                         params['PREDICT_EN'] = int(not args.no_predict)
+                        params['WIDE_EN'] = int(not args.narrow)
                         run(['iverilog','-g2012','-s','ooo_tb','-o',binary,
                             *[f'-Pooo_tb.{key}={value}' for key,value in params.items()],
                             *sources, 'tb/test_memory.sv', 'tb/ooo_tb.sv'], cwd=ROOT)
@@ -147,6 +171,8 @@ def main():
                     total += 1
                     dual += output.count('DUAL_COMPLETE ')
                     full += output.count('FULL ')
+                    width = next(line.split()[1:] for line in output.splitlines() if line.startswith('WIDTH '))
+                    widths = [a+int(b) for a,b in zip(widths,width)]
                     if name == 'ooo-load-bypass' and config_id == 1:
                         pcs = [int(line.split()[2],16) for line in output.splitlines() if line.startswith('ISSUE ')]
                         assert pcs.index(8) < pcs.index(4), ('No actual out-of-order execution', pcs)
@@ -157,6 +183,9 @@ def main():
             print(f'PASS: config={config_id} cache/I-latency/D-latency/interval/random={config}: {len(selected)} programs',flush=True)
     print(f'PASS: {total} runs; {retired} retired instructions matched the ISA model and backing memory')
     print(f'Coverage: out-of-order proof={ooo_proven}, concurrent ALU/memory completions={dual}, full-window cycles={full}')
+    print(f'Width coverage: four-dispatch/dual-issue/dual-retire cycles={widths}')
+    if not args.case and args.config is None and not args.narrow:
+        assert all(widths), 'Wide datapaths not exercised'
     if not args.case and args.config is None:
         assert ooo_proven and dual > 0 and full > 0, 'Required backend coverage was not exercised'
 

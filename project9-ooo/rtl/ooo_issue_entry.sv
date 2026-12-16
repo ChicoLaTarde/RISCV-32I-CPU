@@ -1,11 +1,11 @@
 `default_nettype none
 import ooo_types::*;
 // One reservation station. Sources capture values or wait on physical tags.
-// Two completion lanes allow an ALU and an older load to finish together.
+// Three completion lanes permit two ALUs and an older load to finish together.
 module ooo_issue_entry (
     input wire i_clk, i_rst, i_flush, i_allocate, i_issue,
     input issue_t i_entry,
-    input wakeup_t i_alu_wakeup, i_mem_wakeup,
+    input wakeup_t i_alu_wakeup, i_alu1_wakeup, i_mem_wakeup,
     output reg o_valid,
     output issue_t o_entry
 );
@@ -24,6 +24,9 @@ module ooo_issue_entry (
                 if (i_alu_wakeup.valid && i_alu_wakeup.tag == entry.src1.tag) begin
                     entry.src1.ready <= 1'b1;
                     entry.src1.value <= i_alu_wakeup.value;
+                end else if (i_alu1_wakeup.valid && i_alu1_wakeup.tag == entry.src1.tag) begin
+                    entry.src1.ready <= 1'b1;
+                    entry.src1.value <= i_alu1_wakeup.value;
                 end else if (i_mem_wakeup.valid && i_mem_wakeup.tag == entry.src1.tag) begin
                     entry.src1.ready <= 1'b1;
                     entry.src1.value <= i_mem_wakeup.value;
@@ -33,6 +36,9 @@ module ooo_issue_entry (
                 if (i_alu_wakeup.valid && i_alu_wakeup.tag == entry.src2.tag) begin
                     entry.src2.ready <= 1'b1;
                     entry.src2.value <= i_alu_wakeup.value;
+                end else if (i_alu1_wakeup.valid && i_alu1_wakeup.tag == entry.src2.tag) begin
+                    entry.src2.ready <= 1'b1;
+                    entry.src2.value <= i_alu1_wakeup.value;
                 end else if (i_mem_wakeup.valid && i_mem_wakeup.tag == entry.src2.tag) begin
                     entry.src2.ready <= 1'b1;
                     entry.src2.value <= i_mem_wakeup.value;
